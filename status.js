@@ -52,7 +52,7 @@ function yamlFlach(text) {
   return o;
 }
 
-// Wartung: Kommentarblock im Issue-Text (start, end, expectedDown)
+// Wartung: Kommentarblock im Issue-Text (start, end, expectedDown; regelmäßige Fenster dazu „wiederkehrend“)
 function wartungsDaten(body) {
   const m = (body || '').match(/<!--([\s\S]*?)-->/);
   if (!m) return null;
@@ -60,7 +60,7 @@ function wartungsDaten(body) {
   const start = Date.parse(d.start), ende = Date.parse(d.end);
   if (Number.isNaN(start) || Number.isNaN(ende)) return null;
   const betrifft = (d.expectedDown || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  return { start, ende, betrifft };
+  return { start, ende, betrifft, regel: d.wiederkehrend || '' };
 }
 
 function zeitraum(a, b) {
@@ -96,13 +96,15 @@ function issueDienst(issue) {
 function issueNamen(issue) { return (issue.labels || []).map((l) => (typeof l === 'string' ? l : l.name)); }
 
 function meldungen(issues, jetzt) {
-  const wartungen = [], stoerungen = [];
+  const wartungen = [], stoerungen = [], regel = [];
   for (const i of issues) {
     if (i.pull_request) continue;
     const labels = issueNamen(i);
     if (labels.includes('maintenance')) {
       const w = wartungsDaten(i.body);
-      if (w) wartungen.push({ ...w, titel: i.title, offen: i.state === 'open' });
+      // Regelmäßige Fenster: ein Issue je Fenster mit dem nächsten Termin, nicht in Balken und Meldungen
+      if (w && w.regel) { if (i.state === 'open') regel.push({ ...w, titel: i.title, offen: true }); }
+      else if (w) wartungen.push({ ...w, titel: i.title, offen: i.state === 'open' });
     } else if (labels.includes('status')) {
       const d = issueDienst(i);
       if (!d) continue;
@@ -112,7 +114,9 @@ function meldungen(issues, jetzt) {
   }
   const grenze = jetzt - TAGE * TAG_MS;
   return {
-    kommend: wartungen.filter((w) => w.offen && w.ende > jetzt).sort((a, b) => a.start - b.start),
+    kommend: [...wartungen.filter((w) => w.offen && w.ende > jetzt), ...regel.filter((w) => w.start <= jetzt && w.ende > jetzt)]
+      .sort((a, b) => a.start - b.start),
+    regel: regel.sort((a, b) => a.start - b.start),
     wartungen: wartungen.filter((w) => w.ende > grenze),
     stoerungen: stoerungen.filter((s) => (s.ende || jetzt) > grenze),
   };
@@ -133,6 +137,20 @@ function zeigeWartungen(kommend, jetzt) {
     ziel.append(k);
   }
   $('#wartung').hidden = kommend.length === 0;
+}
+
+function zeigeRegel(regel) {
+  const ziel = $('#fenster-liste');
+  ziel.replaceChildren();
+  for (const w of regel) {
+    const namen = w.betrifft.map((s) => (DIENSTE.find((d) => d.slug === s) || { name: s }).name);
+    const z = el('div', 'eintrag');
+    const links = el('div');
+    links.append(el('p', 'titel', w.titel), el('p', 'zeit', `${w.regel}${namen.length ? ` · betrifft: ${namen.join(', ')}` : ''}`));
+    z.append(links, el('span', 'marke-klein m-wartung', 'regelmäßig'));
+    ziel.append(z);
+  }
+  $('#fenster').hidden = regel.length === 0;
 }
 
 function zeigeMeldungen(m) {
@@ -234,6 +252,7 @@ async function start() {
   ]);
   const m = meldungen(Array.isArray(issues) ? issues : [], jetzt);
   zeigeWartungen(m.kommend, jetzt);
+  zeigeRegel(m.regel);
   const zustaende = DIENSTE.map((d, i) => zeigeDienst(d, live[i], (Array.isArray(zusammen) ? zusammen : []).find((s) => s.slug === d.slug), m, jetzt));
   const zuletzt = Math.max(0, ...live.filter(Boolean).map((l) => Date.parse(l.lastUpdated) || 0)) || null;
   zeigeGesamt(zustaende, zuletzt);
