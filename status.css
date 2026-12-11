@@ -91,6 +91,12 @@ h3 { font-size: 21px; }
 .fuss nav { display: flex; gap: 24px; }
 .fuss a { color: var(--leise); }
 
+.text { gap: 28px; }
+.text > * { max-width: 760px; }
+.text h1 { font-size: 34px; }
+.text h2 { font-size: 20px; margin-bottom: 6px; }
+.text p { margin: 0 0 10px; color: var(--tinte-2); }
+
 @media (max-width: 600px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
   .haupt { padding-top: 28px; }

@@ -4,6 +4,12 @@ Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zu
 [Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
 jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
+## [0.2.0] – 2026-12-11
+
+### Oberfläche
+- **Neu:** Eigene Seiten Impressum und Datenschutz (Hosting bei GitHub, Abruf der Messwerte von GitHub, keine
+  Cookies, kein Tracking); die Fußzeile verlinkte bisher auf die noch nicht vorhandene Website feneberg-it.de.
+
 ## [0.1.0] – 2026-12-11
 
 ### Oberfläche
