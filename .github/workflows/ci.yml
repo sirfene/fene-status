@@ -1,0 +1,27 @@
+name: CI
+
+# Statische App (E45): nur die gemeinsamen Prüfungen. Kein Release-Ablauf – GitHub Pages liefert main direkt aus.
+# Messwerte von Upptime (history/, api/, graphs/, README.md) starten nichts; deren Commits tragen ohnehin [skip ci].
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["history/**", "api/**", "graphs/**", "README.md"]
+  pull_request:
+    paths-ignore: ["history/**", "api/**", "graphs/**", "README.md"]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - run: python3 -m unittest discover -s gemeinsam/pruefen

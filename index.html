@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Status – Feneberg IT</title>
+<meta name="description" content="Verfügbarkeit und geplante Wartungen der Anwendungen von Feneberg IT.">
+<link rel="stylesheet" href="status.css">
+<script src="status.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <div class="wrap kopf-in">
+    <a class="marke" href="https://feneberg-it.de"><span class="zeichen">fe</span><span>Feneberg IT <span class="leise">· Status</span></span></a>
+    <nav aria-label="Navigation">
+      <a href="#wartung">Wartungen</a>
+      <a href="#meldungen">Vergangene Meldungen</a>
+      <a href="https://feneberg-it.de">feneberg-it.de</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap haupt">
+  <section id="gesamt" class="gesamt laedt" aria-live="polite">
+    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="2"></circle><path id="gesamt-pfad" d="M20 11v9l6 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <div>
+      <h1 id="gesamt-titel">Zustand wird geladen …</h1>
+      <p id="gesamt-text">Von außen geprüft alle 5 Minuten</p>
+    </div>
+  </section>
+
+  <section id="wartung" aria-labelledby="wartung-h" hidden>
+    <h2 id="wartung-h" class="unsichtbar">Geplante Wartung</h2>
+    <div id="wartung-liste" class="stapel"></div>
+  </section>
+
+  <section aria-labelledby="dienste-h">
+    <div class="zeile">
+      <h2 id="dienste-h">Dienste</h2>
+      <p class="leise klein">Letzte 90 Tage</p>
+    </div>
+    <div id="dienste" class="stapel"></div>
+    <div class="legende" aria-label="Legende">
+      <span><i class="f-ok"></i>in Betrieb</span>
+      <span><i class="f-langsam"></i>langsam</span>
+      <span><i class="f-aus"></i>Ausfall</span>
+      <span><i class="f-wartung"></i>geplante Wartung</span>
+      <span><i class="f-leer"></i>noch keine Daten</span>
+    </div>
+  </section>
+
+  <section id="meldungen" aria-labelledby="meldungen-h">
+    <h2 id="meldungen-h">Vergangene Meldungen</h2>
+    <div id="meldungen-liste" class="karte liste"><p class="eintrag leise">Keine Meldungen in den letzten 90 Tagen.</p></div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <div class="wrap fuss-in">
+    <span>© 2026 Feneberg IT · unabhängig von den eigenen Servern betrieben</span>
+    <nav aria-label="Rechtliches"><a href="https://feneberg-it.de/impressum">Impressum</a><a href="https://feneberg-it.de/datenschutz">Datenschutz</a></nav>
+  </div>
+</footer>
+
+<template id="t-dienst">
+  <article class="karte dienst">
+    <div class="zeile">
+      <div class="name"><h3></h3><a class="web leise klein"></a></div>
+      <span class="zustand"><i></i><span></span></span>
+    </div>
+    <div class="balken" role="img"></div>
+    <div class="zeile leise klein"><span>vor 90 Tagen</span><span>heute</span></div>
+    <dl class="werte">
+      <div><dt>Verfügbarkeit 7 Tage</dt><dd data-w="u7">–</dd></div>
+      <div><dt>30 Tage</dt><dd data-w="u30">–</dd></div>
+      <div><dt>90 Tage</dt><dd data-w="u90">–</dd></div>
+      <div><dt>Antwortzeit</dt><dd data-w="ms">–</dd></div>
+    </dl>
+  </article>
+</template>
+</body>
+</html>

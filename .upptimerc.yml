@@ -1,0 +1,18 @@
+# Upptime nur zum Prüfen (E44): keine Upptime-Website, keine Selbst-Aktualisierung. Die Seite selbst ist index.html.
+# Je App genau eine Adresse (die Testinstanz), als Repo-Geheimnis – keine Instanz- oder Kundennamen im Repo,
+# keine Zahl der Instanzen sichtbar.
+owner: sirfene
+repo: fene-status
+
+sites:
+  - name: Pultnachbar
+    url: $PULTNACHBAR_URL
+  - name: Gschafft
+    url: $GSCHAFFT_URL
+
+# Upptime-Commits ohne CI-Lauf
+commitMessages:
+  readmeContent: ":pencil: Zusammenfassung [skip ci] [upptime]"
+  summaryJson: ":card_file_box: Zusammenfassung [skip ci] [upptime]"
+  statusChange: "$EMOJI $SITE_NAME: $STATUS ($RESPONSE_CODE in $RESPONSE_TIME ms) [skip ci] [upptime]"
+  graphsUpdate: ":bento: Verlauf [skip ci] [upptime]"

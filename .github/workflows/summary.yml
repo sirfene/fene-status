@@ -1,0 +1,29 @@
+name: Zusammenfassung
+
+# Upptime nur zum Prüfen (E44). Aktionen auf festem Commit (gemeinsam/aktionen.json). Öffentliches Repo: keine
+# Actions-Kosten. Kein eigenes Token nötig, der eingebaute Zugang reicht (Commits der Messwerte, Störungs-Issues).
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: ${{ github.repository }}-upptime
+  cancel-in-progress: false
+
+jobs:
+  lauf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: "readme"
+        env:
+          GH_PAT: ${{ github.token }}
+          SECRETS_CONTEXT: '{"PULTNACHBAR_URL":${{ toJson(secrets.PULTNACHBAR_URL) }},"GSCHAFFT_URL":${{ toJson(secrets.GSCHAFFT_URL) }}}'

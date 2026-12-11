@@ -1,0 +1,14 @@
+{
+  "_hinweis": "Angaben der App für die gemeinsamen Prüfungen in gemeinsam/pruefen (E36). Statische App (E45): kein Release-Ablauf, kein Werkzeug, keine Datenbank.",
+  "app": "status",
+  "changelog": {
+    "datei": "CHANGELOG.md",
+    "bereiche": ["Oberfläche", "Betrieb", "Entwicklung", "Dokumentation"]
+  },
+  "versionen": [
+    {"datei": "VERSION", "muster": "^(\\d+\\.\\d+\\.\\d+)$"}
+  ],
+  "ci": {"pruefung": ".github/workflows/ci.yml", "release": null},
+  "werkzeug": null,
+  "migrationen": null
+}

@@ -1,0 +1,102 @@
+/* Statusseite Feneberg IT – Erscheinungsbild wie Landingpage und Verwaltung (E45) */
+@font-face { font-family: 'Inter Variable'; src: url('fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url('fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  --bg: #f6f5f0; --flaeche: #fff; --tinte: #17211d; --tinte-2: #3f4a45; --leise: #4a5550;
+  --linie: #dad8cf; --linie-2: #eceae3; --gruen: #1e5b45;
+  --f-ok: #2f7d5b; --f-langsam: #d08a3e; --f-aus: #9e2a1c; --f-wartung: #5b7fb8; --f-leer: #d9d7cf;
+  --kopf: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tinte); font: 16px/1.5 'Inter Variable', system-ui, sans-serif; }
+a { color: var(--gruen); }
+a:hover { color: #123b2d; }
+h1, h2, h3 { font-family: var(--kopf); font-weight: 600; margin: 0; }
+h2 { font-size: 24px; }
+h3 { font-size: 21px; }
+.wrap { max-width: 960px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.leise { color: var(--leise); }
+.klein { font-size: 14px; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.zeile { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.stapel { display: flex; flex-direction: column; gap: 16px; }
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 14px; }
+
+.kopf { border-bottom: 1px solid var(--linie); }
+.kopf-in { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-top: 18px; padding-bottom: 18px; }
+.marke { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--tinte); font: 600 19px var(--kopf); }
+.marke:hover { color: var(--tinte); }
+.zeichen { width: 36px; height: 36px; border-radius: 8px; background: var(--tinte); color: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.marke .leise { font-weight: 600; }
+.kopf nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; }
+.kopf nav a { color: var(--tinte); text-decoration: none; padding: 10px 0; }
+.kopf nav a:hover { text-decoration: underline; }
+
+.haupt { padding-top: 48px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 40px; }
+.haupt > section > .zeile, #meldungen-h { margin-bottom: 16px; }
+.haupt .zeile > p { margin: 0; }
+
+.gesamt { border-radius: 14px; padding: 28px 32px; display: flex; gap: 16px 24px; align-items: center; color: #fff; background: var(--gruen); }
+.gesamt svg { flex: none; }
+.gesamt h1 { font-size: 28px; line-height: 1.2; }
+.gesamt p { margin: 2px 0 0; font-size: 15px; color: #d5e6dc; }
+.gesamt.laedt { background: var(--flaeche); color: var(--tinte); border: 1px solid var(--linie); }
+.gesamt.laedt p, .gesamt.unbekannt p { color: var(--leise); }
+.gesamt.unbekannt { background: var(--flaeche); color: var(--tinte); border: 1px solid var(--linie); }
+.gesamt.langsam { background: #8a4f17; }
+.gesamt.langsam p { color: #f7e9d9; }
+.gesamt.stoerung { background: var(--f-aus); }
+.gesamt.stoerung p { color: #f6deda; }
+.gesamt.wartung { background: #234b82; }
+.gesamt.wartung p { color: #dce5f3; }
+
+.wartung { background: var(--flaeche); border: 1px solid #c7d3e6; border-radius: 14px; padding: 24px 28px; }
+.wartung h3 { font-size: 20px; }
+.wartung p { margin: 8px 0 0; color: var(--tinte-2); }
+.wartung .titel { font-weight: 600; color: var(--tinte); }
+.marke-klein { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.m-wartung { background: #e3eaf5; color: #234b82; }
+.m-langsam { background: #f7e9d9; color: #7a3e12; }
+.m-aus { background: #f6deda; color: #8a2416; }
+
+.dienst { padding: 24px 28px; }
+.dienst .name { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; min-width: 0; }
+.zustand { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.zustand i { width: 12px; height: 12px; border-radius: 50%; background: var(--f-leer); }
+.zustand.ok { color: var(--gruen); } .zustand.ok i { background: var(--f-ok); }
+.zustand.langsam { color: #7a3e12; } .zustand.langsam i { background: var(--f-langsam); }
+.zustand.aus { color: #8a2416; } .zustand.aus i { background: var(--f-aus); }
+.zustand.wartung { color: #234b82; } .zustand.wartung i { background: var(--f-wartung); }
+.balken { display: flex; gap: 2px; height: 36px; margin: 18px 0 8px; }
+.balken span { flex: 1 1 0; min-width: 0; border-radius: 2px; }
+.werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--linie-2); }
+.werte dt { font-size: 13px; color: var(--leise); }
+.werte dd { margin: 0; font: 600 22px var(--kopf); }
+
+.legende { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 14px; color: var(--tinte-2); }
+.legende span { display: flex; gap: 8px; align-items: center; }
+.legende i { width: 14px; height: 14px; border-radius: 3px; }
+.f-ok { background: var(--f-ok); } .f-langsam { background: var(--f-langsam); } .f-aus { background: var(--f-aus); }
+.f-wartung { background: var(--f-wartung); } .f-leer { background: var(--f-leer); }
+
+.liste .eintrag { margin: 0; padding: 18px 28px; border-bottom: 1px solid var(--linie-2); display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; align-items: flex-start; }
+.liste .eintrag:last-child { border-bottom: 0; }
+.eintrag p { margin: 0; }
+.eintrag .titel { font-weight: 600; }
+.eintrag .zeit { margin-top: 2px; font-size: 15px; color: var(--tinte-2); }
+
+.fuss { border-top: 1px solid var(--linie); }
+.fuss-in { padding-top: 24px; padding-bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 14px; color: var(--leise); }
+.fuss nav { display: flex; gap: 24px; }
+.fuss a { color: var(--leise); }
+
+@media (max-width: 600px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .haupt { padding-top: 28px; }
+  .gesamt { padding: 20px; }
+  .gesamt h1 { font-size: 23px; }
+  .dienst, .wartung { padding: 20px; }
+  .liste .eintrag { padding: 16px 20px; }
+  .balken { gap: 1px; }
+}

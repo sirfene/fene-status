@@ -1,0 +1,18 @@
+# Changelog
+
+Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zuerst. Versionen nach
+[Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
+jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
+
+## [0.1.0] – 2026-12-11
+
+### Oberfläche
+- **Neu:** Statusseite im Erscheinungsbild „Feneberg IT“ (E44, E45): Gesamtzustand, geplante Wartungen, je App
+  Zustand, 90-Tage-Verlauf, Verfügbarkeit und Antwortzeit, vergangene Meldungen. Schriften selbst ausgeliefert.
+
+### Betrieb
+- **Neu:** Prüfung alle 5 Minuten von außen mit Upptime (nur Prüfen, auf festem Commit); je App eine Adresse, als
+  Repo-Geheimnis. Wartungen als Issue mit Label `maintenance`.
+
+### Entwicklung
+- **Neu:** Gemeinsame Teile, `fene-app.json` als statische App, CI mit den gemeinsamen Prüfungen.

@@ -1,0 +1,11 @@
+{
+  "_hinweis": "Pflichtteil von .claude/settings.json jeder Fene-App (E36). Die App trägt diese Einträge in ihre eingecheckte .claude/settings.json ein und darf weitere ergänzen, aber keinen davon entfernen oder als allow eintragen. Geprüft von gemeinsam/pruefen/test_claude.py.",
+  "permissions": {
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git tag:*)",
+      "Bash(gh release:*)",
+      "Bash(gh workflow run:*)"
+    ]
+  }
+}
