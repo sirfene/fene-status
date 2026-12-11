@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Pultnachbar",
+    "url": "$PULTNACHBAR_URL",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "pultnachbar",
+    "status": "up",
+    "uptime": "100.00%",
+    "uptimeDay": "100.00%",
+    "uptimeWeek": "100.00%",
+    "uptimeMonth": "100.00%",
+    "uptimeYear": "100.00%",
+    "time": 597,
+    "timeDay": 597,
+    "timeWeek": 597,
+    "timeMonth": 597,
+    "timeYear": 597,
+    "dailyMinutesDown": {}
+  },
+  {
+    "name": "Gschafft",
+    "url": "$GSCHAFFT_URL",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "gschafft",
+    "status": "up",
+    "uptime": "100.00%",
+    "uptimeDay": "100.00%",
+    "uptimeWeek": "100.00%",
+    "uptimeMonth": "100.00%",
+    "uptimeYear": "100.00%",
+    "time": 598,
+    "timeDay": 598,
+    "timeWeek": 598,
+    "timeMonth": 598,
+    "timeYear": 598,
+    "dailyMinutesDown": {}
+  }
+]
