@@ -27,6 +27,7 @@ const PFADE = {
 const $ = (s) => document.querySelector(s);
 const zeitFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const uhrFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+const kurzFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric', year: 'numeric' });
 const tagFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 
 function el(tag, klasse, text) {
@@ -219,9 +220,18 @@ function zeigeDienst(d, live, zusammen, m, jetzt) {
   balken.setAttribute('aria-label', `${d.name}, letzte 90 Tage: ${teile.length ? teile.join(', ') : 'durchgehend in Betrieb'}`);
 
   const w = (n, v) => { k.querySelector(`[data-w="${n}"]`).textContent = v; };
-  w('u7', prozent(verfuegbarkeit(minuten, beginn, 7, jetzt)));
-  w('u30', prozent(verfuegbarkeit(minuten, beginn, 30, jetzt)));
-  w('u90', prozent(verfuegbarkeit(minuten, beginn, 90, jetzt)));
+  // Messung jünger als ein Zeitraum: kein „100 % in 90 Tagen“ für Tage ohne Messung. Der erste solche Zeitraum
+  // heißt „seit <Beginn>“, die längeren entfallen; links unter den Balken steht der Beginn der Messung.
+  const seit = beginn ? kurzFmt.format(beginn) : '';
+  let gezeigt = false;
+  for (const n of [7, 30, 90]) {
+    const feld = k.querySelector(`[data-w="u${n}"]`).parentElement;
+    const jung = beginn && beginn > jetzt - n * TAG_MS;
+    if (jung && gezeigt) { feld.remove(); continue; }
+    if (jung) { gezeigt = true; feld.querySelector('dt').textContent = `Verfügbarkeit seit ${seit}`; }
+    w(`u${n}`, prozent(verfuegbarkeit(minuten, beginn, n, jetzt)));
+  }
+  if (beginn && beginn > heute - (TAGE - 1) * TAG_MS) k.querySelector('.von').textContent = `Messung seit ${seit}`;
   const ms = (zusammen && (zusammen.timeWeek || zusammen.time)) || (live && Number(live.responseTime)) || null;
   w('ms', ms ? `${Math.round(ms)} ms` : '–');
 

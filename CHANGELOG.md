@@ -4,6 +4,14 @@ Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zu
 [Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
 jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
+## [0.3.1] – 2026-12-12
+
+### Oberfläche
+- **Geändert:** Kein Link mehr auf feneberg-it.de im Kopf (die Website steht noch nicht bereit); das Zeichen oben
+  links führt auf die Statusseite selbst. Der Link kommt mit der Landingpage zurück.
+- **Geändert:** Ist die Messung jünger als 90 Tage, steht unter den Balken „Messung seit …“ statt „vor 90 Tagen“,
+  und statt 7/30/90 Tage zeigt die Karte „Verfügbarkeit seit …“ – keine 100 % für Tage ohne Messung.
+
 ## [0.3.0] – 2026-12-11
 
 ### Oberfläche
