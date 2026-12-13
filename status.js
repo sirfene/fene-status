@@ -249,8 +249,8 @@ function zeigeGesamt(zustaende) {
   g.className = `gesamt ${art}`;
   $('#gesamt-pfad').setAttribute('d', PFADE[art]);
   $('#gesamt-titel').textContent = titel;
-  // Kein „zuletzt …“: Upptime schreibt history/ nur bei einer Änderung, lastUpdated ist nicht die letzte Prüfung.
-  $('#gesamt-text').textContent = 'Von außen regelmäßig geprüft';
+  // Takt: die App-Administration stößt die Prüfung alle 5 Minuten an. Kein „zuletzt …“: Upptime schreibt history/ nur bei einer Änderung, lastUpdated ist nicht die letzte Prüfung.
+  $('#gesamt-text').textContent = 'Von außen geprüft alle 5 Minuten';
 }
 
 async function start() {
