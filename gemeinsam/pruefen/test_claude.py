@@ -1,5 +1,6 @@
 """Technische Sperren für Agenten (E36): .claude/settings.json der App enthält alle Rückfragen aus
-gemeinsam/claude-settings.json (Push, Tag, Release nur mit Freigabe des Betreibers) und erlaubt keine davon pauschal."""
+gemeinsam/claude-settings.json (Push, Tag, Release nur mit Freigabe des Betreibers) und erlaubt keine davon pauschal.
+Dazu der SessionStart-Hook, der zu Beginn jeder Sitzung nach einer neuen Fassung sieht (Grundregel 12, Fassung 14)."""
 
 from __future__ import annotations
 
@@ -19,6 +20,22 @@ class ClaudeTest(unittest.TestCase):
         self.assertEqual(missing, [], f"Rückfrage fehlt in .claude/settings.json: {missing}")
         allowed = [r for r in perms.get("allow", []) if r in want or r in ("Bash(git:*)", "Bash(gh:*)", "Bash(*)")]
         self.assertEqual(allowed, [], f"pauschal erlaubt, obwohl Rückfrage Pflicht: {allowed}")
+
+
+    def test_sitzungsbeginn(self):
+        if (fene.ROOT / "tools" / "abgleich.py").exists():
+            self.skipTest("Quelle (fene-app-admin) – holt nichts")
+        want = json.loads((fene.GEMEINSAM / "claude-settings.json").read_text(encoding="utf-8"))["hooks"]
+        command = want["SessionStart"][0]["hooks"][0]["command"]
+        path = fene.ROOT / ".claude" / "settings.json"
+        self.assertTrue(path.exists(), ".claude/settings.json fehlt (eingecheckt, nicht settings.local.json)")
+        entries = json.loads(path.read_text(encoding="utf-8")).get("hooks", {}).get("SessionStart", [])
+        found = [
+            e
+            for e in entries
+            if e.get("matcher", "") in ("", "*") and any(h.get("command") == command for h in e.get("hooks", []))
+        ]
+        self.assertTrue(found, f"SessionStart-Hook fehlt in .claude/settings.json (ohne matcher): {command}")
 
 
 if __name__ == "__main__":

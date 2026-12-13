@@ -6,5 +6,18 @@
       "Bash(gh release:*)",
       "Bash(gh workflow run:*)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && sh gemeinsam/holen.sh --pruefen || true",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
   }
 }

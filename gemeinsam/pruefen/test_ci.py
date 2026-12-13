@@ -67,7 +67,13 @@ def check_pruefung(text: str, release: bool = True) -> list[str]:
             "die Gruppe (concurrency: group) enthält nicht github.workflow: ein übersprungener CI-Lauf bricht dann"
             " die Prüfung im Release-Ablauf ab (Vorschlag Pultnachbar)"
         )
-    if not release:
+    push = re.search(r"^  push:\s*\n((?:    .*\n)+)", text, re.MULTILINE)
+    # Fassung 10 (Vorschlag Pultnachbar): eine App mit Release-Ablauf darf die CI auf main weglassen – der
+    # Release-Ablauf prüft vollständig; dann müssen aber Pull Requests geprüft werden
+    pr = re.search(r"^  pull_request:", text, re.MULTILINE)
+    if release and not push and not pr:
+        found.append("prüft weder Pushes auf main noch Pull Requests (push oder pull_request fehlt)")
+    if not release or not push:
         pass
     elif SKIP_VERSION not in text:
         found.append("Release-Commit „Version …“ wird auf main doppelt geprüft (Bedingung fehlt)")
@@ -78,8 +84,7 @@ def check_pruefung(text: str, release: bool = True) -> list[str]:
         )
     if release and not re.search(r"^  workflow_call:", text, re.MULTILINE):
         found.append("nicht vom Release-Ablauf aufrufbar (workflow_call)")
-    push = re.search(r"^  push:\s*\n((?:    .*\n)+)", text, re.MULTILINE)
-    if not push or not re.search(r"paths(-ignore)?:", push.group(1)):
+    if (push or not release) and (not push or not re.search(r"paths(-ignore)?:", push.group(1))):
         found.append("Push startet auch bei reiner Doku (paths oder paths-ignore fehlt)")
     js = jobs(text)
     if len(js) != 1:
@@ -183,6 +188,10 @@ class CiTest(unittest.TestCase):
             "    steps:\n      - run: python3 -m unittest discover -s gemeinsam/pruefen\n"
         )
         self.assertEqual(check_pruefung(ok), [])
+        # Fassung 10: ohne push auf main, dafür Pull Requests (Release-Ablauf prüft main)
+        nur_pr = ok.replace('  push:\n    branches: [main]\n    paths-ignore: ["docs/**"]\n', "  pull_request:\n")
+        self.assertEqual(check_pruefung(nur_pr), [])
+        self.assertNotEqual(check_pruefung(nur_pr.replace("  pull_request:\n", "")), [])
         for bad in (
             ok.replace('    paths-ignore: ["docs/**"]\n', ""),
             ok.replace("  workflow_call:\n", ""),

@@ -1,0 +1,111 @@
+# Aufgaben je Fassung
+
+Was eine App nach dem Holen einer neuen Fassung selbst tun muss (E46, Grundregel 12). `gemeinsam/holen.sh` zeigt die
+Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die „Gemeinsamen Regeln“ in `AGENTS.md`
+selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
+eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
+
+## Fassung 20 (13.12.2026, Ordner auf dem Mac)
+Der Betreiber hat die Repos auf dem Mac umgezogen: alle unter `~/fene-apps/` (`app-admin`, `gschafft`, `pultnachbar`,
+`status`, `soienscore`), Workspace-Dateien für VS Code zentral in `~/fene-apps/workspaces/`. Übergangsweise zeigt
+`~/fene-app-admin` noch auf den neuen Ort; der verschwindet, sobald alle Apps Fassung 20 haben.
+- Grundregeln 2.15 (übernimmt `holen.sh`): Pflichtlektüre unter `~/fene-apps/app-admin/docs/`.
+- `holen.sh` sucht die Quelle jetzt unter `~/fene-apps/app-admin` (alter Ort nur noch als Rückfall).
+- **Alle Apps:** In den eigenen Zeilen der `AGENTS.md` (außerhalb der „Gemeinsamen Regeln“, z. B. „Pflichtlektüre“)
+  `~/fene-app-admin` durch `~/fene-apps/app-admin` ersetzen; ebenso in eigener Doku, wo der Mac gemeint ist (nicht
+  die Ordner der Apps auf den Servern, z. B. `~/pultnachbar` beim Deploy). Keine `*.code-workspace` mehr im Repo;
+  falls eine eingecheckt ist, löschen und `*.code-workspace` in `.gitignore`.
+
+## Fassung 19 (13.12.2026, Sicherheit)
+Aus der Server-Prüfung 1.4.0 vom 13.12. (Trivy auf s1).
+- Grundregeln: `stack.md` „Web-Image“ nennt die gepinnten Bibliotheken (keine neue Fassung der Grundregeln nötig,
+  `holen.sh` übernimmt die Datei nicht; hier zur Kenntnis).
+- **Alle Apps mit Web-Image (Gschafft, Pultnachbar):** Caddy im offiziellen Image 2.11.9 hat `klauspost/compress`
+  v1.20.1 (CVE-2026-116591, HIGH; Trivy meldet sie in `gschafft-web:0.33.2` und `pultnachbar-web:2.80.0`). In
+  `frontend/Dockerfile` die xcaddy-Zeile erweitern und `x/net` mitziehen:
+  `RUN xcaddy build --replace golang.org/x/net=golang.org/x/net@v0.64.0 --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.5`
+  (in der App-Administration lokal gebaut und mit Trivy geprüft: danach 0 Lücken HIGH/CRITICAL mit Korrektur).
+  Mit dem nächsten Release ausliefern.
+- **Pultnachbar:** Die Server-Prüfung meldet in `pn_schwabsoien` den Fremdschlüssel `audit_log(actor_id)` ohne Index
+  (2 022 Zeilen) – Index-Migration. Die Meldung „Tabelle job … ganz gelesen“ zählt seit Start der Datenbank, also
+  noch vor Migration 0044; sie verschwindet, sobald die Prüfung die Wochendifferenz hat (nächster Montag). Nichts tun.
+
+## Fassung 18 (12.12.2026, Sicherheit)
+Dritte Runde der Angriffsproben (Lastangriffe, `docs/angriffe.md` der App-Administration). Dringend wie Fassung 17,
+zusammen mit ihr als ein Release möglich. Entschieden vom Betreiber (12.12.2026): ein Passwortvergleich zur Zeit
+(nicht Argon2 schwächer machen); Obergrenze fürs Hochladen in der Demo 50 MB je Instanz, darüber 429, bei
+Kundeninstanzen 5 GB mit Warnung ab 80 % (über die Kennzahlen, wie die Speicherwarnungen).
+- Grundregeln 2.14 (übernimmt `holen.sh`): neue Konvention „Anmeldung unter Last“, Obergrenze fürs Hochladen; Regel 12 ohne festen Takt (mehrere Fassungen am Tag möglich).
+- **Gschafft:**
+  - Anmeldung: Die Bremse gilt nur je E-Mail-Adresse (`"pw:" + email`), nicht je IP-Adresse; Argon2 läuft auch für
+    unbekannte Adressen (64 MB). **8 gleichzeitige Anmeldungen mit zufälligen Adressen** brachten die API der Instanz
+    über ihre Speichergrenze (OOM, Neustart, 502) – ohne Anmeldung, für jede Instanz. Gleichzeitige Vergleiche
+    begrenzen (Vorbild App-Administration `auth/passwords.py`: ein Platz, 5 s warten, sonst 429), Bremse zusätzlich
+    je IP-Adresse, vor dem Vergleich geprüft. Gilt ebenso für die Geräte-PIN (`verify_secret`, auch Argon2).
+  - Belege: Ein Demo-Besucher lud 20 × 15 MB in einer Sekunde hoch, alles angenommen (Ablage der Demo danach
+    300 MB). Ohne Obergrenze füllt er in Minuten die Platte, auf der alle Instanzen und Datenbanken liegen.
+    Obergrenze je Instanz als Summe aller Ablagen (Belege, Profilbilder, Importe): Demo 50 MB, darüber 429 mit
+    klarer Meldung; Kundeninstanz 5 GB, Warnung ab 80 %.
+- **Pultnachbar:**
+  - Anmeldung: dasselbe Muster (Argon2 64 MB, API 500 MB, Fehlversuche werden erst nach dem Vergleich gezählt; viele
+    gleichzeitige Versuche kommen alle durch die Bremse). Nicht live geprüft – gleichzeitige Vergleiche begrenzen
+    wie oben, dann selbst mit 40 gleichzeitigen falschen Anmeldungen probieren (Speicher der API beobachten).
+  - Hochladen (Scans, Rückmeldungen, Bilder): Summe je Instanz begrenzen wie bei Gschafft – Demo 50 MB, darüber
+    429; Kundeninstanz 5 GB, Warnung ab 80 % (vorhandene Speicherwarnungen bei 80/90 % darauf beziehen). Die
+    Grenze je Kunde lässt sich später heben.
+
+## Fassung 17 (12.12.2026, Sicherheit)
+Aus den lokalen Angriffsproben vom 12.12. (`docs/angriffe.md` der App-Administration). Dringend, weil die öffentliche
+Demo betroffen ist: zuerst erledigen, als eigenes Release.
+- Grundregeln 2.12 (übernimmt `holen.sh`): neue Konvention „Eingaben von außen“.
+- Neue Prüfung `pruefen/test_caddy.py`: Caddy-Dateien, die an die API weiterreichen, begrenzen die Größe von
+  Anfragen. Grenze nach der größten echten Anfrage setzen (Pultnachbar hat 120 MB für Scans; das bleibt).
+- **Gschafft:**
+  - Profilbild: ein PNG von 168 KB mit 7 700 × 7 700 Pixeln brachte die API der Demo dreimal hintereinander über
+    ihre Speichergrenze (Neustart, 502). Jede angemeldete Person kann das, in der Demo jeder Besucher. Pixelzahl vor
+    dem Dekodieren begrenzen (z. B. 25 Mio.), JPEG mit `draft` laden.
+  - Import von Beschäftigten: eine XLSX von 1,5 MB, die zu 1,5 GB entpackt (`sharedStrings.xml`), brachte die API
+    ebenso zum Absturz (in der Demo jeder Besucher als Gemeindebüro). Entpackte Größe der ZIP-Einträge vor
+    `load_workbook` prüfen (z. B. höchstens 20 MB).
+  - Stundenzettel: eine Notiz, die mit `=` beginnt (`=HYPERLINK("https://…"&B1, …)`), steht im XLSX als Formel.
+    Beschäftigte können so Formeln in die Datei des Gemeindebüros und der VG schmuggeln. Text in `sheets.py` immer
+    als Text schreiben (Datentyp `s` oder `'` davor).
+  - Demo: Besucher können als Gemeindebüro die Konten der Demo sperren; die Rolle ist dann bis zum nächtlichen
+    Zurücksetzen nicht nutzbar (Meldung „Demo wird gerade neu angelegt“). Sperren und Ändern der Demo-Konten in der
+    Demo abweisen.
+  - `frontend/Caddyfile`: Grenze für Anfragen (die neue Prüfung meldet sie).
+- **Pultnachbar:**
+  - Profilbild: ein PNG von 251 KB mit 9 400 × 9 400 Pixeln braucht beim Verkleinern 748 MB, die API hat in
+    Produktion 500 MB. Pixelzahl vor dem Dekodieren begrenzen; dieselbe Grenze für Bilder in Rückmeldungen und
+    Handy-Scans prüfen (Worker 600 MB).
+  - Geprüft ohne Befund: PDF mit einer Million Seiten, PDF mit einem Strom, der auf 1 GB entpackt, Seitenbaum als
+    Schleife – alle abgewiesen, API unberührt (`pdf_check.py`). Ohne Anmeldung antworten nur `health` und `branding`.
+
+## Fassung 16 (12.12.2026)
+- Grundregeln 2.11 (übernimmt `holen.sh`): Die wöchentliche Server-Prüfung misst die Datenbank-Last auf dem Server
+  (Bereich „Datenbank“, ab Server-Prüfung 1.3.0). Nichts zu tun; Befunde von dort wie eigene beheben.
+
+## Fassung 15 (12.12.2026)
+- Grundregeln 2.10 (übernimmt `holen.sh`): Regel 12 – Aufgaben selbst erledigen, nur kritische Entscheidungen
+  unter „Wartet auf Freigabe“; neue Konvention „Datenbank-Last“.
+- Datenbank-Last einmal gründlich (Anlass: der Worker von Pultnachbar las alle paar Sekunden die ganze Job-Tabelle):
+  - Im Code alles durchgehen, was regelmäßig läuft: Worker-Schleifen, Zeitgeber, Abfragen der Oberfläche in
+    Abständen, Kennzahlen, Meldungen. Liest es über einen Index? Schreibt es nur bei Änderung? Fragt eine Liste je
+    Zeile nach? Befunde selbst beheben (Index-Migration, Abfrage zusammenfassen, Schreiben nur bei Änderung).
+  - `gemeinsam/db/last.sh` lokal laufen lassen (Aufruf im Kopf der Datei; eine Datenbank je Instanz: je Datenbank),
+    bis „0 Befunde“. Die echte Datenbank misst ab Fassung 16 die Server-Prüfung; nichts für den Betreiber eintragen.
+  - Was die Architektur ändern würde (z. B. Benachrichtigung statt Abfragen in Abständen, neuer Dienst), nur als
+    Vorschlag unter „Wartet auf Freigabe“.
+- `gemeinsam/LIESMICH.md` „Vorschläge“: keine eigene Rückmeldung an den Betreiber mehr; die Entscheidung steht in
+  `AUFGABEN.md` der Fassung, die den Vorschlag umsetzt (oder ablehnt).
+
+## Fassung 14 (12.12.2026)
+- In `.claude/settings.json` den SessionStart-Hook aus `gemeinsam/claude-settings.json` übernehmen (Schlüssel `hooks`,
+  wörtlich; vorhandene eigene Hooks bleiben). Dann prüft jede Sitzung beim Start, Fortsetzen, `/clear` und nach dem
+  Zusammenfassen selbst, ob es eine neue Fassung gibt; die Ausgabe steht im Gespräch. `pruefen/test_claude.py`
+  meldet, wenn der Hook fehlt.
+- Grundregeln 2.9: Regel 12 nennt den Hook (übernimmt `holen.sh` in `AGENTS.md`).
+
+## Ältere Fassungen
+Bis Fassung 13 von allen Apps erledigt (Stand 12.12.2026). Eine neue App übernimmt alles über die Checkliste in
+`docs/app-grundregeln.md` und braucht die alten Aufgaben nicht.

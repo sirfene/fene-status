@@ -1,11 +1,24 @@
 {
-  "_hinweis": "Pflichtteil von .claude/settings.json jeder Fene-App (E36). Die App trägt diese Einträge in ihre eingecheckte .claude/settings.json ein und darf weitere ergänzen, aber keinen davon entfernen oder als allow eintragen. Geprüft von gemeinsam/pruefen/test_claude.py.",
+  "_hinweis": "Pflichtteil von .claude/settings.json jeder Fene-App (E36, E46). Die App trägt diese Einträge in ihre eingecheckte .claude/settings.json ein und darf weitere ergänzen, aber keinen davon entfernen oder als allow eintragen. Der SessionStart-Hook ruft bei Start, Fortsetzen, /clear und Zusammenfassen gemeinsam/holen.sh --pruefen auf (Grundregel 12, ändert nichts). Geprüft von gemeinsam/pruefen/test_claude.py.",
   "permissions": {
     "ask": [
       "Bash(git push:*)",
       "Bash(git tag:*)",
       "Bash(gh release:*)",
       "Bash(gh workflow run:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && sh gemeinsam/holen.sh --pruefen || true",
+            "timeout": 60
+          }
+        ]
+      }
     ]
   }
 }
