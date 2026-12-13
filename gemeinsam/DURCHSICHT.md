@@ -1,0 +1,51 @@
+# Durchsicht (Grundregel „Durchsicht“, Fassung 22)
+
+Feste Liste für jede App: **einmal im Monat** (erste Sitzung im Monat) und **vor größeren Releases** selbst
+abarbeiten, ohne Auftrag. Gefahrloses gleich erledigen (eigene Commits, thematisch getrennt). Umbauten, Löschen von
+Daten oder Images, neue Abhängigkeiten und alles, was Kosten verursacht, kommen unter „Wartet auf Freigabe“ in
+`docs/stand-app-administration.md`. Das Ergebnis steht dort unter „Letzte Durchsicht“ (Datum, Befunde, was offen ist).
+Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste deckt das Übrige ab.
+
+## 1. Aufräumen
+- **Repo:** keine verwaisten Dateien (Entwürfe, Bildschirmfotos, Skripte von einmaligen Läufen), `.gitignore`
+  deckt Erzeugtes ab, keine großen Dateien im Verlauf neu dazu. Branches ohne offenen Pull Request löschen (fragen).
+- **Docker lokal:** `docker system df` – alte Images, Container und Build-Cache der App aufräumen; **Volumes nie
+  ohne Freigabe** (dort liegen Daten).
+- **Server:** in der App-Administration unter Server → Prüfung den Bereich „Platte“ und „Datenbank“ ansehen; alte
+  Images nur nennen, löschen macht der Betreiber (Befehl in die Stand-Datei).
+
+## 2. Programmstruktur
+- **Längen:** höchstens 800 Zeilen je Datei, 80 je Python-Funktion (`pruefen/test_laengen.py`). Was in `laengen`
+  der `fene-app.json` steht, wenigstens um einen Eintrag kürzen, wenn es ohne Risiko geht (Tests vorher grün).
+- **Toter Code:** Funktionen, Endpunkte, Komponenten, Einstellungen und Übersetzungen ohne Aufruf; alte
+  Übergangslösungen („bis Fassung …“, „bis Version …“), deren Frist vorbei ist.
+- **Doppeltes:** dieselbe Logik an zwei Stellen zusammenführen, wenn es ohne Umbau geht.
+
+## 3. Last und Abfragen
+- `gemeinsam/db/last.sh` lokal bis „0 Befunde“ (Konvention „Datenbank-Last“).
+- Listen ohne Abfrage je Zeile (N+1), teure Abrufe der Oberfläche in Abständen nur, wenn sich etwas ändern kann.
+
+## 4. Sicherheit
+- `ruff check --select S,B` (Python): Befunde beheben oder begründet einzeln ausnehmen (`# noqa: S… – Grund`).
+- **npm:** `npm audit --omit=dev` prüft `pruefen/test_npm_audit.py` (HIGH/CRITICAL); hier zusätzlich
+  `npm audit` mit Entwicklungspaketen und `npm outdated`, Updates ohne Hauptversionssprung gleich.
+- **Python:** `uv lock --upgrade` nur bei Lücken oder nach Freigabe; Lücken im Image meldet der Release-Ablauf.
+- **Rechte je Endpunkt:** jeder Endpunkt hat eine Anmeldung oder ist bewusst offen (Liste der offenen in der
+  Stand-Datei); Rollen werden im Backend geprüft, nicht nur in der Oberfläche.
+- **Cookies:** `HttpOnly`, `Secure`, `SameSite`; schreibende Anfragen mit Schutz gegen fremde Formulare.
+- **Container ohne root** (`USER` im Dockerfile), nur nötige Ports, Speichergrenzen gesetzt.
+- Grundregel „Eingaben von außen“ und „Anmeldung unter Last“ an neuen Stellen eingehalten.
+
+## 5. Kosten
+- **GitHub Actions:** Minuten des Monats ansehen (`gh api /users/sirfene/settings/billing/actions` oder die
+  Abrechnungsseite); Läufe, die nichts bringen (Doku-Commits, doppelte Prüfungen), abstellen.
+- Externe Dienste der App (Mail, Speicher, Registry): nichts Ungenutztes, Fristen in der App-Administration.
+
+## Ergebnis
+In `docs/stand-app-administration.md`:
+
+```markdown
+## Letzte Durchsicht
+2027-01-04: 3 Befunde behoben (toter Endpunkt, N+1 in der Liste X, Cookie ohne SameSite), 1 wartet auf Freigabe
+(alte Images 2.78.x auf s1 löschen).
+```

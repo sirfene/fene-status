@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 2.15 (13.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 2.16 (13.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -65,7 +65,10 @@ Pflichtlektüre vor Änderungen am Betrieb, am Stack oder an der Sicherung: die 
     kommen unter „Wartet auf Freigabe“. Den eigenen Stand führt die App in `docs/stand-app-administration.md`
     (Vorlage in `gemeinsam/LIESMICH.md`): übernommene Fassung, was auf Freigabe wartet, was zuletzt erledigt ist.
     Der Betreiber bekommt nur noch, was er entscheiden muss. Die App-Administration veröffentlicht neue Fassungen
-    möglichst gesammelt; mehrere am Tag sind möglich, jede App übernimmt einfach die neueste.
+    möglichst gesammelt; mehrere am Tag sind möglich, jede App übernimmt einfach die neueste. Eine Fassung, die nichts
+    Ausgeliefertes ändert (nur `gemeinsam/`, Prüfungen, Doku, CI), braucht **kein eigenes Release**: Changelog unter
+    „Unveröffentlicht“, Push gesammelt mit der nächsten Änderung (spart Actions-Minuten); ein Release erst, wenn sich
+    etwas ändert, das die Nutzer bekommen, oder eine Aufgabe es ausdrücklich verlangt (Sicherheit).
 
 ### Konventionen
 - **Stack** nach `stack.md`: Python mit Typannotationen, FastAPI, PostgreSQL, SQLAlchemy 2 (`Mapped[...]`),
@@ -83,10 +86,16 @@ Pflichtlektüre vor Änderungen am Betrieb, am Stack oder an der Sicherung: die 
   Archive und XLSX: entpackte Größe aus dem Inhaltsverzeichnis prüfen, bevor sie geöffnet werden. Tabellen-Exporte:
   Text, der mit `=`, `+`, `-`, `@`, Tab oder Zeilenumbruch beginnt, nie als Formel schreiben. Demo: die Konten der
   Demo lassen sich dort nicht sperren oder ändern. Hochladen hat eine Obergrenze je Instanz (in der Demo klein),
-  sonst füllt ein Besucher die gemeinsame Platte des Servers.
+  sonst füllt ein Besucher die gemeinsame Platte des Servers; die Belegung meldet `kennzahlen` als `uploads`
+  (Ausführer-Schnittstelle), die App-Administration warnt ab 80 %.
 - **Anmeldung unter Last** (Angriffsprobe 12.12.2026): Ein Passwortvergleich mit Argon2 braucht 64 MB, auch für
   unbekannte Konten. Gleichzeitige Vergleiche begrenzen (z. B. höchstens einer je Prozess, sonst 429), die Bremse
   gilt auch je IP-Adresse und wird vor dem Vergleich geprüft, nicht erst nach dem Fehlversuch.
+- **Durchsicht:** einmal im Monat (erste Sitzung im Monat) und vor größeren Releases die Liste
+  `gemeinsam/DURCHSICHT.md` selbst abarbeiten: aufräumen, Programmstruktur, Last, Sicherheit, Kosten. Gefahrloses
+  gleich, Umbauten und Löschen unter „Wartet auf Freigabe“, Ergebnis unter „Letzte Durchsicht“ in der Stand-Datei.
+  Messbares prüft `gemeinsam/pruefen` immer: höchstens 800 Zeilen je Datei und 80 je Python-Funktion (Bestehendes in
+  `laengen` der `fene-app.json`, darf nicht wachsen), keine Lücken HIGH/CRITICAL in ausgelieferten npm-Paketen.
 - **Vor jedem Update sichern** (`stack.md` 8): `deploy` sichert vorher mindestens lokal, sonst Abbruch ohne Änderung.
 - **Sprache:** Code und Datenbank englisch, Doku und Oberfläche deutsch (Hochdeutsch). Ansprache nach Textart, im
   Zweifel „du“:

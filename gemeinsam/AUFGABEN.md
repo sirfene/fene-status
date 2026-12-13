@@ -5,6 +5,41 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 23 (13.12.2026, Korrektur zu 22)
+- `pruefen/test_laengen.py` übersprang unter Python vor 3.12 (macOS) still alle Funktionen von Dateien mit neuerer
+  Syntax; jetzt überspringt sie dort den ganzen Test sichtbar, ab 3.12 sind unlesbare Dateien ein Fehler. Die Zahlen
+  in Fassung 22 sind mit Python 3.15 nachgemessen. Wer `laengen` mit dem macOS-Python gefüllt hat: in der CI oder
+  im Container nachprüfen und fehlende Funktionen ergänzen. Sonst nichts zu tun.
+
+## Fassung 22 (13.12.2026, Durchsicht)
+Freigabe Betreiber 12.12. („Aufräumen und Durchsicht“ als feste Liste).
+- Grundregeln 2.16 (übernimmt `holen.sh`): neue Konvention „Durchsicht“; Regel 12: Fassungen ohne Ausgeliefertes
+  brauchen kein eigenes Release (Push gesammelt); „Eingaben von außen“ nennt die Kennzahl `uploads`.
+- Neue Prüfungen `pruefen/test_laengen.py` und `pruefen/test_npm_audit.py`. `test_laengen` schlägt fehl, bis die
+  heutigen Überlängen in `fene-app.json` stehen: `"laengen": {"<datei>": zeilen, "<datei>::<funktion>": zeilen}` mit
+  den Zahlen, die die Prüfung meldet (Stand der App-Administration am 13.12.: Gschafft 4 Funktionen, Pultnachbar
+  3 Dateien und 17 Funktionen). Die Prüfung mit Python ab 3.12 laufen lassen (CI, Container); ältere
+  Python-Versionen lesen neuere Syntax nicht und überspringen sie. Nichts aufteilen, nur eintragen; Aufteilen gehört in die Durchsicht. `test_npm_audit`
+  lief am 13.12. für beide Apps ohne Befund.
+- Stand-Datei: neuer Abschnitt „## Letzte Durchsicht“ (Vorlage in `gemeinsam/LIESMICH.md`).
+- **Alle Apps:** die erste Durchsicht nach `gemeinsam/DURCHSICHT.md` gleich mit dieser Fassung (statt Anfang
+  Januar), Ergebnis in die Stand-Datei.
+- Kein eigenes Release nötig (nur Prüfungen und Doku), außer die Durchsicht ändert Ausgeliefertes.
+
+## Fassung 21 (13.12.2026, Kennzahl fürs Hochladen)
+Aus dem Vorschlag von Pultnachbar vom 13.12. („Kennzahl für die Obergrenze fürs Hochladen“): übernommen.
+- Schnittstelle (`docs/ausfuehrer-schnittstelle.md` der App-Administration, `kennzahlen`): neues Feld
+  `"uploads": {"used_mb": …, "limit_mb": …, "percent": …}` – Summe aller Ablagen, die von außen gefüllt werden, und
+  ihre Obergrenze (Fassung 18: Demo 50, Kundeninstanz 5 120 MB). Die Verwaltung meldet ab 80 % einen Befund (Bereich
+  „Hochladen“, nicht für Demos) in „Zu tun“ und der Mail an den Betreiber.
+- **Gschafft:** `uploads` in `kennzahlen` melden (Belege, Profilbilder, Importe wie bei der Obergrenze aus Fassung 18).
+  Gegenprobe: `kennzahlen <kurzname>` zeigt das Feld; mit `limit_mb` künstlich klein erscheint in der Verwaltung
+  (lokal) der Befund.
+- **Pultnachbar:** Feld bleibt wie gemeldet. Die Warnmail bei 80/90 % nur noch an die Admins der Instanz, nicht mehr
+  an den Betreiber (der bekommt den Befund aus der Verwaltung, sonst doppelt). Vorschlag in
+  `docs/vorschlaege-app-administration.md` auf „übernommen in Fassung 21“ setzen.
+- **Statusseite:** nichts zu tun.
+
 ## Fassung 20 (13.12.2026, Ordner auf dem Mac)
 Der Betreiber hat die Repos auf dem Mac umgezogen: alle unter `~/fene-apps/` (`app-admin`, `gschafft`, `pultnachbar`,
 `status`, `soienscore`), Workspace-Dateien für VS Code zentral in `~/fene-apps/workspaces/`. Übergangsweise zeigt

@@ -18,6 +18,9 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `pruefen/test_regeln.py` | Gegenprobe zu `regeln.py` |
 | `pruefen/test_browser.py` | jedes `docker run` eines Playwright-Images mit `--ulimit core=0` (keine Speicherabzüge im Repo-Ordner, Fassung 12) |
 | `pruefen/test_caddy.py` | Caddy-Dateien, die weiterreichen, begrenzen die Größe von Anfragen (Fassung 17) |
+| `pruefen/test_laengen.py` | höchstens 800 Zeilen je Programmdatei, 80 je Python-Funktion; Bestehendes in `laengen` der `fene-app.json` (darf nicht wachsen, Fassung 22) |
+| `pruefen/test_npm_audit.py` | keine Lücken HIGH/CRITICAL in ausgelieferten npm-Paketen (`npm audit --omit=dev`; ohne npm oder Netz übersprungen, Fassung 22) |
+| `DURCHSICHT.md` | feste Liste für die monatliche Durchsicht (Grundregel „Durchsicht“, Fassung 22) |
 | `pruefen/test_claude.py` | `.claude/settings.json` mit den Rückfragen und dem SessionStart-Hook aus `claude-settings.json` |
 | `db/last.sh`, `db/last.sql` | Datenbank-Last (Grundregeln „Datenbank-Last“): Fremdschlüssel ohne Index, oft ganz gelesene Tabellen; nur lesend, Exit 1 bei Befund; Gegenprobe `pruefen/test_last.py` |
 | `aktionen.json` | erlaubte GitHub Actions mit festem Commit |
@@ -76,6 +79,9 @@ Grundregeln: 2.10
 
 ## Zuletzt erledigt
 - Fassung 15 übernommen, Prüfungen grün
+
+## Letzte Durchsicht
+2026-12-14: 2 Befunde behoben, 1 wartet auf Freigabe (gemeinsam/DURCHSICHT.md)
 ```
 
 ## Vorschläge an die App-Administration (Pflicht)
