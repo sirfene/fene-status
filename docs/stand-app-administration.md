@@ -4,10 +4,10 @@ Fassung: 23
 Grundregeln: 2.16
 
 ## Wartet auf Freigabe des Betreibers
-- Push von 3 Commits („Gemeinsam: Fassung 23“, „CI: reine Doku startet keine Prüfung“, dieser Stand); kein Release,
-  nichts Ausgeliefertes geändert
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 23 und Durchsicht gepusht (85a8dc8): CI und Pages „success“
 - Fassung 21–23 übernommen: 21 nichts zu tun; 22/23 `test_laengen` (Python 3.15 im Container, mit git) und
   `test_npm_audit` (keine `package-lock.json`) ohne Eintrag grün, keine Überlängen; erste Durchsicht (unten)
 - 0.3.3 gepusht (c51acb1): CI und Pages-Auslieferung „success“
