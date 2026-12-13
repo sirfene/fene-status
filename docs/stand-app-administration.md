@@ -4,9 +4,10 @@ Fassung: 20
 Grundregeln: 2.15
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Version 0.3.3“ (UI-Prüfung, zwei Darstellungsfehler behoben)
+- nichts
 
 ## Zuletzt erledigt
+- 0.3.3 gepusht (c51acb1): CI und Pages-Auslieferung „success“
 - UI-Prüfung mit `gemeinsam/ui` eingerichtet (`tools/ui-pruefung.sh`, Grundregeln „Statische Apps“): 0 Befunde;
   dabei behoben: Zustand „Wartung“ im Kasten, Überschrift Datenschutz auf dem Handy zu breit (0.3.3)
 - 0.3.2 gepusht (ceb21da): CI und Pages-Auslieferung „success“
