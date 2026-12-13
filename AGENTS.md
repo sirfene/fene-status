@@ -239,3 +239,8 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
 - Commits thematisch, deutsch. Push fragt beim Betreiber nach.
 - Lokal ansehen: `python3 -m http.server` im Ordner und `http://localhost:8000` – dann liest die Seite `history/`
   neben sich statt aus dem Repo und Meldungen aus `probe/issues.json` (Beispieldaten, `probe/` ist ignoriert).
+- Oberfläche prüfen: `sh tools/ui-pruefung.sh` (nur Docker) vor jedem Commit, der `index.html`, `impressum.html`,
+  `datenschutz.html`, `status.css` oder `status.js` ändert; erwartet „0 Befunde“. Prüft jede Seite als Handy,
+  Laptop und großer Bildschirm (Chromium) und als iPhone (WebKit) mit den gemeinsamen Regeln aus `gemeinsam/ui`,
+  dazu JS- und CSP-Fehler, in drei Lagen (ruhig, laufende Wartung, Ausfall; Beispieldaten im Skript). Fotos in
+  `tools/shots/` (ignoriert) ansehen. Neue Fehlerart, die jede App treffen kann: Vorschlag an die App-Administration.

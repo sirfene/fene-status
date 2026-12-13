@@ -51,10 +51,10 @@ h3 { font-size: 21px; }
 .gesamt.wartung { background: #234b82; }
 .gesamt.wartung p { color: #dce5f3; }
 
-.wartung { background: var(--flaeche); border: 1px solid #c7d3e6; border-radius: 14px; padding: 24px 28px; }
-.wartung h3 { font-size: 20px; }
-.wartung p { margin: 8px 0 0; color: var(--tinte-2); }
-.wartung .titel { font-weight: 600; color: var(--tinte); }
+article.wartung { background: var(--flaeche); border: 1px solid #c7d3e6; border-radius: 14px; padding: 24px 28px; }
+article.wartung h3 { font-size: 20px; }
+article.wartung p { margin: 8px 0 0; color: var(--tinte-2); }
+article.wartung .titel { font-weight: 600; color: var(--tinte); }
 .marke-klein { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .m-wartung { background: #e3eaf5; color: #234b82; }
 .m-langsam { background: #f7e9d9; color: #7a3e12; }
@@ -102,7 +102,8 @@ h3 { font-size: 21px; }
   .haupt { padding-top: 28px; }
   .gesamt { padding: 20px; }
   .gesamt h1 { font-size: 23px; }
-  .dienst, .wartung { padding: 20px; }
+  .text h1 { font-size: 28px; hyphens: auto; }
+  .dienst, article.wartung { padding: 20px; }
   .liste .eintrag { padding: 16px 20px; }
   .balken { gap: 1px; }
 }

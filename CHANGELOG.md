@@ -4,6 +4,17 @@ Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zu
 [Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
 jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
+## [0.3.3] – 2026-12-13
+
+### Oberfläche
+- **Behoben:** Bei einer laufenden Wartung stand „Wartung“ in der Karte des Dienstes in einem eigenen Kasten mit
+  Rahmen (die Klasse der Wartungskarte galt auch für den Zustand).
+- **Behoben:** Auf dem Handy ragte die Überschrift „Datenschutzerklärung“ über den Rand.
+
+### Entwicklung
+- **Neu:** Oberflächen-Prüfung `tools/ui-pruefung.sh` mit den gemeinsamen Regeln aus `gemeinsam/ui` (Grundregeln,
+  „Statische Apps“): Handy, Laptop, großer Bildschirm und iPhone, je ruhig, mit laufender Wartung und mit Ausfall.
+
 ## [0.3.2] – 2026-12-13
 
 ### Entwicklung
