@@ -4,9 +4,10 @@ Fassung: 20
 Grundregeln: 2.15
 
 ## Wartet auf Freigabe des Betreibers
-- Push von 2 Commits („Gemeinsam: Fassung 20“, „Version 0.3.2“); statische App, GitHub Pages liefert main aus
+- nichts
 
 ## Zuletzt erledigt
+- 0.3.2 gepusht (ceb21da): CI und Pages-Auslieferung „success“
 - Fassung 10–20 übernommen (von Fassung 9), Prüfungen grün (lokal und `gemeinsam/pruefen/container.sh`):
   - 10, 11, 16: nichts zu tun
   - 12: kein Browser-Container und kein `chmod` im Repo – nichts zu tun
