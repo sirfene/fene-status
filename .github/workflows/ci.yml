@@ -1,13 +1,14 @@
 name: CI
 
 # Statische App (E45): nur die gemeinsamen Prüfungen. Kein Release-Ablauf – GitHub Pages liefert main direkt aus.
-# Messwerte von Upptime (history/, api/, graphs/, README.md) starten nichts; deren Commits tragen ohnehin [skip ci].
+# Messwerte von Upptime (history/, api/, graphs/, README.md) und reine Doku (docs/) starten nichts; Upptime-Commits
+# tragen ohnehin [skip ci].
 on:
   push:
     branches: [main]
-    paths-ignore: ["history/**", "api/**", "graphs/**", "README.md"]
+    paths-ignore: ["history/**", "api/**", "graphs/**", "README.md", "docs/**"]
   pull_request:
-    paths-ignore: ["history/**", "api/**", "graphs/**", "README.md"]
+    paths-ignore: ["history/**", "api/**", "graphs/**", "README.md", "docs/**"]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}

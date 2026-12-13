@@ -9,6 +9,7 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 ### Entwicklung
 - **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 23 (Grundregeln 2.16): neue Prüfungen für Längen und
   npm-Lücken, monatliche Durchsicht nach fester Liste.
+- **Geändert:** Änderungen nur an der Doku (`docs/`) starten keine CI-Prüfung mehr.
 
 ## [0.3.3] – 2026-12-13
 
