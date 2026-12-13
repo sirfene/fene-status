@@ -4,9 +4,13 @@ Fassung: 27
 Grundregeln: 2.16
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Version 0.3.5“ (wieder „alle 5 Minuten“)
 
 ## Zuletzt erledigt
+- Vorschlag (b) geprüft (13.12.2026): App-Administration 1.35.8 (Tag v1.35.8, Release-Ablauf grün) stößt `uptime.yml`
+  per `workflow_dispatch` an – Läufe ab 20:07 UTC im Abstand von 5 Minuten, je etwa 12 s, alle „success“; Umsetzung
+  entspricht der Anweisung (Takt auch nach Fehlern, 204/403/404, Anzeige, „Zu tun“ nach 30 Minuten, Tests).
+  Vorschlag auf „übernommen“, Seite wieder „alle 5 Minuten“ (0.3.5).
 - 0.3.4 gepusht und live (13.12.2026): CI grün, Pages-Bereitstellung nach einer Zeitüberschreitung bei GitHub
   einmal wiederholt, dann grün; Seite zeigt „Von außen regelmäßig geprüft“.
 - Prüfhäufigkeit (Entscheidung Betreiber 13.12.): (a) Seite nennt keinen Takt und keine Zeit der letzten Prüfung mehr

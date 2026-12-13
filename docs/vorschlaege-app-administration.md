@@ -3,7 +3,8 @@
 Vorlage und Ablauf: `gemeinsam/LIESMICH.md`, „Vorschläge an die App-Administration“.
 
 ## 2026-12-13 – Erreichbarkeitsprüfung der Statusseite alle 5 Minuten anstoßen
-Stand: offen (Betreiber hat (b) am 13.12. eingeplant)
+Stand: übernommen in der App-Administration 1.35.8 (13.12.2026); Gegenprobe ok: Läufe mit `workflow_dispatch`
+ab 20:07 UTC alle 5 Minuten, alle „success“; Seite schreibt wieder „alle 5 Minuten“ (0.3.5)
 Betrifft: App-Administration `backend/src/fene_admin/services/statusseite.py`, Einstellungen „Statusseite“, Token
 Anlass: GitHub startet den Zeitplan `*/5 * * * *` von `.github/workflows/uptime.yml` im Repo der Statusseite kaum:
 seit 11.12. nur 3 geplante Läufe (12.12. 06:17 und 22:21, 13.12. 09:42 UTC) statt rund 500. Ausfälle zwischen zwei
