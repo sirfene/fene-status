@@ -4,14 +4,13 @@ Fassung: 27
 Grundregeln: 2.16
 
 ## Wartet auf Freigabe des Betreibers
-- Prüfhäufigkeit: GitHub startet den Zeitplan „alle 5 Minuten“ von `uptime.yml` kaum (seit 11.12. nur 3 geplante
-  Läufe: 12.12. 06:17 und 22:21, 13.12. 09:42 UTC). Die Seite schreibt aber „Von außen geprüft alle 5 Minuten“,
-  Ausfälle zwischen den Läufen sieht sie nicht. Zu entscheiden: (a) Text auf der Seite ehrlich machen („regelmäßig“,
-  mit „zuletzt …“), (b) die App-Administration stößt die Prüfung alle 5 Minuten per `repository_dispatch` an
-  (Token mit Schreibrecht auf dieses Repo, neuer Ablauf dort), (c) anderer Prüfdienst. Eigene Alarme bleiben bei
-  UptimeRobot (Entscheidung Betreiber 13.12.).
+- Push von „Version 0.3.4“ (Text oben ehrlich, Kleinigkeiten aus der Durchsicht) und der Stand-Commits davor
 
 ## Zuletzt erledigt
+- Prüfhäufigkeit (Entscheidung Betreiber 13.12.): (a) Seite nennt keinen Takt und keine Zeit der letzten Prüfung mehr
+  (0.3.4, UI-Prüfung 0 Befunde); (b) eingeplant als Vorschlag mit genauer Anweisung in
+  `docs/vorschlaege-app-administration.md` (Anstoß per `workflow_dispatch` aus der App-Administration, Token
+  zusätzlich „Actions: Lesen und Schreiben“). Eigene Alarme bleiben bei UptimeRobot.
 - Fassung 26 und 27 gepusht (14db0d6, kein Release); Erreichbarkeitsprüfung mit `actions/checkout` v7.0.1 von Hand
   gestartet: „success“, Upptime läuft auf Node 24 ohne Fehler
 - Fassung 27 übernommen, Prüfungen grün (lokal und im Container); Angriffsproben betreffen die Statusseite nicht
@@ -37,7 +36,7 @@ Grundregeln: 2.16
 
 ## Letzte Durchsicht
 2026-12-13: 1 Befund behoben (reine Doku-Commits starteten die CI; jetzt `docs/**` in `paths-ignore`), 2 kleine
-Befunde für das nächste Release der Seite vorgemerkt, nichts wartet auf Freigabe.
+Befunde für das nächste Release der Seite vorgemerkt (mit 0.3.4 erledigt), nichts wartet auf Freigabe.
 - Aufräumen: keine verwaisten Dateien, `.gitignore` deckt `probe/`, `tools/shots/` ab, nur Branch `main`. Docker: die
   Statusseite hat keine eigenen Images, Container oder Volumes (die Playwright-Images teilen sich die Apps). Kein
   Server.

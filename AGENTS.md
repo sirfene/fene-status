@@ -227,8 +227,12 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
 <!-- gemeinsame-regeln:ende -->
 
 ## Aufbau
-- `.upptimerc.yml`, `.github/workflows/uptime.yml`, `response-time.yml`, `summary.yml`: Upptime prüft alle 5 Minuten
-  und schreibt nach `history/` (Commits mit `[skip ci]`). Upptime-Seite und README von Upptime werden nicht genutzt.
+- `.upptimerc.yml`, `.github/workflows/uptime.yml`, `response-time.yml`, `summary.yml`: Upptime prüft und
+  schreibt nach `history/` (Commits mit `[skip ci]`). Der Zeitplan „alle 5 Minuten“ startet bei GitHub nur
+  unregelmäßig (13.12.2026: 3 Läufe in 2 Tagen); verlässlich wird die Prüfung erst, wenn die App-Administration sie
+  per `workflow_dispatch` anstößt (Vorschlag vom 13.12. in `docs/vorschlaege-app-administration.md`). Die Seite nennt
+  deshalb keinen Takt und keine Zeit der letzten Prüfung (`lastUpdated` in `history/` ändert sich nur, wenn Upptime
+  etwas schreibt: bei Änderung des Zustands und täglich mit den Antwortzeiten). Upptime-Seite und README von Upptime werden nicht genutzt.
 - `index.html`, `status.css`, `status.js`: eigene Seite im Erscheinungsbild Feneberg IT (E45). Liest
   `history/<slug>.yml`, `history/summary.json` und die Issues (Wartung: Label `maintenance`, regelmäßige Fenster mit
   `wiederkehrend:` im Kommentarblock, je Fenster ein Issue, das die App-Administration wieder öffnet; Störungen: Label `status`).

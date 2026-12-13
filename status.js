@@ -20,7 +20,6 @@ const PFADE = {
   stoerung: 'M14 14l12 12M26 14L14 26',
   langsam: 'M20 11v11M20 27.5v.5',
   wartung: 'M20 11v9l6 4',
-  laedt: 'M20 11v9l6 4',
   unbekannt: 'M16 16a4 4 0 1 1 5 4v3M21 28v.5',
 };
 
@@ -90,7 +89,7 @@ function verfuegbarkeit(minuten, beginn, tage, jetzt) {
 }
 
 function issueDienst(issue) {
-  const namen = (issue.labels || []).map((l) => (typeof l === 'string' ? l : l.name));
+  const namen = issueNamen(issue);
   return DIENSTE.find((d) => namen.includes(d.slug) || (issue.title || '').toLowerCase().includes(d.slug));
 }
 
@@ -239,7 +238,7 @@ function zeigeDienst(d, live, zusammen, m, jetzt) {
   return zustand;
 }
 
-function zeigeGesamt(zustaende, zuletzt) {
+function zeigeGesamt(zustaende) {
   const namen = (art) => DIENSTE.filter((_, i) => zustaende[i] === art).map((d) => d.name).join(', ');
   let art = 'ok', titel = 'Alle Dienste laufen';
   if (zustaende.includes('aus')) { art = 'stoerung'; titel = `Störung: ${namen('aus')}`; }
@@ -250,7 +249,8 @@ function zeigeGesamt(zustaende, zuletzt) {
   g.className = `gesamt ${art}`;
   $('#gesamt-pfad').setAttribute('d', PFADE[art]);
   $('#gesamt-titel').textContent = titel;
-  $('#gesamt-text').textContent = `Von außen geprüft alle 5 Minuten${zuletzt ? ` · zuletzt ${zeitFmt.format(zuletzt)} Uhr` : ''}`;
+  // Kein „zuletzt …“: Upptime schreibt history/ nur bei einer Änderung, lastUpdated ist nicht die letzte Prüfung.
+  $('#gesamt-text').textContent = 'Von außen regelmäßig geprüft';
 }
 
 async function start() {
@@ -264,8 +264,7 @@ async function start() {
   zeigeWartungen(m.kommend, jetzt);
   zeigeRegel(m.regel);
   const zustaende = DIENSTE.map((d, i) => zeigeDienst(d, live[i], (Array.isArray(zusammen) ? zusammen : []).find((s) => s.slug === d.slug), m, jetzt));
-  const zuletzt = Math.max(0, ...live.filter(Boolean).map((l) => Date.parse(l.lastUpdated) || 0)) || null;
-  zeigeGesamt(zustaende, zuletzt);
+  zeigeGesamt(zustaende);
   zeigeMeldungen(m);
 }
 

@@ -4,7 +4,11 @@ Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zu
 [Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
 jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
-## [Unveröffentlicht]
+## [0.3.4] – 2026-12-13
+
+### Oberfläche
+- **Geändert:** Oben steht „Von außen regelmäßig geprüft“ statt „alle 5 Minuten“ und ohne „zuletzt …“: Der
+  Zeitplan läuft nicht verlässlich alle 5 Minuten, und die angezeigte Zeit war nicht die der letzten Prüfung.
 
 ### Betrieb
 - **Geändert:** Alle Abläufe (Prüfung der Erreichbarkeit, Zusammenfassung, Antwortzeiten, CI) mit
@@ -14,6 +18,7 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 - **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 27 (Grundregeln 2.16): neue Prüfungen für Längen und
   npm-Lücken, monatliche Durchsicht nach fester Liste, Angriffsproben (für die Statusseite ohne API nicht nötig).
 - **Geändert:** Änderungen nur an der Doku (`docs/`) starten keine CI-Prüfung mehr.
+- **Geändert:** Kleinigkeiten aus der Durchsicht in `status.js` (doppelte Auswertung der Labels, unbenutzter Pfad).
 
 ## [0.3.3] – 2026-12-13
 
