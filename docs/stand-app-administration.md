@@ -1,12 +1,15 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-13
-Fassung: 20
-Grundregeln: 2.15
+Fassung: 23
+Grundregeln: 2.16
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von 3 Commits („Gemeinsam: Fassung 23“, „CI: reine Doku startet keine Prüfung“, dieser Stand); kein Release,
+  nichts Ausgeliefertes geändert
 
 ## Zuletzt erledigt
+- Fassung 21–23 übernommen: 21 nichts zu tun; 22/23 `test_laengen` (Python 3.15 im Container, mit git) und
+  `test_npm_audit` (keine `package-lock.json`) ohne Eintrag grün, keine Überlängen; erste Durchsicht (unten)
 - 0.3.3 gepusht (c51acb1): CI und Pages-Auslieferung „success“
 - UI-Prüfung mit `gemeinsam/ui` eingerichtet (`tools/ui-pruefung.sh`, Grundregeln „Statische Apps“): 0 Befunde;
   dabei behoben: Zustand „Wartung“ im Kasten, Überschrift Datenschutz auf dem Handy zu breit (0.3.3)
@@ -20,3 +23,19 @@ Grundregeln: 2.15
   - 17–19: kein Caddy, keine Anmeldung, kein Hochladen, kein Web-Image – betrifft die statische Seite nicht
   - 20: Pfade auf `~/fene-apps/app-admin`, keine `*.code-workspace` im Repo
 - Version 0.3.2 mit Changelog (Bereich Entwicklung)
+
+## Letzte Durchsicht
+2026-12-13: 1 Befund behoben (reine Doku-Commits starteten die CI; jetzt `docs/**` in `paths-ignore`), 2 kleine
+Befunde für das nächste Release der Seite vorgemerkt, nichts wartet auf Freigabe.
+- Aufräumen: keine verwaisten Dateien, `.gitignore` deckt `probe/`, `tools/shots/` ab, nur Branch `main`. Docker: die
+  Statusseite hat keine eigenen Images, Container oder Volumes (die Playwright-Images teilen sich die Apps). Kein
+  Server.
+- Programmstruktur: keine Überlängen (`status.js` 273 Zeilen). Vorgemerkt in `status.js` (ändert Ausgeliefertes,
+  deshalb mit der nächsten Änderung der Seite): `issueDienst` bildet die Label-Namen selbst statt `issueNamen` zu
+  nutzen; Pfad `laedt` in `PFADE` wird nie benutzt.
+- Last: die Seite lädt alle 5 Minuten zwei Messdateien, die Zusammenfassung und eine Seite Issues (12 API-Abrufe je
+  Stunde und Besucher, Grenze ohne Anmeldung 60) – passt zum Takt von Upptime.
+- Sicherheit: `ruff check --select S,B` für `tools/` ohne Befund; keine npm-Pakete, keine Endpunkte, keine Cookies,
+  kein Container im Betrieb; CSP unverändert streng (die UI-Prüfung meldet Verstöße).
+- Kosten: öffentliches Repo, Actions ohne Minutenverbrauch; die Abrechnung lässt sich mit dem `gh`-Zugang nicht
+  lesen (Scope `user` fehlt). Keine externen Dienste außer GitHub.
