@@ -22,7 +22,7 @@ def bild(side: int = 20000) -> tuple[str, str, bytes]:
 
     comp = zlib.compressobj(9)
     row = b"\0" * (side + 1)  # Filter 0, dann Pixel
-    parts = [comp.compress(row * 100) for _ in range(side // 100)]
+    parts = [comp.compress(row * min(100, side)) for _ in range(max(1, side // 100))]
     idat = b"".join(parts) + comp.flush()
     png = (
         b"\x89PNG\r\n\x1a\n"
@@ -33,10 +33,11 @@ def bild(side: int = 20000) -> tuple[str, str, bytes]:
     return "bild.png", "image/png", png
 
 
-def xlsx(unpacked_mb: int = 1024) -> tuple[str, str, bytes]:
-    """XLSX, gepackt rund 1 MB, mit einem Tabellenblatt von unpacked_mb MB."""
+def xlsx(unpacked_mb: int = 512) -> tuple[str, str, bytes]:
+    """XLSX, gepackt unter 1 MB (passt unter übliche Grenzen fürs Hochladen, Fassung 27), mit einem Tabellenblatt
+    von unpacked_mb MB – genug, um eine Bibliothek, die das Blatt ganz einliest, über jede Speichergrenze zu treiben."""
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr(
             "[Content_Types].xml",
             '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -52,7 +53,9 @@ def xlsx(unpacked_mb: int = 1024) -> tuple[str, str, bytes]:
         )
         with z.open("xl/worksheets/sheet1.xml", "w", force_zip64=True) as f:
             f.write(b'<?xml version="1.0"?><worksheet><sheetData>')
-            block = b"<row><c><v>0</v></c></row>" * (MB // 26)
+            # Zeilen mit je einer Zelle aus 32 000 gleichen Zeichen (Höchstlänge einer Zelle): packt sich rund 1:1000
+            row = b'<row><c t="inlineStr"><is><t>' + b"A" * 32000 + b"</t></is></c></row>"
+            block = row * (MB // len(row))
             for _ in range(unpacked_mb):
                 f.write(block)
             f.write(b"</sheetData></worksheet>")
@@ -105,6 +108,22 @@ def platzhalter(mb: int) -> tuple[str, str, bytes]:
     """Datei mit PDF-Kopf und mb MB Füllung (zum Füllen der Ablage)."""
     return "beleg.pdf", "application/pdf", b"%PDF-1.4\n" + b"0" * (mb * MB)
 
+
+def pdf_klein() -> tuple[str, str, bytes]:
+    """Harmloses PDF mit einer leeren Seite (Gegenprobe)."""
+    pages = b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>"
+    return "klein.pdf", "application/pdf", _pdf([CATALOG, pages, PAGE])
+
+
+def bild_klein() -> tuple[str, str, bytes]:
+    """Harmloses PNG mit 64 × 64 Pixeln (Gegenprobe)."""
+    return bild(64)
+
+
+# Gegenprobe vor den Bomben (Fassung 27): nimmt die Stelle eine harmlose Datei dieser Art nicht an, sagt eine
+# Ablehnung der Bombe nichts (falsche Angaben, z. B. Formular statt „roh“). Für Tabellen nicht: deren Inhalt prüft
+# jede App anders.
+HARMLOS = {"bild": bild_klein, "pdf": pdf_klein}
 
 ARTEN = {
     "bild": [bild],

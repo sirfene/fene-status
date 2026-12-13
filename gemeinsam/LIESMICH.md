@@ -88,6 +88,20 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
   Schleife im Seitenbaum); erwartet 4xx in unter 30 s und keinen Neustart. `fuellen`: Dateien zu `mb` MB, bis die
   App abweist, spätestens nach `grenze_mb` (Obergrenze der Ablage; danach die Demo zurücksetzen). `formel`: Text
   mit `{formel}` eintragen, Export (`xlsx` oder `csv`) abrufen; die Formel darf dort nur als Text stehen.
+  Seit Fassung 27 (Vorschlag Gschafft):
+  ```json
+  "werte": {"person": {"pfad": "/beschaeftigte", "feld": "0.id"},
+            "monat": {"zeit": "%Y-%m"},
+            "freier_tag": {"pfad": "/beschaeftigte/{person}/monat", "feld": "days.[entries=].date"}},
+  "hochladen": [{"name": "Belege", "pfad": "/beschaeftigte/{person}/belege/{monat}", "roh": true,
+                 "oeffnet": false, "arten": ["pdf"]}]
+  ```
+  `werte` liest nach der Anmeldung Platzhalter für Pfade und Rümpfe, der Reihe nach (ein Wert darf frühere im Pfad
+  nutzen); `feld` ist ein Pfad im JSON (`0.id`), `[x=]` nimmt das erste Element, dessen `x` leer ist; `zeit` ist das
+  heutige Datum. `roh`: die Datei selbst als Rumpf statt eines Formulars (auch unter `fuellen`). `oeffnet: false`:
+  die Stelle legt Dateien nur ab und öffnet sie nie – dann gilt dort Annehmen als ✓, die Grenze prüft `fuellen`.
+  Vor den Bomben schickt die Probe bei `bild` und `pdf` eine harmlose Datei; weist die Stelle schon die ab, sind
+  die Angaben falsch (z. B. Formular statt `roh`) und es gibt einen Befund statt eines ✓ ohne Aussage.
 - `.claude/settings.json` (eingecheckt) mit mindestens den Rückfragen und dem SessionStart-Hook aus
   `claude-settings.json`.
 - Ein Schritt in der CI-Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen`; die Bedingung, die den

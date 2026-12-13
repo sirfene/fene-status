@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Angriffsproben gegen die eigene App, nur lokal (Fassungen 25 und 26, docs/angriffe.md der App-Administration).
+"""Angriffsproben gegen die eigene App, nur lokal (Fassungen 25 bis 27, docs/angriffe.md der App-Administration).
 
 Aufruf im Repo der App, während sie lokal läuft:   python3 gemeinsam/proben/proben.py [probe …]
 Proben: offen, csrf, raten, last (gegen die API), gross, koepfe (gegen das Web-Image wie in Produktion, `caddy`),
@@ -147,7 +147,8 @@ def raten(cfg: dict) -> list[str]:
     ip, user = rand_ip(), _rand_user()
     out = [_until_429(cfg, "Adresse", per_ip, lambda: (_rand_user(), ip))]
     konto = _until_429(cfg, "Konto", per_account, lambda: (user, rand_ip()))
-    if konto.startswith("✓") and int(konto.split("nach ")[1].split()[0]) <= per_ip:
+    # nicht unterscheidbar nur, wenn die Grenze je Adresse die engere ist und schon sie gegriffen haben kann
+    if per_ip < per_account and konto.startswith("✓") and int(konto.split("nach ")[1].split()[0]) <= per_ip:
         konto = "übersprungen: je Konto nicht prüfbar – die API übernimmt X-Forwarded-For von hier nicht"
     return [*out, konto]
 
@@ -249,7 +250,7 @@ def gross(cfg: dict) -> list[str]:
     conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=60)
     sent = 0
     try:
-        conn.putrequest("POST", path)
+        conn.putrequest("POST", path, skip_host=any(k.lower() == "host" for k in EXTRA))  # ein Host-Kopf
         conn.putheader("Content-Type", "application/json")
         conn.putheader("Content-Length", str(size))
         for k, v in EXTRA.items():
@@ -340,7 +341,8 @@ def _multipart(target: dict, file: tuple[str, str, bytes]) -> tuple[bytes, str]:
 
 
 def _upload(cfg: dict, target: dict, file: tuple[str, str, bytes]) -> tuple[int, float]:
-    body, ctype = _multipart(target, file)
+    # „roh“ (Fassung 27): die Datei selbst als Rumpf mit ihrem Inhaltstyp statt eines Formulars
+    body, ctype = (file[2], file[1]) if target.get("roh") else _multipart(target, file)
     url = cfg["api"].rstrip("/") + target["pfad"]
     start = time.monotonic()
     try:
@@ -366,6 +368,9 @@ def bomben(cfg: dict) -> list[str]:
     out, made = [], {}
     for t in targets:
         for kind in t.get("arten", []):
+            if (control := _control(cfg, t, kind)) is not None:
+                out.append(control)
+                continue
             for make in bombs.ARTEN[kind]:
                 file = made.setdefault(make.__name__, make())
                 before = _container(cfg.get("container"))
@@ -376,6 +381,8 @@ def bomben(cfg: dict) -> list[str]:
                     out.append(f"{what}, Container neu gestartet oder Speichergrenze")
                 elif status in (401, 403):
                     out.append(f"{what} – nicht aussagekräftig (Sitzung, Rolle oder Schutzkopf fehlt)")
+                elif t.get("oeffnet") is False and 200 <= status < 300 and secs <= 30:
+                    out.append(f"✓ {what} – gespeichert, nicht geöffnet (Grenze der Ablage prüft „fuellen“)")
                 elif not 400 <= status < 500:
                     out.append(f"{what} – " + ("angenommen" if 200 <= status < 300 else "nicht sauber abgewiesen"))
                 elif secs > 30:
@@ -383,6 +390,18 @@ def bomben(cfg: dict) -> list[str]:
                 else:
                     out.append(f"✓ {what}")
     return out
+
+
+def _control(cfg: dict, target: dict, kind: str) -> str | None:
+    """Befund, wenn die Stelle schon eine harmlose Datei dieser Art abweist (dann sagt die Bombe nichts)."""
+    make = bombs.HARMLOS.get(kind)
+    if make is None:
+        return None
+    status, _ = _upload(cfg, target, make())
+    if 200 <= status < 300:
+        return None
+    return (f"{target.get('name', target['pfad'])}: auch eine harmlose Datei ({kind}) abgewiesen ({status}) – "
+            "Angaben prüfen (roh, feld, Rolle), sonst sagt die Probe nichts")  # fmt: skip
 
 
 def fuellen(cfg: dict) -> list[str]:
@@ -445,6 +464,47 @@ def _formula_verdict(where: str, kind: str, data: bytes) -> str:
     return f"{where}: Formel steht als Formel im Export" if bad else f"✓ {where}: Formel nur als Text"
 
 
+RESERVED = ("user", "n", "formel")
+
+
+def _pick(data: object, path: str) -> object:
+    """Wert aus JSON nach „a.0.b“; „[x=]“ wählt das erste Element einer Liste, dessen x leer ist."""
+    for part in filter(None, path.split(".")):
+        if part.startswith("[") and part.endswith("=]"):
+            key = part[1:-2]
+            data = next(e for e in data if not e.get(key))  # type: ignore[union-attr]
+        elif isinstance(data, list):
+            data = data[int(part)]
+        else:
+            data = data[part]  # type: ignore[index]
+    return data
+
+
+def fill_values(cfg: dict) -> dict:
+    """Platzhalter aus „werte“ (Fassung 27) in den übrigen Angaben ersetzen, der Reihe nach: {"pfad", "feld"}
+    liest nach der Anmeldung (frühere Werte dürfen im Pfad stehen), {"zeit": "%Y-%m"} ist das heutige Datum."""
+    values = cfg.get("werte") or {}
+    if not values or not session(cfg):
+        return cfg
+    got: dict[str, str] = {}
+    for name, spec in values.items():
+        if "zeit" in spec:
+            got[name] = time.strftime(spec["zeit"])
+            continue
+        path = spec["pfad"]
+        for k, v in got.items():
+            path = path.replace("{" + k + "}", v)
+        status, _, raw = call(cfg["api"].rstrip("/") + path, "GET", None, _authed(cfg))
+        if status != 200:
+            raise ValueError(f"„werte“ {name}: GET {path} → {status}")
+        got[name] = str(_pick(json.loads(raw), spec.get("feld", "")))
+    text = json.dumps({k: v for k, v in cfg.items() if k != "werte"})
+    for k, v in got.items():
+        if k not in RESERVED:
+            text = text.replace("{" + k + "}", json.dumps(v)[1:-1])
+    return json.loads(text)
+
+
 def main(argv: list[str]) -> int:
     cfg = fene.config().get("proben")
     if not cfg:
@@ -462,6 +522,12 @@ def main(argv: list[str]) -> int:
     except NotLocal as exc:
         print(f"Abbruch: {exc}")
         return 2
+    if cfg.get("werte") and {"bomben", "formel", "fuellen"} & set(chosen):
+        try:
+            cfg = fill_values(cfg)
+        except (OSError, KeyError, ValueError, IndexError, StopIteration) as exc:
+            print(f"Abbruch: Platzhalter aus „werte“ nicht lesbar: {type(exc).__name__}: {exc}")
+            return 2
     findings = 0
     for name in chosen:
         try:

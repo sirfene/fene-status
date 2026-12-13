@@ -11,7 +11,7 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
   `actions/checkout` v7.0.1 auf Node 24 (Node 20 schaltet GitHub ab).
 
 ### Entwicklung
-- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 26 (Grundregeln 2.16): neue Prüfungen für Längen und
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 27 (Grundregeln 2.16): neue Prüfungen für Längen und
   npm-Lücken, monatliche Durchsicht nach fester Liste, Angriffsproben (für die Statusseite ohne API nicht nötig).
 - **Geändert:** Änderungen nur an der Doku (`docs/`) starten keine CI-Prüfung mehr.
 

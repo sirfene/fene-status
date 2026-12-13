@@ -5,6 +5,22 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 27 (13.12.2026, Angriffsproben nach den ersten Läufen)
+- Nach dem Vorschlag von Gschafft vom 13.12.: `roh` (Datei als Rumpf), `werte` (Platzhalter nach der Anmeldung
+  gelesen), `oeffnet: false` (Ablage, die Dateien nie öffnet), `gross` mit nur einem Host-Kopf, `raten` je Konto
+  auch dann geprüft, wenn die Grenze je Konto die engere ist, XLSX-Bombe unter 1 MB gepackt, Gegenprobe mit einer
+  harmlosen Datei vor den Bild- und PDF-Bomben. Beschreibung in `LIESMICH.md`.
+- **Gschafft:** `tools/proben.py` löschen; in `fene-app.json` unter `proben` die Platzhalter über `werte` angeben
+  (`beschaeftigter`, `monat`, `freier_tag`) und bei den Belegen `"oeffnet": false`. Gegenprobe: `python3
+  gemeinsam/proben/proben.py` zeigt „0 Befunde“ (gegen die lokale Demo hinter dem Caddy von der App-Administration
+  so gelaufen: Profilbild 422, Import 422, Belege gespeichert, nicht geöffnet, Formel nur als Text, `gross` 413).
+  Den offenen Punkt „PDF-Belege“ in der Stand-Datei streichen: Der Betreiber hat entschieden, es so zu lassen (keine
+  neue Abhängigkeit, Belege werden nie geöffnet).
+- **Pultnachbar:** Angaben prüfen; Stellen, die Dateien nur ablegen, bekommen `"oeffnet": false`, Dateien ohne
+  Formular `"roh": true`.
+- **Statusseite:** nichts außer der Kopie.
+- Changelog-Eintrag im passenden Bereich deiner `fene-app.json`.
+
 ## Fassung 26 (13.12.2026, Angriffsproben mit Sitzung)
 - `proben/proben.py` mit den Proben `bomben`, `formel`, `fuellen` (Dateien aus `proben/bomben.py`), dazu die Angaben
   `kopf`, `sitzung`, `hochladen`, `fuellen`, `formel` (Beispiel und Bedeutung in `LIESMICH.md`). Sie wiederholen die
