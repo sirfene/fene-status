@@ -1,7 +1,7 @@
 {
   "_hinweis": "Erlaubte GitHub Actions mit festem Commit (E36). Neue Aktion oder neue Version: nur hier eintragen, dann ziehen alle Apps mit.",
-  "actions/checkout": {"sha": "11d5960a326750d5838078e36cf38b85af677262", "version": "v4.4.0"},
-  "actions/setup-node": {"sha": "49933ea5288caeca8642d1e84afbd3f7d6820020", "version": "v4.4.0"},
+  "actions/checkout": {"sha": "3d3c42e5aac5ba805825da76410c181273ba90b1", "version": "v7.0.1"},
+  "actions/setup-node": {"sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", "version": "v7.2.0"},
   "docker/setup-buildx-action": {"sha": "f87e5991a6d7451dcb8d9637bfbc97413f497069", "version": "v4.4.1"},
   "docker/build-push-action": {"sha": "c3c9e263c25d99ce0380d002d59b67737d91b0dc", "version": "v7.4.0"},
   "upptime/uptime-monitor": {"sha": "74f0683383384927e064d76a5f21f340d6af36fc", "version": "v1.46.5"}

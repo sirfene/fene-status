@@ -26,7 +26,10 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
 - Listen ohne Abfrage je Zeile (N+1), teure Abrufe der Oberfläche in Abständen nur, wenn sich etwas ändern kann.
 
 ## 4. Sicherheit
-- `ruff check --select S,B` (Python): Befunde beheben oder begründet einzeln ausnehmen (`# noqa: S… – Grund`).
+- **ruff S und B fest eingeschaltet** (Python, ab Fassung 24): in `[tool.ruff.lint] select` der App stehen `S` und
+  `B`, für Tests `S101`, `S105`, `S106`, `S107`, `S108` in `per-file-ignores` ausgenommen. Befunde beheben oder
+  begründet einzeln ausnehmen (`# noqa: S… – Grund`); nur so bleibt die Ausnahme stehen, ohne dass ruff sie als
+  unbenutzt meldet (RUF100). Die Durchsicht sieht die Ausnahmen noch einmal an.
 - **npm:** `npm audit --omit=dev` prüft `pruefen/test_npm_audit.py` (HIGH/CRITICAL); hier zusätzlich
   `npm audit` mit Entwicklungspaketen und `npm outdated`, Updates ohne Hauptversionssprung gleich.
 - **Python:** `uv lock --upgrade` nur bei Lücken oder nach Freigabe; Lücken im Image meldet der Release-Ablauf.
@@ -35,10 +38,19 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
 - **Cookies:** `HttpOnly`, `Secure`, `SameSite`; schreibende Anfragen mit Schutz gegen fremde Formulare.
 - **Container ohne root** (`USER` im Dockerfile), nur nötige Ports, Speichergrenzen gesetzt.
 - Grundregel „Eingaben von außen“ und „Anmeldung unter Last“ an neuen Stellen eingehalten.
+- **Angriffsproben:** `python3 gemeinsam/proben/proben.py` gegen die lokal laufende App bis „0 Befunde“ (Angaben
+  `proben` in `fene-app.json`, `gemeinsam/LIESMICH.md`); für `gross` und `koepfe` das Web-Image lokal starten.
+  Nur gegen den eigenen Rechner – das Werkzeug verweigert öffentliche Adressen. Auch vor größeren Releases.
+  Neue Stellen zum Hochladen oder neue Exporte gleich unter `hochladen` bzw. `formel` eintragen.
+- **v-html** nur mit Begründung (`pruefen/test_vhtml.py`); bei jeder Stelle nachsehen, ob wirklich nur feste oder
+  maskierte Texte hineinkommen.
 
 ## 5. Kosten
-- **GitHub Actions:** Minuten des Monats ansehen (`gh api /users/sirfene/settings/billing/actions` oder die
-  Abrechnungsseite); Läufe, die nichts bringen (Doku-Commits, doppelte Prüfungen), abstellen.
+- **GitHub Actions:** Minuten des Monats aus den Läufen des Repos schätzen (ohne Abrechnungs-Rechte; `gh` nie um
+  den Bereich `user` erweitern):
+  `gh api --paginate "repos/<owner>/<repo>/actions/runs?created=>=JJJJ-MM-01" -q '.workflow_runs[]|[.name,.run_started_at,.updated_at]|@tsv'`
+  und je Ablauf summieren; die genaue Abrechnung sieht der Betreiber auf der Abrechnungsseite. Läufe, die nichts
+  bringen (Doku-Commits, doppelte Prüfungen), abstellen.
 - Externe Dienste der App (Mail, Speicher, Registry): nichts Ungenutztes, Fristen in der App-Administration.
 
 ## Ergebnis

@@ -20,6 +20,8 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `pruefen/test_caddy.py` | Caddy-Dateien, die weiterreichen, begrenzen die Größe von Anfragen (Fassung 17) |
 | `pruefen/test_laengen.py` | höchstens 800 Zeilen je Programmdatei, 80 je Python-Funktion; Bestehendes in `laengen` der `fene-app.json` (darf nicht wachsen, Fassung 22) |
 | `pruefen/test_npm_audit.py` | keine Lücken HIGH/CRITICAL in ausgelieferten npm-Paketen (`npm audit --omit=dev`; ohne npm oder Netz übersprungen, Fassung 22) |
+| `pruefen/test_vhtml.py` | jedes `v-html` mit Begründung `vue/no-v-html -- <Grund>` höchstens fünf Zeilen davor (Fassung 25) |
+| `proben/proben.py`, `proben/bomben.py` | Angriffsproben gegen die lokal laufende App (Angaben `proben` in `fene-app.json`, nur Loopback und private Netze; in der Durchsicht und vor größeren Releases, Fassungen 25 und 26): Zugang, Bremse, Last, Größe, Köpfe; mit Sitzung Bild-, XLSX- und PDF-Bomben, Formel im Export, Ablage füllen |
 | `DURCHSICHT.md` | feste Liste für die monatliche Durchsicht (Grundregel „Durchsicht“, Fassung 22) |
 | `pruefen/test_claude.py` | `.claude/settings.json` mit den Rückfragen und dem SessionStart-Hook aus `claude-settings.json` |
 | `db/last.sh`, `db/last.sql` | Datenbank-Last (Grundregeln „Datenbank-Last“): Fremdschlüssel ohne Index, oft ganz gelesene Tabellen; nur lesend, Exit 1 bei Befund; Gegenprobe `pruefen/test_last.py` |
@@ -46,6 +48,46 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
   Wurzelordner: je Zeile `paket  # Grund` für ein Python-Paket, das die Lizenzprüfung im Image sonst ablehnt.
   `versionen`: jede Stelle mit der Version (regulärer Ausdruck, mehrzeilig, eine Gruppe). `werkzeug.umgebung`:
   Umgebungsvariablen für die leere Testumgebung, `{H}` ist ihr Ordner.
+- Optional `proben` in `fene-app.json` für `proben/proben.py` (Fassung 25):
+  ```json
+  "proben": {
+    "api": "http://127.0.0.1:8001/api/v1",
+    "openapi": "/openapi.json",
+    "anmeldung": {"pfad": "/auth/anmelden/passwort",
+                  "body": {"username": "{user}", "password": "falsch-{n}", "code": "000000"},
+                  "bremse": {"adresse": 8, "konto": 40}},
+    "schutzkopf": "X-Fa",
+    "offen": ["/health", "/auth/abmelden"],
+    "container": "fene-admin-api-1",
+    "caddy": "http://127.0.0.1:8100",
+    "max_anfrage_mb": 40
+  }
+  ```
+  `api` ist die lokale API (Entwicklung, OpenAPI muss dort erreichbar sein); `body` die Anmeldung mit falschem
+  Passwort, `{user}` und `{n}` setzt die Probe ein; `bremse` die Grenzen der App je Adresse und je Konto;
+  `schutzkopf` der Kopf gegen fremde Formulare (`null` ohne); `offen` die Pfade (ohne `api`), die ohne Anmeldung
+  2xx liefern dürfen; `container` für die Prüfung auf Neustart und Speichergrenze unter Last; `caddy` das Web-Image
+  der App lokal wie in Produktion (für `gross` und `koepfe`, sonst übersprungen); `max_anfrage_mb` die Grenze im
+  Caddyfile. Die Entwicklungs-API soll `X-Forwarded-For` übernehmen wie in Produktion (`--proxy-headers
+  --forwarded-allow-ips=*`), sonst sind `raten` je Konto und `last` nicht prüfbar. `raten` sperrt die eigene Adresse
+  15 Minuten – danach die API neu starten.
+  Für die Proben mit Sitzung (Fassung 26) zusätzlich, je nach App:
+  ```json
+  "kopf": {"Host": "demo.gschafft.localhost"},
+  "sitzung": {"pfad": "/auth/demo", "body": {"rolle": "buero"}},
+  "hochladen": [{"name": "Profilbild", "pfad": "/ich/bild", "feld": "file", "felder": {}, "arten": ["bild"]},
+                {"name": "Import", "pfad": "/import", "feld": "file", "arten": ["xlsx"]}],
+  "fuellen": {"pfad": "/belege", "feld": "file", "mb": 15, "grenze_mb": 300},
+  "formel": [{"eintragen": {"pfad": "/notizen", "methode": "POST", "body": {"text": "{formel}"}},
+              "abrufen": "/export/stundenzettel.xlsx", "art": "xlsx"}]
+  ```
+  `kopf` geht an jede Anfrage (z. B. der Name der Demo hinter dem Caddy der App). `sitzung` meldet an (meist die
+  Demo, die jeder Besucher hat), das Cookie gilt für die Proben mit Sitzung; ohne Demo eine Sitzung von Hand in
+  `FENE_PROBE_COOKIE`. `hochladen`: jede Stelle, an der die App Dateien öffnet, mit den `arten` `bild`, `xlsx`,
+  `pdf` (Bombe mit 400 Mio. Pixeln, Tabelle mit 1 GB entpackt, PDF mit einer Million Seiten, 1 GB Inhalt und
+  Schleife im Seitenbaum); erwartet 4xx in unter 30 s und keinen Neustart. `fuellen`: Dateien zu `mb` MB, bis die
+  App abweist, spätestens nach `grenze_mb` (Obergrenze der Ablage; danach die Demo zurücksetzen). `formel`: Text
+  mit `{formel}` eintragen, Export (`xlsx` oder `csv`) abrufen; die Formel darf dort nur als Text stehen.
 - `.claude/settings.json` (eingecheckt) mit mindestens den Rückfragen und dem SessionStart-Hook aus
   `claude-settings.json`.
 - Ein Schritt in der CI-Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen`; die Bedingung, die den

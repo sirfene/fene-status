@@ -5,6 +5,51 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 26 (13.12.2026, Angriffsproben mit Sitzung)
+- `proben/proben.py` mit den Proben `bomben`, `formel`, `fuellen` (Dateien aus `proben/bomben.py`), dazu die Angaben
+  `kopf`, `sitzung`, `hochladen`, `fuellen`, `formel` (Beispiel und Bedeutung in `LIESMICH.md`). Sie wiederholen die
+  Proben vom 12.12. (Fassungen 17 und 18) und sollen „0 Befunde“ zeigen.
+- **Gschafft:** als Demo-Besucher: Profilbild (`bild`), Import (`xlsx`), Belege (`pdf`, dazu `fuellen` mit der
+  Grenze der Demo), Stundenzettel-Export mit Formel in der Notiz (`formel`). Läuft die Demo lokal hinter dem Caddy,
+  `api` auf diesen Caddy und `kopf` mit dem Namen der Demo.
+- **Pultnachbar:** jede Stelle, die Bilder oder PDFs öffnet (Profilbild, Noten/`pdf_check`), Ablage füllen mit der
+  Grenze der Demo, jeder Export mit Text von Mitgliedern als `formel`.
+- **Statusseite:** nichts außer der Kopie.
+- Was sich nicht über die Angaben prüfen lässt (z. B. Demo-Konten nicht sperrbar), bleibt in den eigenen Tests der
+  App. Befunde beheben oder unter „Wartet auf Freigabe“ in die Stand-Datei; Changelog-Eintrag im passenden Bereich
+  deiner `fene-app.json`.
+
+## Fassung 25 (13.12.2026, Angriffsproben)
+- Neu `proben/proben.py`: Angriffsproben gegen die lokal laufende App – `offen` (jeder Endpunkt der OpenAPI ohne
+  Anmeldung), `csrf` (ohne Schutzkopf 403, fremde Herkunft nicht freigegeben), `raten` (Bremse je Adresse und je
+  Konto), `last` (40 gleichzeitige Anmeldungen ohne 5xx und Neustart), `gross` (413 über Caddy), `koepfe`
+  (Sicherheitsköpfe). Nur Standardbibliothek, nur gegen Loopback und private Netze. Teil der Durchsicht.
+- Neu `pruefen/test_vhtml.py`: jedes `v-html` mit Begründung `<!-- eslint-disable-next-line vue/no-v-html -- Grund -->`
+  höchstens fünf Zeilen davor.
+- **Alle Apps mit API:** `proben` in `fene-app.json` eintragen (Beispiel in `LIESMICH.md`), die Proben lokal bis
+  „0 Befunde“ laufen lassen, Befunde beheben oder unter „Wartet auf Freigabe“ in die Stand-Datei. Die
+  Entwicklungs-API übernimmt `X-Forwarded-For` wie in Produktion (`--proxy-headers --forwarded-allow-ips=*`), sonst
+  überspringt die Probe die Bremse je Konto und die Last. Für `gross` und `koepfe` das Web-Image lokal starten und
+  `caddy` angeben; geht das nicht ohne Umbau, Grund in die Stand-Datei.
+- **Gschafft:** `frontend/src/components/SheetPreview.vue` – Begründung vor `v-html` (Texte aus `sheetPreview.ts`,
+  Namen maskiert).
+- **Pultnachbar:** `frontend/src/components/Icon.vue` – Begründung vor `v-html` (feste SVG-Pfade aus `PATHS`).
+- **Statusseite:** nichts außer der Kopie (keine API, kein `.vue`).
+- Changelog-Eintrag im passenden Bereich deiner `fene-app.json`.
+
+## Fassung 24 (13.12.2026, GitHub Actions auf Node 24, Ergebnisse der ersten Durchsicht)
+- `aktionen.json`: `actions/checkout` v7.0.1 und `actions/setup-node` v7.2.0 (beide Node 24; die bisherigen v4.4.0
+  laufen auf Node 20, das GitHub abschaltet – Warnung in den Läufen). `release/vorlage-release.yml` nachgezogen.
+- **Alle Apps:** in `.github/workflows/*.yml` die beiden Zeilen auf den neuen Commit setzen (die Prüfung `test_ci`
+  meldet sie). Bei `setup-node` mit `cache: npm` ändert sich nichts; ohne `packageManager` in der `package.json`
+  cacht v7 nicht von selbst.
+- `DURCHSICHT.md` nach der ersten Durchsicht (Vorschlag Gschafft): ruff `S` und `B` fest in der Auswahl statt
+  einmaligem Lauf, Actions-Minuten aus den Läufen des Repos statt über die Abrechnung.
+- **Alle Apps mit Python:** `S` und `B` in `[tool.ruff.lint] select`, für Tests `S101`, `S105`–`S108` ausnehmen,
+  Befunde beheben oder mit `# noqa: S… – Grund` ausnehmen (Gschafft hat es schon).
+- Die Verwaltung zeigt den Befund „Hochladen“ unter 1 GB in MB (Vorschlag Gschafft) – für die Apps nichts zu tun.
+- Ein Release nur, wenn ohnehin etwas Ausgeliefertes ansteht (Grundregel 12).
+
 ## Fassung 23 (13.12.2026, Korrektur zu 22)
 - `pruefen/test_laengen.py` übersprang unter Python vor 3.12 (macOS) still alle Funktionen von Dateien mit neuerer
   Syntax; jetzt überspringt sie dort den ganzen Test sichtbar, ab 3.12 sind unlesbare Dateien ein Fehler. Die Zahlen

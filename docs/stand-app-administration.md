@@ -1,12 +1,15 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-13
-Fassung: 23
+Fassung: 26
 Grundregeln: 2.16
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von 2 Commits („Stand: Fassung 23 gepusht“, „Gemeinsam: Fassung 26“); kein Release
 
 ## Zuletzt erledigt
+- Fassung 24–26 übernommen, Prüfungen grün (lokal und im Container): `actions/checkout` v7.0.1 in allen vier
+  Abläufen (auch Upptime) und in `docs/lizenzen.md`; ruff `S`/`B` fest: kein Python-Projekt mit `pyproject.toml`
+  (nur `tools/ui-pruefung.py`, am 13.12. ohne Befund); Angriffsproben (25, 26): keine API, nichts zu tun
 - Fassung 23 und Durchsicht gepusht (85a8dc8): CI und Pages „success“
 - Fassung 21–23 übernommen: 21 nichts zu tun; 22/23 `test_laengen` (Python 3.15 im Container, mit git) und
   `test_npm_audit` (keine `package-lock.json`) ohne Eintrag grün, keine Überlängen; erste Durchsicht (unten)
