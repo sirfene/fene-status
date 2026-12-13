@@ -4,9 +4,11 @@ Fassung: 27
 Grundregeln: 2.16
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Version 0.3.4“ (Text oben ehrlich, Kleinigkeiten aus der Durchsicht) und der Stand-Commits davor
+- nichts
 
 ## Zuletzt erledigt
+- 0.3.4 gepusht und live (13.12.2026): CI grün, Pages-Bereitstellung nach einer Zeitüberschreitung bei GitHub
+  einmal wiederholt, dann grün; Seite zeigt „Von außen regelmäßig geprüft“.
 - Prüfhäufigkeit (Entscheidung Betreiber 13.12.): (a) Seite nennt keinen Takt und keine Zeit der letzten Prüfung mehr
   (0.3.4, UI-Prüfung 0 Befunde); (b) eingeplant als Vorschlag mit genauer Anweisung in
   `docs/vorschlaege-app-administration.md` (Anstoß per `workflow_dispatch` aus der App-Administration, Token
