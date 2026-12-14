@@ -1,12 +1,20 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-14
-Fassung: 28
-Grundregeln: 2.17
+Fassung: 30
+Grundregeln: 3.0
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 30“ (kein Release, nichts Ausgeliefertes geändert)
 
 ## Zuletzt erledigt
+- Fassung 29 und 30 übernommen (Grundregeln 3.0), Prüfungen grün (lokal und im Container). 29: für die Statusseite
+  nichts (keine Anmeldung, keine API, keine Datenbank – kein Köder, keine Leistungsmessung, keine Netze). 30:
+  Regel-Diät der eigenen Regeln in `AGENTS.md`: gestrichen, was die Gemeinsamen Regeln oder „Statische Apps“ schon
+  sagen (Behaupte nie …, keine Instanzadressen/Secrets, kein Hinweis auf GitHub, Commits/Push) oder eine Prüfung
+  durchsetzt (Aktionen per SHA: `test_ci`, Changelog-Format: `test_changelog`). Behalten: `VERSION` passend zum
+  Changelog – das prüft kein Test (Vorschlag an die App-Administration); „Aufbau“ ohne Herkunft und
+  Datum. Kein Release (nichts Ausgeliefertes), daher auch keine Signatur nach E52 – die Statusseite hat keinen
+  Release-Ablauf und keine Images.
 - 0.3.6 gepusht und live (14.12.2026): CI und Pages-Bereitstellung auf Anhieb „success“.
 - Fassung 28 übernommen (Grundregeln 2.17), Prüfungen grün (lokal und im Container), UI-Prüfung 0 Befunde. Laut
   Aufgabe für die Statusseite nur die Kopie; `leerlauf.py` entfällt (kein Container, keine Datenbank, kein Werkzeug).

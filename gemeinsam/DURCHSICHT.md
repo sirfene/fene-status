@@ -46,6 +46,8 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
   Neue Stellen zum Hochladen oder neue Exporte gleich unter `hochladen` bzw. `formel` eintragen.
 - **v-html** nur mit Begründung (`pruefen/test_vhtml.py`); bei jeder Stelle nachsehen, ob wirklich nur feste oder
   maskierte Texte hineinkommen.
+- **Köder** (ab Fassung 29): Steht jede Instanz mit Köder-Konto da (`KOEDER_KONTEN`), zählt ein Anmeldeversuch damit
+  (lokal ausprobieren, `kennzahlen` zeigt `koeder.treffer`)? Netze nach `stack.md` 12: Datenbank ohne Internet.
 
 ## 5. Kosten
 - **GitHub Actions:** Minuten des Monats aus den Läufen des Repos schätzen (ohne Abrechnungs-Rechte; `gh` nie um
@@ -54,6 +56,13 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
   und je Ablauf summieren; die genaue Abrechnung sieht der Betreiber auf der Abrechnungsseite. Läufe, die nichts
   bringen (Doku-Commits, doppelte Prüfungen), abstellen.
 - Externe Dienste der App (Mail, Speicher, Registry): nichts Ungenutztes, Fristen in der App-Administration.
+
+## 6. Regeln (vierteljährlich: Januar, April, Juli, Oktober)
+- **Regel-Diät** (ab Fassung 29): Jede Regel kostet jede Agenten-Sitzung Kontext, zu viele werden schlechter
+  befolgt. Je Regel in `AGENTS.md` (eigene und „Gemeinsame Regeln“) fragen: Hat sie im Quartal etwas verhindert?
+  Prüft ein Test oder eine Sperre sie ohnehin (dann reicht ein Satz mit Verweis)? Doppelt sie eine andere? Steht
+  Herkunft oder Datum darin (gehört nach `docs/konzept.md`, E33)? Vorschläge zum Kürzen der gemeinsamen Regeln an die
+  App-Administration (`docs/vorschlaege-app-administration.md`), eigene Regeln selbst kürzen.
 
 ## Ergebnis
 In `docs/stand-app-administration.md`:

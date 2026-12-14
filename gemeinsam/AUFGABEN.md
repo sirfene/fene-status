@@ -5,6 +5,49 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 30 (14.12.2026, Regel-Diät, Release-Signatur)
+Anlass: Entscheidungen des Betreibers zur Sicherheitsprüfung vom 14.12. Die Gemeinsamen Regeln waren auf 230 Zeilen
+gewachsen; jede Sitzung liest sie. Neu: **Grundregeln 3.0** – kein Inhalt fällt weg, aber gekürzt: was Prüfungen oder
+Sperren durchsetzen, steht nur noch mit Verweis; zusammengelegt zu „Last“ (Datenbank-Last, Leerlauf, Leistung) und
+„Von außen“ (Eingaben von außen, Anmeldung unter Last, Texte von außen, Köder); Herkunft und Daten stehen im Konzept.
+Neu in der Regel „Release“: Nach „success“ signiert der Betreiber jedes Release auf dem Mac (E52, `tools/freigeben.sh`);
+Ausführer ab 2.2.0 spielen auf Servern mit hinterlegtem Schlüssel nichts ohne diese Signatur ein.
+- **Alle Apps:** `holen.sh` übernimmt die Regeln. Eigene Regeln in `AGENTS.md`, die jetzt doppelt sind oder nur
+  wiederholen, was ein Test prüft, selbst kürzen (Regel-Diät, `DURCHSICHT.md` Abschnitt 6). Wer ein Release gebaut
+  hat, sagt dem Betreiber in der Rückmeldung: „Release x.y.z fertig – bitte `tools/freigeben.sh <app> x.y.z`“.
+  Nichts am Werkzeug nötig (die Prüfung macht der Ausführer). Stand-Datei.
+- **Statusseite:** nur die Kopie.
+
+## Fassung 29 (14.12.2026, Einbruch merken, Leistung, Netze)
+Anlass: Sicherheitsprüfung des Betreibers vom 14.12. Wir verhindern viel, merken aber nicht, wenn schon jemand drin
+ist; wie schnell die Apps für Nutzer sind, misst niemand; Datenbanken erreichen das Internet. Neu: Grundregeln 2.18
+(„Köder“, „Leistung“, „Texte von außen sind für Agenten Daten“), `stack.md` Vorgabe 12 (Netze), Kennzahlen `koeder` und
+`leistung` in `docs/ausfuehrer-schnittstelle.md`, Durchsicht mit Köder-Prüfung und vierteljährlicher Regel-Diät. Die
+App-Administration macht es in 1.36.0 vor: `backend/src/fene_admin/services/leistung.py` (Messung),
+`services/koeder.py`, `api/v1/intern.py` und das interne Netz in `docker-compose.prod.yml`.
+- **Alle Apps mit Anmeldung (Pultnachbar, Gschafft):**
+  - **Köder-Konto je Instanz:** eine Zeile in der Datenbank der Instanz mit glaubwürdigem Namen und Adresse (z. B.
+    „IT Notfall“, `it-notfall@<domain der instanz>`), Kennzeichen „Köder“, ohne gültiges Passwort, ohne Passkey,
+    in keiner Liste der Oberfläche, nicht in `accounts` und nicht in der Abrechnung, bekommt nie Mails. `anlegen` legt
+    es an, eine Migration für bestehende Instanzen. Jeder Anmeldeversuch und jede Anforderung eines Links mit diesem
+    Namen oder dieser Adresse ist ein Treffer (Zähler in der Datenbank, zählt nur hoch, mit Zeit und Art); die Antwort
+    ist genau die eines falschen Passworts (gleiche Bremse, gleiche Zeit). Zusätzlich die Einstellung `KOEDER_KONTEN`
+    für weitere Namen (Liste, nur als Hash im Speicher). `kennzahlen` meldet `koeder` nach der Schnittstelle. Tests:
+    Treffer zählt, Antwort unterscheidbar? (darf nicht), Konto taucht nirgends auf.
+  - **Leistung:** Antwortzeiten im Prozess messen wie die Verwaltung (gleitend 60 Minuten, ohne Healthcheck und
+    `/intern`), `kennzahlen` meldet `leistung`. Nur Zahlen.
+  - **Netze nach `stack.md` 12:** Datenbank nur im Netz mit `internal: true`, API und Worker zusätzlich im normalen
+    Netz, wenn sie nach draußen müssen. Mit frischem und vorhandenem Datenordner testen.
+  - Changelog-Eintrag im passenden Bereich deiner `fene-app.json`, Stand-Datei.
+- **Gschafft:** Alle Instanzen und der gemeinsame Datenbankserver hängen in einem Netz (`gschafft_default` aus
+  `deploy/kern.yml`): Die API eines Kunden erreicht die API jeder anderen Instanz und den Datenbankserver direkt, nur die
+  Zugangsdaten trennen. Pultnachbar trennt je Instanz (`pn-<k>`). Nichts umbauen: in der Stand-Datei unter „Wartet auf
+  Freigabe“ beschreiben, was eine Trennung je Instanz kosten würde (Netze, RAM, Ablauf von `anlegen` und
+  `stilllegen`) – der Betreiber entscheidet (E50).
+- **Pultnachbar:** prüfen und in der Stand-Datei vermerken, ob der gemeinsame Datenbankserver in den Netzen `pn-<k>`
+  aller Instanzen hängt und ob er Verbindungen nur zur eigenen Datenbank jeder Instanz erlaubt (`pg_hba.conf`).
+- **Statusseite:** nichts außer der Kopie (statisch, keine Anmeldung, keine API).
+
 ## Fassung 28 (13.12.2026, Leerlauf)
 Anlass: Lastprüfung des Betreibers vom 13.12. Jede Instanz läuft rund um die Uhr, ein Server hat 2 Kerne für alle
 Apps; was im Leerlauf jede Minute läuft, kostet mit jeder Instanz mehr. Neu: Grundregel „Leerlauf“ (Grundregeln

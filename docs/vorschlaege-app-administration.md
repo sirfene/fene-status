@@ -37,3 +37,12 @@ schon; im Repo der Statusseite ist nichts zu ändern).
 Gegenprobe: In Actions von `sirfene/fene-status` erscheinen Läufe „Prüfen“ mit Auslöser `workflow_dispatch` im
 Abstand von etwa 5 Minuten (`gh run list --workflow uptime.yml --limit 20`), alle mit „success“. Danach kann die
 Seite wieder „alle 5 Minuten“ schreiben – das erledigt die Statusseite, sobald hier „übernommen“ steht.
+
+## 2026-12-14 – Datei `VERSION` statischer Apps gegen den Changelog prüfen
+Stand: offen
+Betrifft: `gemeinsam/pruefen/test_changelog.py` (oder eigener Test), Abschnitt „Statische Apps (E45)“
+Anlass: Regel-Diät (Fassung 30). Bei statischen Apps steht die Version in `VERSION`; dass sie zur obersten Version im
+`CHANGELOG.md` passt, prüft kein Test (`test_changelog` prüft nur das Format, die Datei `VERSION` liest kein Test). Die Statusseite behält dafür eine eigene Regel in `AGENTS.md`.
+Vorschlag: Gibt es `VERSION` und `"werkzeug": null`, muss ihr Inhalt der obersten `## [x.y.z]` im Changelog
+gleichen (ein Abschnitt „Unveröffentlicht“ darüber ist erlaubt). Gegenprobe: `VERSION` auf 0.0.1 setzen → Befund
+„VERSION 0.0.1, Changelog 0.3.6“; zurück → kein Befund. Danach streicht die Statusseite ihre eigene Regel.
