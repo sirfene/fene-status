@@ -1,12 +1,15 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-14
-Fassung: 31
-Grundregeln: 3.1
+Fassung: 32
+Grundregeln: 3.2
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 32“ und dem Stand-Commit davor (kein Release)
 
 ## Zuletzt erledigt
+- Fassung 32 übernommen (Grundregeln 3.2), Prüfungen grün: Vorschlag „UI-Zähler ohne Release-Tags“ übernommen –
+  ohne Tags entfällt der Zähler, solange jede UI-Prüfung alle Seiten prüft (bei `tools/ui-pruefung.sh` so).
+  `ui_pfade` wieder entfernt, kein `tools/ui-review-stand`; der Hook bleibt (Pflichtteil, schweigt ohne Stand).
 - Fassung 31 gepusht (58db927, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 31 übernommen (Grundregeln 3.1), Prüfungen grün: zweiter SessionStart-Hook (`ui_zaehler.py`) in
   `.claude/settings.json`, `ui_pfade` in `fene-app.json` (drei Seiten, CSS, JS, `fonts/`). Kein alter Zähler unter

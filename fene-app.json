@@ -10,6 +10,5 @@
   ],
   "ci": {"pruefung": ".github/workflows/ci.yml", "release": null},
   "werkzeug": null,
-  "migrationen": null,
-  "ui_pfade": ["index.html", "impressum.html", "datenschutz.html", "status.css", "status.js", "fonts/"]
+  "migrationen": null
 }

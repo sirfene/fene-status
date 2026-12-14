@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.1 (14.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.2 (14.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -165,7 +165,8 @@ Auch eine statische Seite ohne Server (Statusseite, Landingpage) ist eine App: e
 mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert über GitHub Pages (eigene Domain, HTTPS).
 - `fene-app.json`: `"ci": {"pruefung": ".github/workflows/ci.yml", "release": null}`, `"werkzeug": null`,
   `"migrationen": null`; die Version steht in einer Datei `VERSION`, eingetragen unter `versionen` (dann prüft
-  `test_versionen` sie gegen den Changelog). Pfade der Oberfläche für den UI-Zähler unter `ui_pfade`.
+  `test_versionen` sie gegen den Changelog). Ohne Release-Tags entfällt der UI-Zähler (kein `tools/ui-review-stand`),
+  solange jede UI-Prüfung alle Seiten prüft.
 - Die Prüfung braucht kein `workflow_call` und keine Release-Bedingung; `paths-ignore` für Daten, die Abläufe selbst
   schreiben.
 - Entfällt: Backend, Datenbank, Alembic, Images und Signaturen, Ausführer und Werkzeug, Anmeldung, Sicherung.
@@ -196,5 +197,4 @@ Nur, was die Gemeinsamen Regeln und „Statische Apps“ nicht schon sagen oder 
   neben sich und Meldungen aus `probe/issues.json` (Beispieldaten, ignoriert).
 - Oberfläche prüfen: `sh tools/ui-pruefung.sh` (nur Docker) vor jedem Commit, der `index.html`, `impressum.html`,
   `datenschutz.html`, `status.css` oder `status.js` ändert; erwartet „0 Befunde“. Drei Lagen (ruhig, laufende
-  Wartung, Ausfall), dazu JS- und CSP-Fehler; Fotos in `tools/shots/` ansehen. Jeder Lauf prüft alle Seiten, ist
-  also zugleich der große Prüflauf; `tools/ui-review-stand` fehlt, weil die Statusseite keine Release-Tags hat.
+  Wartung, Ausfall), dazu JS- und CSP-Fehler; Fotos in `tools/shots/` ansehen.

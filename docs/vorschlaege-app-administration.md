@@ -50,7 +50,8 @@ gleichen (ein Abschnitt „Unveröffentlicht“ darüber ist erlaubt). Gegenprob
 „VERSION 0.0.1, Changelog 0.3.6“; zurück → kein Befund. Danach streicht die Statusseite ihre eigene Regel.
 
 ## 2026-12-14 – UI-Zähler für Apps ohne Release-Tags
-Stand: offen
+Stand: übernommen in Fassung 32 (Grundregeln 3.2, „Statische Apps“: ohne Release-Tags entfällt der Zähler,
+solange jede UI-Prüfung alle Seiten prüft)
 Betrifft: `gemeinsam/ui/ui_zaehler.py`, Grundregel „Oberflächen-Prüfung“, Abschnitt „Statische Apps (E45)“
 Anlass: Fassung 31. Der Zähler rechnet aus Tags `v*` des Release-Ablaufs. Statische Apps haben keinen
 Release-Ablauf und damit keine Tags (Tags nie von Hand), `tools/ui-review-stand` hätte keinen gültigen Wert: der

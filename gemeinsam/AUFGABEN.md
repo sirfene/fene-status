@@ -5,6 +5,14 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 32 (14.12.2026, UI-Zähler ohne Tags)
+Anlass: Vorschlag der Statusseite vom 14.12. („UI-Zähler für Apps ohne Release-Tags“): statische Apps haben keine Tags,
+der Zähler schwiege dort immer. Neu: Grundregeln 3.2, Abschnitt „Statische Apps“: ohne Release-Tags entfällt der
+Zähler, solange jede UI-Prüfung alle Seiten prüft.
+- **Statusseite:** kein `tools/ui-review-stand`, kein `ui_pfade` (Aufgabe aus Fassung 31 entfällt); den Hook aus dem
+  Pflichtteil trotzdem eintragen (`test_claude`), er schweigt ohne Stand. Vorschlag als übernommen eintragen.
+- **Andere Apps:** nur die Regeln.
+
 ## Fassung 31 (14.12.2026, UI-Zähler aus den Tags)
 Anlass: Der Zähler fürs große UI-Review (`.git/<kürzel>-ui-deploys`) musste nach jedem Deploy von Hand auf dem Mac
 weitergezählt werden, ging in Cloud-Sitzungen und anderen Klonen verloren und wurde vergessen. Neu: Grundregeln 3.1,

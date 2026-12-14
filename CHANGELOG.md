@@ -7,7 +7,7 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 ## [Unveröffentlicht]
 
 ### Entwicklung
-- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 31 (Grundregeln 3.1, gekürzt, UI-Zähler aus den Tags);
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 32 (Grundregeln 3.2, gekürzt);
   eigene Regeln in `AGENTS.md` gekürzt, wo sie die gemeinsamen nur wiederholten oder eine Prüfung sie durchsetzt.
 
 ## [0.3.6] – 2026-12-14
