@@ -4,9 +4,10 @@ Fassung: 33
 Grundregeln: 3.3
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 33“ und dem Stand-Commit davor (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 33 gepusht (839cd9b, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 33 übernommen (Grundregeln 3.3), Prüfungen grün (lokal und im Container; `test_kennzahlen` überspringt
   statische Apps). Laut Aufgabe nur die Regeln: keine Anmeldung (keine Ladezeit), keine Kennzahlen,
   keine Images und Tags (keine Digests in der Signatur), kein Werkzeug (keine Kapazitätsprobe).
