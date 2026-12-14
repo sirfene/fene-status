@@ -1,12 +1,15 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-14
-Fassung: 32
-Grundregeln: 3.2
+Fassung: 33
+Grundregeln: 3.3
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 33“ und dem Stand-Commit davor (kein Release)
 
 ## Zuletzt erledigt
+- Fassung 33 übernommen (Grundregeln 3.3), Prüfungen grün (lokal und im Container; `test_kennzahlen` überspringt
+  statische Apps). Laut Aufgabe nur die Regeln: keine Anmeldung (keine Ladezeit), keine Kennzahlen,
+  keine Images und Tags (keine Digests in der Signatur), kein Werkzeug (keine Kapazitätsprobe).
 - Fassung 32 gepusht (6665c6a, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 32 übernommen (Grundregeln 3.2), Prüfungen grün: Vorschlag „UI-Zähler ohne Release-Tags“ übernommen –
   ohne Tags entfällt der Zähler, solange jede UI-Prüfung alle Seiten prüft (bei `tools/ui-pruefung.sh` so).

@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.2 (14.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.3 (14.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -74,6 +74,9 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
     lokale Demo bis „0 Befunde“ (Durchsicht, Änderungen an Worker, Zeitgebern oder Werkzeug).
   - **Leistung** (E51): Die API misst ihre Antwortzeiten im Prozess (gleitend 60 Minuten, ohne Healthcheck und
     interne Endpunkte) und meldet sie in `kennzahlen` als `leistung`; die App-Administration vergleicht nach Updates.
+    Die Oberfläche misst die Ladezeit angemeldeter Nutzer mit `gemeinsam/ui/ladezeit.js` (Kennzahl `ladezeit`).
+  - **Kennzahlen** nach dem Vertrag `gemeinsam/kennzahlen.py`; ein eigener Test prüft die echte Ausgabe
+    (`kennzahlen_test` in `fene-app.json`).
 - **Von außen** (`docs/angriffe.md`):
   - **Eingaben von außen:** Hochgeladenes darf den Speicher nicht sprengen, auch als kleine Datei. Bilder: Pixelzahl
     vor dem Dekodieren prüfen, entpackt höchstens ein Drittel der Speichergrenze, JPEG mit `draft`. Archive und XLSX:
@@ -108,8 +111,8 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   3 Tagen“, Tooltip oder im HTML); nur die App-Administration zeigt Daten.
 - **Release** (E38): der Commit „Version x.y.z: …“ auf `main`; der Release-Ablauf prüft, baut, prüft auf Lücken,
   signiert und setzt den Tag (`gemeinsam/release/`, geprüft von `test_ci.py`). **Tags nie von Hand.** Nach „success“
-  signiert der Betreiber das Release auf dem Mac (`tools/freigeben.sh <app> <version>`, E52) – wer ein Release
-  gebaut hat, sagt ihm das.
+  signiert der Betreiber das Release samt Image-Digests aus dem Tag auf dem Mac (`tools/freigeben.sh <app> <version>`,
+  E52, E54) – wer ein Release gebaut hat, sagt ihm das.
 - **Deploy** nur über „Update“ in der App-Administration (`<werkzeug> deploy <version>`), nie auf dem Server bauen.
   `deploy` sichert vorher mindestens lokal (`stack.md` 8) und prüft die Signaturen der Images
   (`gemeinsam/release/signatur-pruefen.sh`, E39; Exit 1 bricht ohne Änderung ab, Exit 3 warnt). Notweg ohne Actions:

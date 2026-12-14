@@ -30,6 +30,8 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `claude-settings.json` | Pflichtteil von `.claude/settings.json`: Push, Tag, Release nur nach Rückfrage beim Betreiber; SessionStart-Hook `holen.sh --pruefen` |
 | `release/` | Schritte des Release-Ablaufs (E38, E39): `release.py version` (auch: veröffentlichte Migrationen unverändert), `luecken.sh` (grype, vorher `zwischenspeicher.sh`: kein Zwischenspeicher der Paketverwaltung im Image, und `lizenzen.py`: keine GPL/AGPL-Python-Pakete im Image), `signieren.sh` und `signatur-pruefen.sh` (cosign keyless), `tag-setzen.sh`, `cosign-holen.sh`; feste Fassungen in `werkzeuge.env`; Vorlage `vorlage-release.yml` |
 | `ui/ui-regeln.js` | gemeinsame Regeln der Oberflächen-Prüfung; Gegenprobe `ui/probe.sh` |
+| `kennzahlen.py` | Vertrag der Kennzahlen: `pruefen(ausgabe)` → Abweichungen (App-Test und Verwaltung, Fassung 33) |
+| `ui/ladezeit.js` | Ladezeit im Browser (LCP, INP, CLS) an die eigene API, Kennzahl `ladezeit` (Fassung 33) |
 | `ui/ui_zaehler.py` | Erinnerung ans große UI-Review: zählt Releases mit Oberflächenänderung seit `tools/ui-review-stand` (SessionStart-Hook, `--zeigen`, `--erledigt`) |
 | `ui/fene_ui.py` | Aufruf aus Playwright: `regeln(page, optionen)`, `foto(page, pfad, touch)` (stellt die Touch-Nachbildung nach ganzseitigen Fotos wieder her) |
 

@@ -7,6 +7,8 @@
 # oder vom Ausführer), ohne sudo nach ~/.local/share/fene/cosign – sonst installierte die erste App auf einem neuen
 # Server ohne Signaturprüfung (Generalprobe 11.12.2026).
 # Braucht Netz zu ghcr.io und zu Sigstore (rekor.sigstore.dev, tuf-repo-cdn.sigstore.dev).
+# Fassung 33: Steht FENE_RELEASE_IMAGES (vom Ausführer ab 2.3.0, aus der Release-Signatur des Betreibers, E52), muss
+# jedes Image genau mit dem dort genannten Digest kommen – eine neu gebaute gleiche Version wird abgelehnt (Exit 1).
 set -eu
 repo="${1:?Aufruf: signatur-pruefen.sh <repo> <image:tag> …}"; shift
 echo "$repo" | grep -Eq '^[a-z0-9][a-z0-9-]{0,60}$' || { echo "Ungültiges Repo" >&2; exit 2; }
@@ -26,12 +28,19 @@ if [ -z "$cosign" ]; then
 fi
 export TUF_ROOT="${TUF_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/sigstore}"
 for img in "$@"; do
-  if ! "$cosign" verify --certificate-oidc-issuer "$FENE_OIDC_ISSUER" \
+  if ! aus=$("$cosign" verify --certificate-oidc-issuer "$FENE_OIDC_ISSUER" \
       --certificate-identity-regexp "^https://github\.com/sirfene/$repo/\.github/workflows/[A-Za-z0-9_.-]+@refs/heads/main$" \
-      "$img" >/dev/null 2>"${TMPDIR:-/tmp}/fene-cosign.$$"; then
+      "$img" 2>"${TMPDIR:-/tmp}/fene-cosign.$$"); then
     echo "Signatur ungültig oder fehlt: $img" >&2; tail -3 "${TMPDIR:-/tmp}/fene-cosign.$$" >&2; rm -f "${TMPDIR:-/tmp}/fene-cosign.$$"
     exit 1
   fi
   rm -f "${TMPDIR:-/tmp}/fene-cosign.$$"
+  if [ -n "${FENE_RELEASE_IMAGES:-}" ]; then
+    digest=$(printf '%s' "$aus" | grep -Eo '"docker-manifest-digest":"sha256:[0-9a-f]{64}"' | head -1 | cut -d'"' -f4)
+    case " $FENE_RELEASE_IMAGES " in
+      *" ${img%:*}@$digest "*) echo "Digest wie vom Betreiber signiert: ${img%:*}@$digest" ;;
+      *) echo "Image ${img%:*} hat Digest ${digest:-?}, der Betreiber hat einen anderen signiert (E52)" >&2; exit 1 ;;
+    esac
+  fi
   echo "Signatur gültig: $img"
 done

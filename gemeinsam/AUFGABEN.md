@@ -5,6 +5,33 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 33 (14.12.2026, Images in der Signatur, Vertrag der Kennzahlen, Ladezeit, Kapazität)
+Anlass: zweite Runde der Sicherheitsprüfung, alle Vorschläge vom Betreiber freigegeben (E54, E55). Neu: Grundregeln
+3.3. `signieren.sh` sammelt die Digests, `tag-setzen.sh` schreibt sie in den Tag, der Betreiber signiert sie mit
+(`tools/freigeben.sh`), der Ausführer 2.3.0 gibt sie dem Werkzeug als `FENE_RELEASE_IMAGES`, und
+`signatur-pruefen.sh` lehnt andere Digests ab. `gemeinsam/kennzahlen.py` ist der Vertrag der Kennzahlen,
+`gemeinsam/ui/ladezeit.js` misst die Ladezeit im Browser. Vorbild in der App-Administration:
+`backend/src/fene_admin/services/ladezeit.py`, `api/v1/ladezeit.py`, `/api/v1/intern/ladezeit` und `deploy/fa`
+(`ladezeit` in `kennzahlen`), `frontend/src/main.ts`.
+- **Alle Apps mit Werkzeug (Pultnachbar, Gschafft):**
+  - **Release-Ablauf:** `signieren.sh` und `tag-setzen.sh` laufen im selben Job (wie in der Vorlage) – dann steht im
+    Tag „Images:“ mit allen signierten Images. Gegenprobe nach dem nächsten Release:
+    `gh api repos/sirfene/<repo>/git/tags/$(gh api repos/sirfene/<repo>/git/ref/tags/v<x.y.z> -q .object.sha) -q .message`.
+  - **Werkzeug:** `FENE_RELEASE_IMAGES` muss bis zu `signatur-pruefen.sh` durchkommen (kein `env -i`, kein `sudo`
+    ohne `--preserve-env=FENE_RELEASE_IMAGES`). Gegenprobe lokal: mit einer falschen Liste bricht `deploy` vor jeder
+    Änderung ab, ohne die Variable läuft es wie bisher.
+  - **Kennzahlen-Vertrag:** ein Test, der die echte Ausgabe von `kennzahlen` (mit gefüllten Blöcken: Sicherung, Köder,
+    Leistung, Ladezeit) mit `gemeinsam/kennzahlen.py` prüft (`pruefen(out) == []`); Pfad als `"kennzahlen_test"` in
+    `fene-app.json` (prüft `test_kennzahlen.py`).
+  - **Ladezeit:** `gemeinsam/ui/ladezeit.js` nach dem Anmelden einmal aufrufen (mit den Köpfen, die eure API für
+    schreibende Anfragen verlangt), Endpunkt nur mit Sitzung, Werte gekappt, gleitend 60 Minuten im Prozess,
+    Kennzahl `ladezeit` wie in `docs/ausfuehrer-schnittstelle.md`. Keine Adresse, kein Pfad, kein Konto speichern.
+  - **Kapazitätsprobe:** lokal auf der Server-Nachbildung 20 Instanzen anlegen (Demo-Daten), Leerlauf 300 s mit
+    `gemeinsam/db/leerlauf.py`, dann RAM je Instanz und gemeinsam (Datenbank, Caddy) in die Stand-Datei unter
+    „Zuletzt erledigt“. Was ab 20 Instanzen kippt (Netze, Ports, Datenbankverbindungen, Speicher), selbst beheben
+    oder unter „Wartet auf Freigabe“.
+- **Statusseite:** nur die Regeln (kein Werkzeug, keine Kennzahlen).
+
 ## Fassung 32 (14.12.2026, UI-Zähler ohne Tags)
 Anlass: Vorschlag der Statusseite vom 14.12. („UI-Zähler für Apps ohne Release-Tags“): statische Apps haben keine Tags,
 der Zähler schwiege dort immer. Neu: Grundregeln 3.2, Abschnitt „Statische Apps“: ohne Release-Tags entfällt der
