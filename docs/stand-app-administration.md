@@ -4,9 +4,10 @@ Fassung: 30
 Grundregeln: 3.0
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 30“ (kein Release, nichts Ausgeliefertes geändert)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 30 gepusht (6843672, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 29 und 30 übernommen (Grundregeln 3.0), Prüfungen grün (lokal und im Container). 29: für die Statusseite
   nichts (keine Anmeldung, keine API, keine Datenbank – kein Köder, keine Leistungsmessung, keine Netze). 30:
   Regel-Diät der eigenen Regeln in `AGENTS.md`: gestrichen, was die Gemeinsamen Regeln oder „Statische Apps“ schon
