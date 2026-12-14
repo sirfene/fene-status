@@ -4,9 +4,10 @@ Fassung: 28
 Grundregeln: 2.17
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 28“ und „Version 0.3.6“ (samt Stand-Commit davor)
+- nichts
 
 ## Zuletzt erledigt
+- 0.3.6 gepusht und live (14.12.2026): CI und Pages-Bereitstellung auf Anhieb „success“.
 - Fassung 28 übernommen (Grundregeln 2.17), Prüfungen grün (lokal und im Container), UI-Prüfung 0 Befunde. Laut
   Aufgabe für die Statusseite nur die Kopie; `leerlauf.py` entfällt (kein Container, keine Datenbank, kein Werkzeug).
   Die Regel „Leerlauf“ trifft aber die Oberfläche: `status.js` lud alle 5 Minuten neu, auch im verdeckten Tab. Jetzt
