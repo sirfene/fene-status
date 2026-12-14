@@ -1,12 +1,18 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-13
-Fassung: 27
-Grundregeln: 2.16
+Aktualisiert: 2026-12-14
+Fassung: 28
+Grundregeln: 2.17
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 28“ und „Version 0.3.6“ (samt Stand-Commit davor)
 
 ## Zuletzt erledigt
+- Fassung 28 übernommen (Grundregeln 2.17), Prüfungen grün (lokal und im Container), UI-Prüfung 0 Befunde. Laut
+  Aufgabe für die Statusseite nur die Kopie; `leerlauf.py` entfällt (kein Container, keine Datenbank, kein Werkzeug).
+  Die Regel „Leerlauf“ trifft aber die Oberfläche: `status.js` lud alle 5 Minuten neu, auch im verdeckten Tab. Jetzt
+  nur bei sichtbarer Seite, beim Sichtbarwerden sofort, falls älter als 5 Minuten (0.3.6). Mit Playwright und
+  nachgestellter Uhr geprüft: sichtbar nach 5 Minuten neu geladen, verdeckt 15 Minuten lang nichts, beim
+  Sichtbarwerden einmal.
 - 0.3.5 gepusht und live (13.12.2026): CI grün; Pages-Bereitstellung scheiterte bei GitHub („Deployment failed, try
   again later“), nach Wiederholung grün. Zweites Mal an diesem Tag (0.3.4: Zeitüberschreitung) – fällt es weiter
   auf, als Vorschlag melden (z. B. Wiederholung im Ablauf).

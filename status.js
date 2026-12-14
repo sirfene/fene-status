@@ -268,5 +268,12 @@ async function start() {
   zeigeMeldungen(m);
 }
 
+// Leerlauf (Grundregel): nur neu laden, solange die Seite sichtbar ist; beim Sichtbarwerden sofort, wenn veraltet.
+const TAKT = 5 * 60000;
+let geladen = Date.now();
+function neu() { geladen = Date.now(); $('#dienste').replaceChildren(); start(); }
 start();
-setInterval(() => { $('#dienste').replaceChildren(); start(); }, 5 * 60000);
+setInterval(() => { if (document.visibilityState === 'visible') neu(); }, TAKT);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - geladen >= TAKT) neu();
+});

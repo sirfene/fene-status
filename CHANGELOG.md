@@ -4,6 +4,15 @@ Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zu
 [Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
 jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
+## [0.3.6] – 2026-12-14
+
+### Oberfläche
+- **Geändert:** Die Seite lädt die Zustände nur noch alle 5 Minuten neu, solange sie sichtbar ist; beim Zurückkehren
+  in einen länger verdeckten Tab sofort.
+
+### Entwicklung
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 28 (Grundregeln 2.17, Regel „Leerlauf“).
+
 ## [0.3.5] – 2026-12-13
 
 ### Oberfläche
