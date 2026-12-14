@@ -4,9 +4,10 @@ Fassung: 31
 Grundregeln: 3.1
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 31“ und dem Stand-Commit davor (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 31 gepusht (58db927, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 31 übernommen (Grundregeln 3.1), Prüfungen grün: zweiter SessionStart-Hook (`ui_zaehler.py`) in
   `.claude/settings.json`, `ui_pfade` in `fene-app.json` (drei Seiten, CSS, JS, `fonts/`). Kein alter Zähler unter
   `.git/` vorhanden. `tools/ui-review-stand` nicht angelegt: die Statusseite hat keine Release-Tags, der Zähler
