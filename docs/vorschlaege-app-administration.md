@@ -39,10 +39,24 @@ Abstand von etwa 5 Minuten (`gh run list --workflow uptime.yml --limit 20`), all
 Seite wieder „alle 5 Minuten“ schreiben – das erledigt die Statusseite, sobald hier „übernommen“ steht.
 
 ## 2026-12-14 – Datei `VERSION` statischer Apps gegen den Changelog prüfen
-Stand: offen
+Stand: erledigt – war schon erfüllt: `test_versionen` vergleicht `VERSION` (unter `versionen` in
+`fene-app.json`) mit dem Changelog (Antwort in Fassung 31; mein Befund „liest kein Test“ war falsch, ich hatte nur
+nach dem Dateinamen gesucht). Eigene Regel gestrichen.
 Betrifft: `gemeinsam/pruefen/test_changelog.py` (oder eigener Test), Abschnitt „Statische Apps (E45)“
 Anlass: Regel-Diät (Fassung 30). Bei statischen Apps steht die Version in `VERSION`; dass sie zur obersten Version im
 `CHANGELOG.md` passt, prüft kein Test (`test_changelog` prüft nur das Format, die Datei `VERSION` liest kein Test). Die Statusseite behält dafür eine eigene Regel in `AGENTS.md`.
 Vorschlag: Gibt es `VERSION` und `"werkzeug": null`, muss ihr Inhalt der obersten `## [x.y.z]` im Changelog
 gleichen (ein Abschnitt „Unveröffentlicht“ darüber ist erlaubt). Gegenprobe: `VERSION` auf 0.0.1 setzen → Befund
 „VERSION 0.0.1, Changelog 0.3.6“; zurück → kein Befund. Danach streicht die Statusseite ihre eigene Regel.
+
+## 2026-12-14 – UI-Zähler für Apps ohne Release-Tags
+Stand: offen
+Betrifft: `gemeinsam/ui/ui_zaehler.py`, Grundregel „Oberflächen-Prüfung“, Abschnitt „Statische Apps (E45)“
+Anlass: Fassung 31. Der Zähler rechnet aus Tags `v*` des Release-Ablaufs. Statische Apps haben keinen
+Release-Ablauf und damit keine Tags (Tags nie von Hand), `tools/ui-review-stand` hätte keinen gültigen Wert: der
+Zähler schwiege immer. Bei der Statusseite ist das unschädlich, weil `tools/ui-pruefung.sh` bei jedem Lauf alle
+Seiten prüft (jeder Lauf ist der große Prüflauf).
+Vorschlag: Entweder im Abschnitt „Statische Apps“ festhalten, dass `tools/ui-review-stand` entfällt, wenn jede
+UI-Prüfung alle Seiten prüft; oder `ui_zaehler.py` zählt ohne Tags die Commits „Version x.y.z: …“ (Stand dann als
+Commit oder Version). Gegenprobe: in diesem Repo `--zeigen` mit Stand `0.3.3` → 0.3.4, 0.3.5, 0.3.6 (alle drei
+änderten `index.html` oder `status.js`).

@@ -1,6 +1,7 @@
 """Technische Sperren für Agenten (E36): .claude/settings.json der App enthält alle Rückfragen aus
 gemeinsam/claude-settings.json (Push, Tag, Release nur mit Freigabe des Betreibers) und erlaubt keine davon pauschal.
-Dazu der SessionStart-Hook, der zu Beginn jeder Sitzung nach einer neuen Fassung sieht (Grundregel 12, Fassung 14)."""
+Dazu die SessionStart-Hooks: nach einer neuen Fassung sehen (Grundregel 12, Fassung 14) und ans große UI-Review
+erinnern (Fassung 31)."""
 
 from __future__ import annotations
 
@@ -26,16 +27,13 @@ class ClaudeTest(unittest.TestCase):
         if (fene.ROOT / "tools" / "abgleich.py").exists():
             self.skipTest("Quelle (fene-app-admin) – holt nichts")
         want = json.loads((fene.GEMEINSAM / "claude-settings.json").read_text(encoding="utf-8"))["hooks"]
-        command = want["SessionStart"][0]["hooks"][0]["command"]
+        commands = [h["command"] for h in want["SessionStart"][0]["hooks"]]
         path = fene.ROOT / ".claude" / "settings.json"
         self.assertTrue(path.exists(), ".claude/settings.json fehlt (eingecheckt, nicht settings.local.json)")
         entries = json.loads(path.read_text(encoding="utf-8")).get("hooks", {}).get("SessionStart", [])
-        found = [
-            e
-            for e in entries
-            if e.get("matcher", "") in ("", "*") and any(h.get("command") == command for h in e.get("hooks", []))
-        ]
-        self.assertTrue(found, f"SessionStart-Hook fehlt in .claude/settings.json (ohne matcher): {command}")
+        have = {h.get("command") for e in entries if e.get("matcher", "") in ("", "*") for h in e.get("hooks", [])}
+        missing = [c for c in commands if c not in have]
+        self.assertEqual(missing, [], f"SessionStart-Hook fehlt in .claude/settings.json (ohne matcher): {missing}")
 
 
 if __name__ == "__main__":

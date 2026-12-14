@@ -1,12 +1,17 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-14
-Fassung: 30
-Grundregeln: 3.0
+Fassung: 31
+Grundregeln: 3.1
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 31“ und dem Stand-Commit davor (kein Release)
 
 ## Zuletzt erledigt
+- Fassung 31 übernommen (Grundregeln 3.1), Prüfungen grün: zweiter SessionStart-Hook (`ui_zaehler.py`) in
+  `.claude/settings.json`, `ui_pfade` in `fene-app.json` (drei Seiten, CSS, JS, `fonts/`). Kein alter Zähler unter
+  `.git/` vorhanden. `tools/ui-review-stand` nicht angelegt: die Statusseite hat keine Release-Tags, der Zähler
+  schwiege mit jedem Wert; unschädlich, weil jede UI-Prüfung alle Seiten prüft (Vorschlag vom 14.12.). Vorschlag
+  „`VERSION` gegen den Changelog“ erledigt (war schon durch `test_versionen` erfüllt), eigene Regel gestrichen.
 - Fassung 30 gepusht (6843672, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 29 und 30 übernommen (Grundregeln 3.0), Prüfungen grün (lokal und im Container). 29: für die Statusseite
   nichts (keine Anmeldung, keine API, keine Datenbank – kein Köder, keine Leistungsmessung, keine Netze). 30:

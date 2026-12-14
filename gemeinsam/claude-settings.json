@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Pflichtteil von .claude/settings.json jeder Fene-App (E36, E46). Die App trägt diese Einträge in ihre eingecheckte .claude/settings.json ein und darf weitere ergänzen, aber keinen davon entfernen oder als allow eintragen. Der SessionStart-Hook ruft bei Start, Fortsetzen, /clear und Zusammenfassen gemeinsam/holen.sh --pruefen auf (Grundregel 12, ändert nichts). Geprüft von gemeinsam/pruefen/test_claude.py.",
+  "_hinweis": "Pflichtteil von .claude/settings.json jeder Fene-App (E36, E46). Die App trägt diese Einträge in ihre eingecheckte .claude/settings.json ein und darf weitere ergänzen, aber keinen davon entfernen oder als allow eintragen. Der SessionStart-Hook ruft bei Start, Fortsetzen, /clear und Zusammenfassen gemeinsam/holen.sh --pruefen auf (Grundregel 12, ändert nichts), danach gemeinsam/ui/ui_zaehler.py (Erinnerung ans große UI-Review, Fassung 31; schweigt ohne tools/ui-review-stand). Geprüft von gemeinsam/pruefen/test_claude.py.",
   "permissions": {
     "ask": [
       "Bash(git push:*)",
@@ -15,6 +15,11 @@
           {
             "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && sh gemeinsam/holen.sh --pruefen || true",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 gemeinsam/ui/ui_zaehler.py || true",
             "timeout": 60
           }
         ]

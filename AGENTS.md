@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.0 (14.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.1 (14.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -145,7 +145,8 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   `role="status"`), am einfachsten zentral im API-Aufruf außer GET. Hochladen und große Downloads mit Prozent.
 - **Oberflächen-Prüfung:** `tools/ui-pruefung.py` (Playwright) auf Handy, Laptop, großem Bildschirm und als iPhone in
   WebKit, vor jedem Release mit Oberflächenänderung; großer Prüflauf aller Seiten spätestens nach jedem fünften
-  (Zähler `.git/<kürzel>-ui-deploys`). Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
+  (`gemeinsam/ui/ui_zaehler.py` rechnet aus den Tags seit `tools/ui-review-stand` und erinnert beim Sitzungsstart;
+  danach `--erledigt`, Stand committen). Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
   Container mit `--ulimit core=0` (`test_browser.py`), Touch-Läufe mit `has_touch=True`.
   - Gemeinsame Regeln in `gemeinsam/ui/` (E36): je Seite `fene_ui.regeln(page, optionen)`, Fotos nur mit
     `fene_ui.foto` (Optionen und Einzelheiten in `ui-regeln.js` und `gemeinsam/LIESMICH.md`); eine unpassende Regel
@@ -163,7 +164,8 @@ Auch eine statische Seite ohne Server (Statusseite, Landingpage) ist eine App: e
 „Gemeinsamen Regeln“, `gemeinsam/` mit Abgleich, `fene-app.json`, Changelog mit Version, `docs/lizenzen.md`, CI nur
 mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert über GitHub Pages (eigene Domain, HTTPS).
 - `fene-app.json`: `"ci": {"pruefung": ".github/workflows/ci.yml", "release": null}`, `"werkzeug": null`,
-  `"migrationen": null`; die Version steht in einer Datei `VERSION`.
+  `"migrationen": null`; die Version steht in einer Datei `VERSION`, eingetragen unter `versionen` (dann prüft
+  `test_versionen` sie gegen den Changelog). Pfade der Oberfläche für den UI-Zähler unter `ui_pfade`.
 - Die Prüfung braucht kein `workflow_call` und keine Release-Bedingung; `paths-ignore` für Daten, die Abläufe selbst
   schreiben.
 - Entfällt: Backend, Datenbank, Alembic, Images und Signaturen, Ausführer und Werkzeug, Anmeldung, Sicherung.
@@ -189,11 +191,10 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
 Nur, was die Gemeinsamen Regeln und „Statische Apps“ nicht schon sagen oder eine Prüfung durchsetzt.
 - Keine fremden Dienste einbinden (kein Tracking, nichts von fremden Servern); die CSP in `index.html` nicht
   aufweichen.
-- `VERSION` gleich der obersten Version in `CHANGELOG.md` (außer „Unveröffentlicht“); das prüft noch kein Test
-  (Vorschlag vom 14.12.).
 - Die Seite spricht Besucher nicht an (keine Anrede); Impressum und Datenschutz wie in der Sprachregel.
 - Lokal ansehen: `python3 -m http.server` im Ordner und `http://localhost:8000` – dann liest die Seite `history/`
   neben sich und Meldungen aus `probe/issues.json` (Beispieldaten, ignoriert).
 - Oberfläche prüfen: `sh tools/ui-pruefung.sh` (nur Docker) vor jedem Commit, der `index.html`, `impressum.html`,
   `datenschutz.html`, `status.css` oder `status.js` ändert; erwartet „0 Befunde“. Drei Lagen (ruhig, laufende
-  Wartung, Ausfall), dazu JS- und CSP-Fehler; Fotos in `tools/shots/` ansehen.
+  Wartung, Ausfall), dazu JS- und CSP-Fehler; Fotos in `tools/shots/` ansehen. Jeder Lauf prüft alle Seiten, ist
+  also zugleich der große Prüflauf; `tools/ui-review-stand` fehlt, weil die Statusseite keine Release-Tags hat.

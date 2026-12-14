@@ -5,6 +5,27 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 31 (14.12.2026, UI-Zähler aus den Tags)
+Anlass: Der Zähler fürs große UI-Review (`.git/<kürzel>-ui-deploys`) musste nach jedem Deploy von Hand auf dem Mac
+weitergezählt werden, ging in Cloud-Sitzungen und anderen Klonen verloren und wurde vergessen. Neu: Grundregeln 3.1,
+`gemeinsam/ui/ui_zaehler.py` rechnet aus den Tags des Release-Ablaufs, wie viele Releases seit dem letzten großen
+Review die Oberfläche geändert haben, und erinnert ab fünf beim Sitzungsstart (zweiter SessionStart-Hook im
+Pflichtteil `gemeinsam/claude-settings.json`, geprüft von `test_claude.py`). Die App-Administration nutzt ihn schon.
+- **Alle Apps:**
+  - Den zweiten SessionStart-Hook aus `gemeinsam/claude-settings.json` wörtlich in `.claude/settings.json` übernehmen.
+  - `tools/ui-review-stand` anlegen: eine Zeile mit dem Tag des Releases, bei dem das letzte große UI-Review war
+    (aus dem alten Zähler zurückrechnen: `python3 gemeinsam/ui/ui_zaehler.py --zeigen` mit verschiedenen Ständen, bis
+    die Zahl zum alten Zähler passt). Ohne die Datei schweigt der Zähler.
+  - Liegt die Oberfläche nicht unter `frontend/`: `"ui_pfade": [...]` in `fene-app.json` (Ordner mit `/` am Ende).
+  - Den alten Zähler entfernen: Datei unter `.git/`, Aufruf im Deploy, eigene Regeln dazu in `AGENTS.md`.
+    Gegenprobe: `python3 gemeinsam/ui/ui_zaehler.py --zeigen` nennt die erwarteten Releases.
+- **Statusseite:** `"ui_pfade": ["index.html", "status.css", "status.js", "fonts/"]` (oder was die Oberfläche
+  ausmacht). Zum Vorschlag vom 14.12. („`VERSION` gegen den Changelog prüfen“): ist schon erfüllt – `VERSION` steht
+  bei dir unter `versionen`, `test_versionen` vergleicht sie mit der obersten Version im Changelog. Gegenprobe der
+  App-Administration mit einer Kopie: `VERSION` 0.0.1 → „AssertionError: '0.3.6' != '0.0.1'“, zurück → OK. Den
+  Vorschlag als erledigt eintragen und die eigene Regel in `AGENTS.md` streichen; Grundregeln 3.1 sagen es jetzt
+  im Abschnitt „Statische Apps“.
+
 ## Fassung 30 (14.12.2026, Regel-Diät, Release-Signatur)
 Anlass: Entscheidungen des Betreibers zur Sicherheitsprüfung vom 14.12. Die Gemeinsamen Regeln waren auf 230 Zeilen
 gewachsen; jede Sitzung liest sie. Neu: **Grundregeln 3.0** – kein Inhalt fällt weg, aber gekürzt: was Prüfungen oder
