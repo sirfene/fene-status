@@ -297,6 +297,20 @@ EXTRA += [
         set(),
     ),
 ]
+EXTRA += [
+    (
+        f"Suchfeld: Dialog mit Abstand auf dem Inhalt, Feld {breite}",
+        (
+            '<dialog open style="padding:0;width:350px;box-sizing:border-box"><div style="padding:22px">'
+            f'<input type="search" aria-label="Suchen" style="width:{breite}"></div></dialog>'
+        ),
+        {"handy": True},
+        PHONE,
+        "",
+        want,
+    )
+    for breite, want in (("100%", set()), ("80%", {"suchfeld"}))
+]
 TOUCH = {"tippziel"}  # Fälle, die einen Touch-Kontext brauchen
 CLEAN = """<div class="card"><h2>Ordentlich</h2>
 <label>Name <input placeholder="Name" style="width:100%"></label>

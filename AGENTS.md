@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 2.16 (13.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 2.17 (13.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -79,6 +79,12 @@ Pflichtlektüre vor Änderungen am Betrieb, am Stack oder an der Sicherung: die 
   liest über einen Index und schreibt nur, was sich geändert hat; Listen ohne Abfrage je Zeile. Prüfen mit
   `gemeinsam/db/last.sh` (nur lesend) lokal nach Änderungen an Abfragen oder Migrationen. Auf dem Server misst die
   wöchentliche Server-Prüfung jede Datenbank (Bereich „Datenbank“ in der App-Administration). Befunde selbst beheben.
+- **Leerlauf** (Lastprüfung 13.12.2026): Ohne Benutzer tut eine Instanz fast nichts. Worker fragen höchstens alle
+  5 Sekunden mit einer Abfrage über einen Index und schreiben dabei nichts; was seltener nötig ist (Zeitpläne,
+  Aufräumen), läuft nach der Uhr, nicht bei jedem Durchlauf. Erledigte Hintergrundaufträge werden nach einer Frist
+  gelöscht. Die Oberfläche fragt in Abständen nur, solange die Seite sichtbar ist. Healthcheck und Werkzeug nach
+  `stack.md` 11 (kein Programmstart in den Containern für `liste`). Prüfen mit `gemeinsam/db/leerlauf.py` gegen die
+  lokal laufende Demo bis „0 Befunde“ (in der Durchsicht und nach Änderungen an Worker, Zeitgebern oder Werkzeug).
 - **Eingaben von außen** (Angriffsproben 12.12.2026, `docs/angriffe.md`): Was hochgeladen wird, darf den Speicher
   nicht sprengen, auch wenn die Datei klein ist. Caddy begrenzt Anfragen nach der größten echten Anfrage
   (`gemeinsam/pruefen/test_caddy.py`). Bilder: Pixelzahl vor dem Dekodieren prüfen (Pillow `Image.open` liest nur

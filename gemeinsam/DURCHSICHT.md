@@ -23,6 +23,8 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
 
 ## 3. Last und Abfragen
 - `gemeinsam/db/last.sh` lokal bis „0 Befunde“ (Konvention „Datenbank-Last“).
+- `gemeinsam/db/leerlauf.py` gegen die lokal laufende Demo, mit `--werkzeug`, bis „0 Befunde“ (Grundregel
+  „Leerlauf“, ab Fassung 28): Worker, Zeitgeber, Healthcheck und Werkzeug kosten ohne Benutzer fast nichts.
 - Listen ohne Abfrage je Zeile (N+1), teure Abrufe der Oberfläche in Abständen nur, wenn sich etwas ändern kann.
 
 ## 4. Sicherheit

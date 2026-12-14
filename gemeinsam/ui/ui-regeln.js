@@ -197,8 +197,13 @@
   if (o.handy) for (const el of document.querySelectorAll('input[type=search]')) {
     if (!visible(el) || ignored(el)) continue;
     const box = el.closest(o.suchbereich || '.toolbar, .card, dialog, main') || document.body;
-    const bs = getComputedStyle(box), b = box.getBoundingClientRect();
-    const inner = b.width - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight) - parseFloat(bs.borderLeftWidth) - parseFloat(bs.borderRightWidth);
+    // Innenabstand und Rand des Bereichs und aller Vorfahren dazwischen abziehen (Vorschlag Pultnachbar 13.12.:
+    // Dialoge mit dem Abstand auf dem Inhalt statt auf dem dialog)
+    let inner = box.getBoundingClientRect().width;
+    for (let a = el.parentElement; a; a = a === box ? null : a.parentElement) {
+      const s = getComputedStyle(a);
+      inner -= parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+    }
     if (el.getBoundingClientRect().width < inner - 2) push('suchfeld', 'Suchfeld auf dem Handy nicht ganz breit', name(el), el);
   }
 

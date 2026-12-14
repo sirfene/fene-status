@@ -5,6 +5,50 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 28 (13.12.2026, Leerlauf)
+Anlass: Lastprüfung des Betreibers vom 13.12. Jede Instanz läuft rund um die Uhr, ein Server hat 2 Kerne für alle
+Apps; was im Leerlauf jede Minute läuft, kostet mit jeder Instanz mehr. Neu: Grundregel „Leerlauf“ (Grundregeln
+2.17), `stack.md` Vorgabe 11 und `db/leerlauf.py` (Beschreibung in `LIESMICH.md`).
+- **Alle Apps:** gegen die lokal laufende Demo `python3 gemeinsam/db/leerlauf.py --container '<Muster der
+  Container>' --db '<psql-Befehl>' --werkzeug <dein Werkzeug> --sekunden 300` (Beispiele im Kopf der Datei). Erst
+  vor den Änderungen messen, dann danach, beide Ergebnisse (Werte je Minute) in die Stand-Datei. Ziel „0 Befunde“;
+  was sich nicht erreichen lässt, mit Grund unter „Wartet auf Freigabe“. Healthcheck der API nach `stack.md` 11.
+  Changelog-Eintrag im passenden Bereich deiner `fene-app.json`.
+- **Gschafft** (lokal gemessen gegen die laufenden Instanzen, 13.12.):
+  - `deploy/gs liste` startet je Instanz jede Minute `docker exec … python -m gschafft.cli version` – rund 0,4 s CPU
+    je Instanz und Minute, mehr als die API selbst im Leerlauf. Version aus dem Image-Tag, Zustand aus einem
+    `docker ps`/`docker inspect` für alle Instanzen; nichts im Container starten.
+  - `kennzahlen` startet je Instanz `python -m gschafft.cli kennzahlen` (rund 0,5 s CPU, alle 5 Minuten): über den
+    internen Kennzahlen-Endpunkt der laufenden API holen.
+  - Healthcheck in `deploy/instanz.yml` alle 15 s mit `urllib` (rund 0,1 s CPU je Prüfung): jede Minute und schlank.
+  - Leerlauf der API mit nachgebildetem Ausführer-Takt 2,4–2,6 % eines Kerns, ohne 1,2 %. Nach den Änderungen
+    erneut messen.
+- **Pultnachbar** (aus dem Code gelesen, nicht gemessen – bitte mit `leerlauf.py` bestätigen):
+  - `deploy/pn liste` fragt je Instanz `docker compose exec -T web wget …/health` (laufende Version) und zweimal
+    `docker inspect`: Version aus dem Image-Tag, alles aus einem `docker ps`/`docker inspect`; kein `exec`.
+  - `kennzahlen` über `docker compose exec web wget …`: mindestens `docker exec` statt Compose (Compose liest bei
+    jedem Aufruf alle Dateien neu), besser ohne Programmstart im Container, falls der Endpunkt anders erreichbar ist.
+  - Healthcheck in `deploy/instanz.yml` alle 30 s mit `urllib`: jede Minute und schlank.
+  - `pn versionen` (vom Ausführer alle 5 Minuten, 10 Minuten zwischengespeichert) startet jedes Mal einen neuen
+    API-Container (`docker run … python -m pultnachbar.cli registry-versionen`) – Container anlegen und die App
+    laden, nur für eine Liste aus der Registry. Wie Gschafft (`deploy/versionen.py`, Python auf dem Server, nur
+    Standardbibliothek) ohne Container holen.
+  - Worker: `schedule_periodic` läuft bei jedem Durchlauf (alle 5 s, zwei Abfragen) – nach der Uhr höchstens jede
+    Minute. Die Tabelle der Hintergrundaufträge wird nie geleert (der SharePoint-Abgleich allein legt 288 Zeilen am
+    Tag je Instanz an): erledigte und endgültig gescheiterte Aufträge im täglichen Aufräumen (`purge_old`) nach
+    einer Frist löschen (z. B. 30 Tage). Prüfen und in der Stand-Datei begründen, ob der SharePoint-Abgleich nachts
+    seltener laufen kann.
+  - `frontend/src/App.vue`: `refreshReviewCount` jede Minute auch bei verdeckter Seite – nur bei sichtbarer Seite
+    wie die anderen Ansichten (`document.visibilityState`), beim Sichtbarwerden einmal sofort.
+  - Vorschlag „UI-Regel suchfeld“ vom 13.12. übernommen: Die Regel zieht jetzt die Innenabstände aller Vorfahren
+    zwischen Feld und Bereich ab (Gegenprobe in `ui/probe.py` mit deinem Dialog: 100 % kein Befund, 80 % Befund).
+    Die Übergangslösung `suchbereich: ".toolbar, .card, .dlg, main"` entfernen, UI-Prüfung bis „0 Befunde“,
+    Vorschlag auf „Stand: übernommen in Fassung 28“ setzen.
+- **Statusseite:** nichts außer der Kopie (statisch, kein Leerlauf). Dein Vorschlag vom 13.12. (Anstoß der Prüfung
+  per `workflow_dispatch`) ist mit Verwaltung 1.35.8 übernommen; du hast ihn schon geschlossen.
+- Bereits in Ordnung, nichts tun: „zuletzt aktiv“ der Sitzungen wird in beiden Apps gedrosselt geschrieben; der
+  Gschafft-Worker läuft jede Minute; die Oberfläche von Gschafft gleicht nur bei offenen Einträgen ab.
+
 ## Fassung 27 (13.12.2026, Angriffsproben nach den ersten Läufen)
 - Nach dem Vorschlag von Gschafft vom 13.12.: `roh` (Datei als Rumpf), `werte` (Platzhalter nach der Anmeldung
   gelesen), `oeffnet: false` (Ablage, die Dateien nie öffnet), `gross` mit nur einem Host-Kopf, `raten` je Konto
