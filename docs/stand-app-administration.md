@@ -4,9 +4,10 @@ Fassung: 37
 Grundregeln: 3.6
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 37“ (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 37 gepusht (88d62bd, 15.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 35–37 übernommen (Grundregeln 3.6), Prüfungen grün (lokal und im Container). 35 und 36: nichts (keine
   Anmeldung, keine Personendaten). 37: `tools/ui-pruefung.sh` ruft vor dem Lauf `gemeinsam/ui/schriften.sh` (DejaVu
   Sans, Abbruch, wenn sie fehlt), `tools/ui-pruefung.py` nimmt `fene_ui.GROESSEN` (großer Bildschirm 2560 × 1440,
