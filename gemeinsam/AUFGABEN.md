@@ -5,6 +5,19 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 34 (15.12.2026, Docker-Netze, Release-Signatur auf s1 aktiv)
+Anlass: Vorschlag Pultnachbar vom 14.12. („Docker-Netze: Vorrat reicht nicht, 172.31.0.0/16 trifft das
+Hetzner-Gateway“), übernommen in `docs/stack.md` 12: feste Bereiche je App (`10.247` Gschafft, `10.248`
+Pultnachbar, eine neue App bekommt den nächsten freien Bereich dort eingetragen), alles ohne feste Adresse aus
+`default-address-pools` `10.250.0.0/16` (`server/neu/grundausstattung.sh` für neue Server); die Server-Prüfung 1.5.0
+meldet Netze über dem Gateway und Server ohne eigenen Vorrat. Seit 15.12.2026 steht auf s1 `release_signers`: jedes
+Update braucht die Signatur des Betreibers (`tools/freigeben.sh` in der App-Administration), Releases ab Fassung 33
+haben dafür die Images im Tag.
+- **Pultnachbar:** Vorschlag „Docker-Netze“ als übernommen in Fassung 34 eintragen und aus „Wartet auf Freigabe“
+  nehmen. Sonst nichts – 2.84.0 nutzt `10.248` schon.
+- **Gschafft:** nichts (nutzt `10.247` schon).
+- **Statusseite:** nichts.
+
 ## Fassung 33 (14.12.2026, Images in der Signatur, Vertrag der Kennzahlen, Ladezeit, Kapazität)
 Anlass: zweite Runde der Sicherheitsprüfung, alle Vorschläge vom Betreiber freigegeben (E54, E55). Neu: Grundregeln
 3.3. `signieren.sh` sammelt die Digests, `tag-setzen.sh` schreibt sie in den Tag, der Betreiber signiert sie mit

@@ -1,12 +1,14 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-14
-Fassung: 33
+Aktualisiert: 2026-12-15
+Fassung: 34
 Grundregeln: 3.3
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 34 übernommen (Grundregeln unverändert 3.3), Prüfungen grün (lokal und im Container). Für die
+  Statusseite nichts (keine Docker-Netze, kein Update über den Ausführer, daher auch keine Signatur auf s1).
 - Fassung 33 gepusht (839cd9b, 14.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 33 übernommen (Grundregeln 3.3), Prüfungen grün (lokal und im Container; `test_kennzahlen` überspringt
   statische Apps). Laut Aufgabe nur die Regeln: keine Anmeldung (keine Ladezeit), keine Kennzahlen,
