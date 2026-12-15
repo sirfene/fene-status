@@ -264,6 +264,28 @@
     const r = f.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && getComputedStyle(f).visibility !== 'hidden' && !ignored(f)) push('datei', 'Dateiauswahl ungestaltet (Browser-Knopf sichtbar)', '');
   }
 
+  // text-neben – Erklärtext (p) in einer Reihe (flex in Zeilenrichtung oder grid) teilt sich die Zeile mit einem
+  // Bedienelement daneben; oft erst am großen Bildschirm (Vorschlag Gschafft 15.12.: Einrichtungsassistent)
+  for (const p of document.querySelectorAll('p')) {
+    const par = p.parentElement, ps = par && getComputedStyle(par);
+    if (!visible(p) || ignored(p) || !ps || !/flex|grid/.test(ps.display) || ps.flexDirection.startsWith('column')) continue;
+    const r = p.getBoundingClientRect();
+    for (const sib of par.children) {
+      const ctl = 'input:not([type=hidden]), select, textarea, button, [role=radio], [role=switch], [role=combobox]';
+      if (sib === p || !visible(sib) || sib.matches('legend') || !(sib.matches(ctl) || sib.querySelector(ctl))) continue;
+      const q = sib.getBoundingClientRect();
+      if (q.width && q.height && q.top < r.bottom - 2 && q.bottom > r.top + 2) { push('text-neben', 'Erklärtext neben Bedienelement', name(p), p); break; }
+    }
+  }
+
+  // reiter-aktiv – in einer Reiterleiste höchstens ein Reiter aktiv (Vorschlag Gschafft 15.12.: gleicher Pfad mit
+  // anderer Abfrage, Vue Router markiert alle als exact-active)
+  for (const bar of document.querySelectorAll('nav, [role=tablist], .tabs')) {
+    const on = [...bar.querySelectorAll('a.router-link-exact-active, [aria-current=page], [role=tab][aria-selected=true]')]
+      .filter(a => visible(a) && a.parentElement.closest('nav, [role=tablist], .tabs') === bar);
+    if (on.length > 1) push('reiter-aktiv', 'Mehrere Reiter aktiv', on.map(name).join(', '), bar);
+  }
+
   // mehrzahl – „1 Tage“, „1 Einträge“ … (Gschafft)
   const words = ['Monate', 'Wochen', 'Tage', 'Stunden', 'Minuten', 'Jahre', 'Einträge', 'Personen', 'Dateien', 'Instanzen', 'Kunden',
     'Aufträge', 'Rechnungen', 'Nachrichten', 'Seiten', 'Stücke', 'Fahrten', 'Befunde', 'Mitglieder', 'Konten'].concat(o.mehrzahl || []);

@@ -3,12 +3,13 @@
 # impressum.html, datenschutz.html, status.css oder status.js ändert. Braucht nur Docker.
 # Startet im Container einen Webserver auf localhost:8000 (die Seite liest dann history/ neben sich und die
 # Meldungen aus probe/issues.json; beides gibt tools/ui-pruefung.py selbst vor) und prüft jede Seite in Chromium
-# (Handy, Laptop, großer Bildschirm) und als iPhone in WebKit. Fotos: tools/shots/. Erwartet: „0 Befunde“.
+# (Handy, Laptop, großer Bildschirm) und als iPhone in WebKit, mit breiter Schrift (gemeinsam/ui/schriften.sh). Fotos: tools/shots/. Erwartet: „0 Befunde“.
 set -eu
 cd "$(dirname "$0")/.."
 PW=mcr.microsoft.com/playwright/python:v1.49.0-jammy
 rm -rf tools/shots && mkdir -p tools/shots
 docker run --rm --ulimit core=0 -v "$PWD:/w:ro" -v "$PWD/tools/shots:/shots" "$PW" sh -c '
+  sh /w/gemeinsam/ui/schriften.sh || exit 1
   pip install -q --root-user-action=ignore playwright==1.49.0 2>/dev/null
   cd /w && python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &
   for i in 1 2 3 4 5 6 7 8 9 10; do python3 -c "import urllib.request as u; u.urlopen(\"http://localhost:8000/\")" 2>/dev/null && break; sleep 0.5; done

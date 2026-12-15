@@ -12,6 +12,7 @@ Nur Standardbibliothek, ab Python 3.9. Die App-Administration hält eine Kopie i
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 ZAHL = (int, float)
@@ -48,6 +49,13 @@ EINFACH: dict[str, tuple] = {
 }
 
 
+# Freiwillige Teile eines Blocks: nur geprüft, wenn vorhanden. `koeder.adresse_hash`: die ersten 32 Zeichen (hex) von
+# SHA-256 der kleingeschriebenen Köder-Adresse der Instanz (E57) – die Verwaltung legt daraus den Köder selbst an
+FREIWILLIG: dict[str, dict[str, Any]] = {
+    "koeder": {"adresse_hash": re.compile(r"[0-9a-f]{32}")},
+}
+
+
 def _passt(wert: Any, typen: tuple) -> bool:
     if isinstance(wert, bool) and bool not in typen:
         return False
@@ -80,4 +88,9 @@ def pruefen(out: Any) -> list[str]:
                 fehler.append(f"{feld}.{teil} fehlt")
             elif not _passt(block[teil], typen):
                 fehler.append(f"{feld}.{teil}: falscher Typ")
+        for teil, muster in FREIWILLIG.get(feld, {}).items():
+            if teil in block and not (
+                isinstance(block[teil], str) and muster.fullmatch(block[teil])
+            ):
+                fehler.append(f"{feld}.{teil}: falsches Format")
     return fehler

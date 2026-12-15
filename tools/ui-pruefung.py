@@ -1,7 +1,7 @@
 """Oberflächen-Prüfung der Statusseite (E45), Aufruf nur über tools/ui-pruefung.sh.
 
-Ruft jede Seite in drei Fenstergrößen in Chromium auf (Handy 390 × 844, Laptop 1366 × 850, großer Bildschirm
-2560 × 1400) und als iPhone in WebKit, je in zwei Lagen:
+Ruft jede Seite in den Fenstergrößen aus fene_ui.GROESSEN in Chromium auf (Handy, Laptop, großer Bildschirm) und
+als iPhone in WebKit, mit der breiten Schrift aus gemeinsam/ui/schriften.sh, je in drei Lagen:
 - „ruhig“: die Messwerte aus history/ im Repo, keine Meldungen
 - „lage“: laufende und geplante Wartung, regelmäßige Fenster, vergangene Meldungen, Messung seit 120 Tagen mit
   einzelnen Ausfalltagen (Beispieldaten unten, nur hier); Pultnachbar in laufender Wartung, Gschafft langsam
@@ -25,7 +25,6 @@ import fene_ui  # noqa: E402
 BASE = "http://localhost:8000"
 SHOTS = Path("/shots")
 SEITEN = {"start": "/", "impressum": "/impressum.html", "datenschutz": "/datenschutz.html"}
-GROESSEN = {"handy": (390, 844), "laptop": (1366, 850), "gross": (2560, 1400)}
 
 JETZT = datetime.now(timezone.utc)
 
@@ -116,7 +115,7 @@ def main() -> int:
     befunde: list[str] = []
     with sync_playwright() as p:
         chromium, webkit = p.chromium.launch(), p.webkit.launch()
-        laeufe = [(g, chromium, {"viewport": {"width": w, "height": h}}, g, False) for g, (w, h) in GROESSEN.items()]
+        laeufe = [(g, chromium, {"viewport": {"width": w, "height": h}}, g, False) for g, (w, h) in fene_ui.GROESSEN.items()]
         laeufe.append(("iphone", webkit, dict(p.devices["iPhone 13"]) | {"device_scale_factor": 1}, "handy", True))
         for groesse, engine, opts, js_groesse, touch in laeufe:
             for lage in ("ruhig", "lage", "ausfall"):

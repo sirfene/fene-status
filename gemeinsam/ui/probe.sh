@@ -4,4 +4,4 @@
 set -eu
 cd "$(dirname "$0")"
 docker run --rm --ulimit core=0 -v "$PWD":/w -w /w mcr.microsoft.com/playwright/python:v1.49.0-jammy \
-  sh -c "pip install -q playwright==1.49.0 2>/dev/null; python probe.py"
+  sh -c "sh schriften.sh && pip install -q playwright==1.49.0 2>/dev/null; python probe.py"

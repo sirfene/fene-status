@@ -7,7 +7,9 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 ## [Unveröffentlicht]
 
 ### Entwicklung
-- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 34 (Grundregeln 3.3, gekürzt);
+- **Geändert:** Die Oberflächen-Prüfung läuft mit breiterer Schrift und den gemeinsamen Fenstergrößen (großer
+  Bildschirm jetzt 2560 × 1440).
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 37 (Grundregeln 3.6, gekürzt);
   eigene Regeln in `AGENTS.md` gekürzt, wo sie die gemeinsamen nur wiederholten oder eine Prüfung sie durchsetzt.
 
 ## [0.3.6] – 2026-12-14

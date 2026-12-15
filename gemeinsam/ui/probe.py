@@ -96,6 +96,18 @@ CASES = {
     ),
     "datei": ('<input type="file">', {}, WIDE, ""),
     "mehrzahl": ("<p>Noch 1 Tage</p>", {}, WIDE, ""),
+    "text-neben": (
+        '<div style="display:flex;gap:8px"><p style="margin:0">Erklärung zur Auswahl</p><select aria-label="A"><option>a</option></select></div>',
+        {},
+        WIDE,
+        "",
+    ),
+    "reiter-aktiv": (
+        '<nav><a class="router-link-exact-active" href="#a">Monat</a> <a aria-current="page" href="#b">Jahr</a></nav>',
+        {},
+        WIDE,
+        "",
+    ),
     "felder-versetzt": (
         (
             '<div style="display:grid;grid-template-columns:150px 150px;gap:8px">'
@@ -310,6 +322,16 @@ EXTRA += [
         want,
     )
     for breite, want in (("100%", set()), ("80%", {"suchfeld"}))
+]
+EXTRA += [
+    (
+        "Text neben: Legende neben Text ist kein Bedienelement (kein Fehlalarm)",
+        '<div style="display:flex;gap:8px"><p style="margin:0">Mittel · Spitze</p><span>Legende</span></div>',
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
 ]
 TOUCH = {"tippziel"}  # Fälle, die einen Touch-Kontext brauchen
 CLEAN = """<div class="card"><h2>Ordentlich</h2>

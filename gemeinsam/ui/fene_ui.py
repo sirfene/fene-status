@@ -15,6 +15,8 @@ from __future__ import annotations
 from pathlib import Path
 
 REGELN = (Path(__file__).resolve().parent / "ui-regeln.js").read_text(encoding="utf-8")
+# Gemeinsame Prüfgrößen (Grundregel „Oberflächen-Prüfung“, Fassung 37): Handy, Laptop, großer Bildschirm
+GROESSEN = {"handy": (390, 844), "laptop": (1366, 850), "gross": (2560, 1440)}
 _CDP: dict = {}  # eine CDP-Sitzung je Seite: die Nachbildung gilt nur, solange die Sitzung offen ist
 
 
