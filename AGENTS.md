@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.7 (17.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.8 (17.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -163,17 +163,16 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   sich nicht doppelt auslösen. Ab etwa 0,2 Sekunden Ladeleiste und ausgegrauter Inhalt bis zur Antwort („Speichert …“,
   `role="status"`), am einfachsten zentral im API-Aufruf außer GET. Hochladen und große Downloads mit Prozent.
 - **Oberflächen-Prüfung:** `tools/ui-pruefung.py` (Playwright) auf Handy, Laptop, großem Bildschirm (Größen aus
-  `fene_ui.GROESSEN`, groß 2560 × 1440) und als iPhone in WebKit, vor jedem Release mit Oberflächenänderung; großer Prüflauf aller Seiten spätestens nach jedem fünften
-  (`gemeinsam/ui/ui_zaehler.py` rechnet aus den Tags seit `tools/ui-review-stand` und erinnert beim Sitzungsstart;
+  `fene_ui.GROESSEN`, groß 2560 × 1440) und als iPhone in WebKit, vor jedem Release mit Oberflächenänderung; großer
+  Prüflauf aller Seiten spätestens nach jedem fünften (`gemeinsam/ui/ui_zaehler.py` erinnert beim Sitzungsstart;
   danach `--erledigt`, Stand committen). Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
   Container mit `--ulimit core=0` (`test_browser.py`), Touch-Läufe mit `has_touch=True`. Im Container zuerst
   `gemeinsam/ui/schriften.sh` (breite Schrift statt der schmalen des Playwright-Images).
   - **Großer Prüflauf in Teilen** (E60): Durchgänge aus `fene_ui.durchgaenge(rollen)` und `fene_ui.teil(name)`
     (Auswahl über `ROLLEN`, `GROESSEN`, `TEIL`), Seiten über `fene_ui.laden(page, url, ort)` aufrufen – eine hängende
-    Seite ist ein Befund „Laden ging nicht“, nie ein Abbruch. Gleichzeitig mit `gemeinsam/ui/parallel.py` (Ausgabe
-    in der Reihenfolge der Teile, Summe der Befunde). Gleichzeitig höchstens 2 × Kerne des Servers der geprüften
-    Demo (s1: 4) und Speicher / 600 MB – die Demo teilt sich den Server mit Kunden. Parallele Läufe melden sich je Rolle einmal an und nutzen die Sitzung weiter (`storage_state`),
-    statt bei jeder Seite anzutippen – sonst greift die Bremse der Anmeldung je Adresse.
+    Seite ist ein Befund „Laden ging nicht“, nie ein Abbruch. Teile gleichzeitig nur mit `gemeinsam/ui/parallel.py`
+    (höchstens 2 × Kerne des Demo-Servers und Speicher / 600 MB – die Demo teilt sich den Server mit Kunden). Jeder
+    Teil meldet sich je Rolle einmal an (`storage_state`), sonst greift die Bremse der Anmeldung je Adresse.
   - Gemeinsame Regeln in `gemeinsam/ui/` (E36): je Seite `fene_ui.regeln(page, optionen)`, Fotos nur mit
     `fene_ui.foto` (Optionen und Einzelheiten in `ui-regeln.js` und `gemeinsam/LIESMICH.md`); eine unpassende Regel
     unter `ohne` mit Grund und melden (Regel 10). Eigene Regeln nur für Besonderheiten der App.
@@ -182,13 +181,11 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   - Eingeklapptes (`details`, „Mehr ▾“, „+ … angeben“) aufklappen und mitprüfen; lange Wörter umbrechen
     (`overflow-wrap: anywhere; hyphens: auto`).
   - Als App eine undurchsichtige Statusleiste (nie `black-translucent`), `theme-color` im Ton des Seitenkopfs je
-    Farbschema (Regeln `statusleiste`, `statusleiste-stil`). iOS verwischt auch bei „default“ etwa 25 pt darunter:
-    die oberste Leiste reicht mit deckendem Hintergrund bis ganz nach oben (`padding-top: calc(<Abstand> +
-    env(safe-area-inset-top))`), ihr erster Inhalt beginnt 0,5 rem darunter (am iPhone 16e
-    bleiben schon 4 px scharf; 0,25 rem erst nach einer Messung mit Dynamic Island), und als App
-    (`@media (display-mode: standalone)`) bleibt sie stehen (`position: sticky; top: 0`). Eine Leiste am unteren
-    Rand (Reiter) nimmt nur `padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 1.75rem))`: der
-    Home-Balken liegt in den unteren etwa 13 px, der volle Abstand wirkt zu groß (Gschafft, Pultnachbar 16.12.).
+    Farbschema (Regeln `statusleiste`, `statusleiste-stil`). Die oberste Leiste reicht mit deckendem Hintergrund bis
+    ganz nach oben (`padding-top: calc(0.5rem + env(safe-area-inset-top))`) und bleibt als App
+    (`@media (display-mode: standalone)`) stehen (`position: sticky; top: 0`). Eine Leiste am unteren Rand (Reiter)
+    nimmt nur `padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 1.75rem))` (der volle Abstand wirkt zu
+    groß).
   - Die Anleitung „als App“ nennt am iPhone „Safari (Chrome oder Edge gehen auch)“ und wo dort „Teilen“ steckt.
 
 ## Statische Apps (E45)
@@ -213,7 +210,8 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
   App-Administration stößt die Prüfung alle 5 Minuten per `workflow_dispatch` an (Token mit „Issues“ und „Actions:
   Lesen und Schreiben“; ohne Anstoß seit 30 Minuten steht es dort unter „Zu tun“). Fällt der Anstoß dauerhaft aus,
   „alle 5 Minuten“ auf der Seite zurücknehmen. Keine Zeit der letzten Prüfung anzeigen: `lastUpdated` in `history/`
-  ändert sich nur, wenn Upptime etwas schreibt. Upptime-Seite und README von Upptime werden nicht genutzt.
+  ändert sich nur, wenn Upptime etwas schreibt. Upptime-Seite und README von Upptime werden nicht genutzt. Eigene
+  Alarme des Betreibers laufen weiter über UptimeRobot (Entscheidung 13.12.2026), nicht über dieses Repo.
 - `index.html`, `status.css`, `status.js`: eigene Seite. Liest `history/<slug>.yml`, `history/summary.json` und die
   Issues (Wartung: Label `maintenance`, regelmäßige Fenster mit `wiederkehrend:` im Kommentarblock, je Fenster ein
   Issue, das die App-Administration wieder öffnet; Störungen: Label `status`).

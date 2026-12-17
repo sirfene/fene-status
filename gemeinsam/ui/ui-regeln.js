@@ -288,6 +288,28 @@
     if (on.length > 1) push('reiter-aktiv', 'Mehrere Reiter aktiv', on.map(name).join(', '), bar);
   }
 
+  // versetzt – Texte nebeneinander in einer Flex-Zeile mit versetzter Grundlinie, z. B. gestreckter Knopf neben Link
+  // (Vorschlag Pultnachbar 17.12.: Fußzeile „Fehler melden“ / „Kaffee spendieren“); nur einzeiliger eigener Text
+  // gleicher Schriftgröße, sonst Fehlalarm bei zweizeiligen Namen neben einer einzeiligen Angabe
+  for (const el of document.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    if (!/flex/.test(cs.display) || cs.flexDirection !== 'row' || !visible(el) || ignored(el)) continue;
+    const lines = [...el.children].map(c => {
+      const t = [...c.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+      if (!t || !visible(c)) return null;
+      const g = document.createRange(); g.selectNodeContents(t); const qs = g.getClientRects();
+      return qs.length === 1 && qs[0].height ? [c, qs[0], getComputedStyle(c).fontSize] : null;
+    }).filter(Boolean);
+    let hit = null;
+    for (let i = 0; i < lines.length && !hit; i++) for (let j = i + 1; j < lines.length && !hit; j++) {
+      const [a, qa, fa] = lines[i], [b, qb, fb] = lines[j];
+      const beide = s => (a.matches(s) || a.querySelector(s)) && (b.matches(s) || b.querySelector(s));
+      if (beide(knoepfe) || beide(fields)) continue;  // Knöpfe bzw. Felder unter sich: Regel felder-versetzt
+      if (fa === fb && qa.top < qb.bottom && qb.top < qa.bottom && Math.abs(qa.bottom - qb.bottom) > 1.5) hit = [a, b];
+    }
+    if (hit) push('versetzt', 'Text in einer Zeile versetzt', `${name(hit[0])} / ${name(hit[1])}`, el);
+  }
+
   // mehrzahl – „1 Tage“, „1 Einträge“ … (Gschafft)
   const words = ['Monate', 'Wochen', 'Tage', 'Stunden', 'Minuten', 'Jahre', 'Einträge', 'Personen', 'Dateien', 'Instanzen', 'Kunden',
     'Aufträge', 'Rechnungen', 'Nachrichten', 'Seiten', 'Stücke', 'Fahrten', 'Befunde', 'Mitglieder', 'Konten'].concat(o.mehrzahl || []);

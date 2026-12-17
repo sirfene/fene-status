@@ -33,7 +33,7 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `kennzahlen.py` | Vertrag der Kennzahlen: `pruefen(ausgabe)` → Abweichungen (App-Test und Verwaltung, Fassung 33) |
 | `ui/ladezeit.js` | Ladezeit im Browser (LCP, INP, CLS) an die eigene API, Kennzahl `ladezeit` (Fassung 33) |
 | `ui/ui_zaehler.py` | Erinnerung ans große UI-Review: zählt Releases mit Oberflächenänderung seit `tools/ui-review-stand` (SessionStart-Hook, `--zeigen`, `--erledigt`) |
-| `ui/fene_ui.py` | Aufruf aus Playwright: `regeln(page, optionen)`, `foto(page, pfad, touch)` (stellt die Touch-Nachbildung nach ganzseitigen Fotos wieder her), Prüfgrößen `GROESSEN`; großer Prüflauf in Teilen: `durchgaenge(rollen)`, `teil(name)`, `laden(page, url, ort)` (hängende Seite = Befund) |
+| `ui/fene_ui.py` | Aufruf aus Playwright: `regeln(page, optionen)`, `foto(page, pfad, touch)` (stellt die Touch-Nachbildung nach ganzseitigen Fotos wieder her), Prüfgrößen `GROESSEN`; großer Prüflauf in Teilen: `durchgaenge(rollen)`, `teil(name)`, `laden(page, url, ort)` (vorher `about:blank`, einmal wiederholt, dann hängende Seite = Befund) |
 | `ui/parallel.py` | großer Prüflauf in Teilen gleichzeitig: `python3 gemeinsam/ui/parallel.py [--hoechstens N] "ROLLEN=…" … -- <Befehl>`, Ausgabe in der Reihenfolge der Teile, Summe der Befunde; gleichzeitig höchstens 2 × `--kerne` (Demo-Server, Vorgabe 2) und Speicher / 600 MB |
 | `ui/schriften.sh`, `ui/schriften.conf` | im Playwright-Container vor dem Lauf: DejaVu Sans für `system-ui` und `sans-serif` (die Schrift des Images ist zu schmal) |
 
@@ -145,6 +145,9 @@ Grundregeln: 2.10
 ## Letzte Durchsicht
 2026-12-14: 2 Befunde behoben, 1 wartet auf Freigabe (gemeinsam/DURCHSICHT.md)
 ```
+Kurz halten (`test_stand.py`, Fassung 40): unter „Zuletzt erledigt“ nur das Neueste, höchstens 40 Zeilen; Älteres
+löschen, es steht in git und im Changelog. Was dauerhaft gelten soll (Messwerte, Entscheidungen), gehört in die
+eigene Doku der App, nicht in die Stand-Datei.
 
 ## Vorschläge an die App-Administration (Pflicht)
 Findet eine App eine Lücke, einen Fehlalarm oder eine bessere Lösung in den gemeinsamen Teilen, den Grundregeln oder
@@ -162,4 +165,5 @@ Anlass: was passiert ist (Befund, Version)
 Vorschlag: was geändert werden soll, mit Gegenprobe (wie man sieht, dass es wirkt)
 ```
 Die Entscheidung steht in `AUFGABEN.md` der nächsten Fassung (die App-Administration ändert nie etwas im Repo einer
-App); die App trägt sie ein (`Stand: übernommen in Fassung n` oder `Stand: abgelehnt – Grund`).
+App); die App trägt sie ein (`Stand: übernommen in Fassung n` oder `Stand: abgelehnt – Grund`). Entschiedene
+Einträge löscht die App, sobald die Fassung übernommen ist; höchstens 5 bleiben stehen (`test_stand.py`).

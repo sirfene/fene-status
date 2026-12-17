@@ -68,13 +68,18 @@ def teil(name: str) -> bool:
     return not wahl or name in wahl
 
 
-def laden(page, url: str, ort: str = "", zeit_ms: int = 30000) -> dict | None:
-    """Seite aufrufen und warten, bis das Netz ruhig ist. Gelingt das nicht in zeit_ms: ein Befund
-    {regel: "laden", kind: "Laden ging nicht", text} statt einer Ausnahme, damit der Lauf weitergeht."""
-    try:
-        page.goto(url, timeout=zeit_ms)
-        page.wait_for_load_state("networkidle", timeout=zeit_ms)
-    except Exception as e:  # noqa: BLE001 – jede Art von Hängen soll ein Befund sein
-        grund = (str(e).splitlines() or [type(e).__name__])[0][:120]
-        return {"regel": "laden", "kind": "Laden ging nicht", "text": f"{ort or url}: {grund}"}
-    return None
+def laden(page, url: str, ort: str = "", zeit_ms: int = 30000, versuche: int = 2) -> dict | None:
+    """Seite aufrufen und warten, bis das Netz ruhig ist. Vorher about:blank, damit laufende Anfragen der vorigen
+    Seite (Downloads nach einem Klick) nicht mitzählen; bei einer Zeitgrenze einmal wiederholen (Vorschlag
+    Pultnachbar 17.12.). Gelingt es nicht: Befund {regel: "laden", kind: "Laden ging nicht", text} statt einer
+    Ausnahme, damit der Lauf weitergeht."""
+    grund = ""
+    for _ in range(max(1, versuche)):
+        try:
+            page.goto("about:blank")
+            page.goto(url, timeout=zeit_ms)
+            page.wait_for_load_state("networkidle", timeout=zeit_ms)
+            return None
+        except Exception as e:  # noqa: BLE001 – jede Art von Hängen soll ein Befund sein
+            grund = (str(e).splitlines() or [type(e).__name__])[0][:120]
+    return {"regel": "laden", "kind": "Laden ging nicht", "text": f"{ort or url}: {grund}"}

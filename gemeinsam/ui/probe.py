@@ -102,6 +102,15 @@ CASES = {
         WIDE,
         "",
     ),
+    "versetzt": (  # Vorschlag Pultnachbar 17.12.: gestreckter Knopf neben Link in einer umbrechenden Flex-Zeile
+        (
+            '<div style="display:flex;flex-wrap:wrap;gap:12px"><button style="all:unset;cursor:pointer;height:40px;'
+            'display:flex;align-items:center">Fehler melden</button><a href="#" style="padding-top:2px">Kaffee</a></div>'
+        ),
+        {},
+        WIDE,
+        "",
+    ),
     "reiter-aktiv": (
         '<nav><a class="router-link-exact-active" href="#a">Monat</a> <a aria-current="page" href="#b">Jahr</a></nav>',
         {},
@@ -125,7 +134,7 @@ CASES = {
         "<style>.x { background: white !important }</style>",
     ),
     "schliessen": (
-        '<div style="display:flex;width:100%"><span>Leiste</span><button aria-label="Schließen">x</button></div>',
+        '<div style="display:flex;width:100%;align-items:center"><span>Leiste</span><button aria-label="Schließen">x</button></div>',
         {},
         WIDE,
         "",
@@ -323,6 +332,31 @@ EXTRA += [
     )
     for breite, want in (("100%", set()), ("80%", {"suchfeld"}))
 ]
+EXTRA += [  # versetzt: Korrektur mit baseline und zweizeiliger Name neben einzeiliger Angabe (Pultnachbar 17.12.)
+    (
+        "Versetzt: Zeile mit align-items: baseline (Korrektur)",
+        (
+            '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline"><button style="all:unset;'
+            'cursor:pointer;height:40px;display:flex;align-items:center">Fehler melden</button>'
+            '<a href="#" style="padding-top:2px">Kaffee</a></div>'
+        ),
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+    (
+        "Versetzt: zweizeiliger Name neben „S. 1“ (kein Fehlalarm)",
+        (
+            '<div style="display:flex;gap:12px;width:160px"><span style="width:100px">Stimme mit einem langen '
+            "Namen</span><span>S. 1</span></div>"
+        ),
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+]
 EXTRA += [  # Vorschlag Pultnachbar 17.12.: offener modaler Dialog bzw. fixierte Leiste im selben Raster
     (
         "Text neben: modaler Dialog im einspaltigen Raster (kein Fehlalarm)",
@@ -418,6 +452,22 @@ def main() -> int:
                 bad.append(f"{engine.name:8} laden(): hängende Seite ohne Befund „Laden ging nicht“: {b}")
             if fene_ui.laden(page, "http://probe.test/ruhig", "danach", 5000) is not None:
                 bad.append(f"{engine.name:8} laden(): nach dem Hängen geht die nächste Seite nicht")
+            # einmal hängen, dann ruhig: mit Wiederholung kein Befund, ohne einer (Fassung 39, Pultnachbar 17.12.)
+            zaehler = []
+            page.route(
+                "http://probe.test/einmal",
+                lambda r: (
+                    zaehler.append(1),
+                    r.fulfill(
+                        content_type="text/html",
+                        body="<script>fetch('/haengt')</script>" if len(zaehler) % 2 else "<p>ruhig</p>",
+                    ),
+                ),
+            )
+            if fene_ui.laden(page, "http://probe.test/einmal", "einmal", 2000) is not None:
+                bad.append(f"{engine.name:8} laden(): nach einmaligem Hängen trotz Wiederholung ein Befund")
+            if fene_ui.laden(page, "http://probe.test/einmal", "einmal", 2000, versuche=1) is None:
+                bad.append(f"{engine.name:8} laden(): ohne Wiederholung kein Befund beim Hängen")
             for r in haengt:  # offene Anfragen beenden, sonst meldet Playwright beim Schließen einen Abbruch
                 try:
                     r.abort()
