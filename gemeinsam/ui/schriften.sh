@@ -1,6 +1,6 @@
 #!/bin/sh
 # Gemeinsame Teile (E36): breite Systemschrift im Playwright-Container (als root, vor der Prüfung), z. B.
-#   docker run --ulimit core=0 … -v "$PWD/gemeinsam/ui":/gemeinsam-ui:ro mcr.microsoft.com/playwright/python:… \
+#   docker run --ulimit core=0 --shm-size=1g … -v "$PWD/gemeinsam/ui":/gemeinsam-ui:ro mcr.microsoft.com/playwright/python:… \
 #     sh -c "sh /gemeinsam-ui/schriften.sh && python ui-pruefung.py"
 # Bricht ab, wenn system-ui danach nicht DejaVu Sans ist (sonst prüfte die Prüfung zu wohlwollend).
 set -eu

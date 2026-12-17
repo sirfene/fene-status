@@ -16,8 +16,8 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `pruefen/test_zwischenspeicher.py` | Gegenprobe zu `release/zwischenspeicher.sh`: Zwischenspeicher von uv, pip oder npm im Image gibt einen Befund |
 | `holen.sh`, `regeln.py`, `AUFGABEN.md` | Übernahme (Grundregel 12): neue Fassung holen (nur Veröffentlichtes von `origin/main`), „Gemeinsame Regeln“ in `AGENTS.md`, Aufgaben je Fassung, danach prüfen |
 | `pruefen/test_regeln.py` | Gegenprobe zu `regeln.py` |
-| `pruefen/test_browser.py` | jedes `docker run` eines Playwright-Images mit `--ulimit core=0` (keine Speicherabzüge im Repo-Ordner, Fassung 12) |
-| `pruefen/test_werkzeuge.py`, `werkzeuge.json` | Playwright und uv (Image und pip) genau in der Version aus `werkzeuge.json` (Fassung 41, `stack.md` 13) |
+| `pruefen/test_browser.py` | jedes `docker run` eines Playwright-Images mit `--ulimit core=0` (keine Speicherabzüge im Repo-Ordner, Fassung 12) und `--shm-size=1g` (Chromium 1.66 stürzt mit den 64 MB `/dev/shm` von Docker ab, Fassung 42) |
+| `pruefen/test_werkzeuge.py`, `werkzeuge.json` | Playwright und uv (Image und pip) genau in der Version aus `werkzeuge.json` (Fassung 41, `stack.md` 13). Mit 1.66: Chromium lenkt den Hostnamen `web` auf HTTPS um (Containernamen nehmen); für Passkeys o. Ä. ohne TLS `chromium.launch(channel="chromium", args=["--unsafely-treat-insecure-origin-as-secure=<adresse>"])`, die „headless shell“ beachtet den Schalter nicht (Fassung 42) |
 | `pruefen/test_caddy.py` | Caddy-Dateien, die weiterreichen, begrenzen die Größe von Anfragen (Fassung 17) |
 | `pruefen/test_laengen.py` | höchstens 800 Zeilen je Programmdatei, 80 je Python-Funktion; Bestehendes in `laengen` der `fene-app.json` (darf nicht wachsen, Fassung 22) |
 | `pruefen/test_npm_audit.py` | keine Lücken HIGH/CRITICAL in ausgelieferten npm-Paketen (`npm audit --omit=dev`; ohne npm oder Netz übersprungen, Fassung 22) |

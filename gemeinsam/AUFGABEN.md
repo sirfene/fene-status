@@ -5,6 +5,26 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 42 (17.12.2026, Playwright 1.66 im Container: --shm-size, channel chromium)
+Anlass: Vorschläge vom 17.12. nach Fassung 41 von Pultnachbar (Chromium stürzt im großen Prüflauf ab) und Gschafft
+(Passkey-Test). Grundregeln unverändert 3.8.
+- `gemeinsam/pruefen/test_browser.py`: jedes `docker run` des Playwright-Images braucht jetzt auch `--shm-size`
+  (`--shm-size=1g`; Docker gibt sonst 64 MB `/dev/shm`, Chromium 1.66 stürzt damit ab – „Page crashed“). Nicht
+  `--ipc=host` (teilt den IPC-Namensraum mit dem Host). `probe.sh` und der Beispielaufruf in `schriften.sh` so.
+- `gemeinsam/LIESMICH.md` (Zeile `test_werkzeuge.py`): die „headless shell“, die Playwright ab 1.49 headless
+  startet, beachtet `--unsafely-treat-insecure-origin-as-secure` nicht; für Passkeys o. Ä. ohne TLS
+  `channel="chromium"` (gegengeprüft im Image `v1.66.0-noble`: `isSecureContext` ohne false, mit true). Dazu der
+  Hostname `web` aus Fassung 41.
+- `stack.md` 13: Hebt eine Fassung Playwright, lässt jede App vor dem Push ihren großen Prüflauf in Teilen laufen und
+  meldet Abweichungen. `parallel.py` bleibt bei 600 MB je Teil (`/dev/shm` zählt nur, soweit belegt, und ist im
+  Speicher des Teils schon enthalten).
+- **Alle Apps:** `--shm-size=1g` an jedes `docker run` des Playwright-Images (die Prüfung nennt die Stellen);
+  Browserprüfungen mit `--unsafely-treat-insecure-origin-as-secure` auf `channel="chromium"` umstellen, falls es
+  welche gibt.
+- **Pultnachbar:** den vollen großen Prüflauf in 4 Teilen mit `--shm-size=1g` abschließen; braucht ein Teil
+  merklich mehr als 600 MB, melden. Vorschlag vom 17.12. (Abstürze, `--shm-size`) als übernommen eintragen.
+- **Gschafft:** Vorschlag vom 17.12. („headless shell“) als übernommen eintragen.
+
 ## Fassung 41 (17.12.2026, Werkzeuge in einer Version: Playwright 1.66.0, uv 0.13.17)
 Anlass: Vorschlag Gschafft vom 17.12. (`laden()`: JS-Fehler auf `about:blank` in WebKit). Ursache ist Playwright
 1.46: dort wirft die Sperre für Service Worker auf `about:blank` und `data:`-Seiten (gemessen; ab 1.49 nicht mehr).
