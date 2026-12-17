@@ -17,6 +17,7 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `holen.sh`, `regeln.py`, `AUFGABEN.md` | Übernahme (Grundregel 12): neue Fassung holen (nur Veröffentlichtes von `origin/main`), „Gemeinsame Regeln“ in `AGENTS.md`, Aufgaben je Fassung, danach prüfen |
 | `pruefen/test_regeln.py` | Gegenprobe zu `regeln.py` |
 | `pruefen/test_browser.py` | jedes `docker run` eines Playwright-Images mit `--ulimit core=0` (keine Speicherabzüge im Repo-Ordner, Fassung 12) |
+| `pruefen/test_werkzeuge.py`, `werkzeuge.json` | Playwright und uv (Image und pip) genau in der Version aus `werkzeuge.json` (Fassung 41, `stack.md` 13) |
 | `pruefen/test_caddy.py` | Caddy-Dateien, die weiterreichen, begrenzen die Größe von Anfragen (Fassung 17) |
 | `pruefen/test_laengen.py` | höchstens 800 Zeilen je Programmdatei, 80 je Python-Funktion; Bestehendes in `laengen` der `fene-app.json` (darf nicht wachsen, Fassung 22) |
 | `pruefen/test_npm_audit.py` | keine Lücken HIGH/CRITICAL in ausgelieferten npm-Paketen (`npm audit --omit=dev`; ohne npm oder Netz übersprungen, Fassung 22) |

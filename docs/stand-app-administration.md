@@ -1,12 +1,16 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-17
-Fassung: 40
+Fassung: 41
 Grundregeln: 3.8
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 41“ und dem Stand-Commit davor (kein Release)
 
 ## Zuletzt erledigt
+- Fassung 41 übernommen, Prüfungen grün (lokal und im Container): `tools/ui-pruefung.sh` auf
+  `playwright/python:v1.66.0-noble` und `playwright==1.66.0`, `docs/lizenzen.md` nachgezogen; kein uv, kein Hostname
+  `web` (Seite auf `localhost`). UI-Prüfung 0 Befunde (56 s). Gegenprobe mit eingebautem Fehler: nacheinander und mit
+  `parallel.py` in zwei Teilen dieselben 6 Befunde (Handy und iPhone in allen drei Lagen; mit 1.49 waren es 4).
 - Fassung 40 gepusht (0b54629, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 39 und 40 übernommen (Grundregeln 3.8), Prüfungen grün (lokal und im Container). 39: neue Regel
   `versetzt` und `laden()` mit Wiederholung – UI-Prüfung 0 Befunde, nichts unter `ohne`. 40: „Zuletzt erledigt“ auf
@@ -16,8 +20,6 @@ Grundregeln: 3.8
   `iphone` in WebKit), Teile über `fene_ui.teil()` = Lagen `ruhig`, `lage`, `ausfall`, Seiten über
   `fene_ui.laden()`; `tools/ui-pruefung.sh` gibt `ROLLEN`, `GROESSEN`, `TEIL` an den Container. Gegenprobe mit
   eingebautem Fehler: nacheinander und mit `parallel.py` in zwei Teilen dieselben 4 Befunde.
-- Fassung 37 gepusht (88d62bd, 15.12.2026): UI-Prüfung mit `gemeinsam/ui/schriften.sh` und `fene_ui.GROESSEN`,
-  0 Befunde.
 - 0.3.6 live (14.12.2026): Neu laden nur bei sichtbarer Seite (Regel „Leerlauf“).
 
 ## Letzte Durchsicht

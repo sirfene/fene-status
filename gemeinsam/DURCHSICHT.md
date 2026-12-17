@@ -34,7 +34,8 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
   unbenutzt meldet (RUF100). Die Durchsicht sieht die Ausnahmen noch einmal an.
 - **npm:** `npm audit --omit=dev` prüft `pruefen/test_npm_audit.py` (HIGH/CRITICAL); hier zusätzlich
   `npm audit` mit Entwicklungspaketen und `npm outdated`, Updates ohne Hauptversionssprung gleich.
-- **Python:** `uv lock --upgrade` nur bei Lücken oder nach Freigabe; Lücken im Image meldet der Release-Ablauf.
+- **Python:** `uv lock --upgrade`, Updates ohne Hauptversionssprung gleich (wie npm, immer die neuesten); Lücken im
+  Image meldet zusätzlich der Release-Ablauf.
 - **Rechte je Endpunkt:** jeder Endpunkt hat eine Anmeldung oder ist bewusst offen (Liste der offenen in der
   Stand-Datei); Rollen werden im Backend geprüft, nicht nur in der Oberfläche.
 - **Cookies:** `HttpOnly`, `Secure`, `SameSite`; schreibende Anfragen mit Schutz gegen fremde Formulare.

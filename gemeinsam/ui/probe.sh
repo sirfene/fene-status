@@ -3,5 +3,5 @@
 # Erwartet „0 Abweichungen“. Braucht nur Docker, keine laufende Entwicklung.
 set -eu
 cd "$(dirname "$0")"
-docker run --rm --ulimit core=0 -v "$PWD":/w -w /w mcr.microsoft.com/playwright/python:v1.49.0-jammy \
-  sh -c "sh schriften.sh && pip install -q playwright==1.49.0 2>/dev/null; python probe.py"
+docker run --rm --ulimit core=0 -v "$PWD":/w -w /w mcr.microsoft.com/playwright/python:v1.66.0-noble \
+  sh -c "sh schriften.sh && pip install -q playwright==1.66.0 2>/dev/null; python probe.py"

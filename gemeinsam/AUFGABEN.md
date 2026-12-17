@@ -5,6 +5,30 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 41 (17.12.2026, Werkzeuge in einer Version: Playwright 1.66.0, uv 0.13.17)
+Anlass: Vorschlag Gschafft vom 17.12. (`laden()`: JS-Fehler auf `about:blank` in WebKit). Ursache ist Playwright
+1.46: dort wirft die Sperre für Service Worker auf `about:blank` und `data:`-Seiten (gemessen; ab 1.49 nicht mehr).
+Statt Fehler zu filtern, gilt jetzt eine Version für alle, immer die neueste (`stack.md` 13). Grundregeln
+unverändert 3.8.
+- Neu `gemeinsam/werkzeuge.json` (Playwright 1.66.0, uv 0.13.17) und `gemeinsam/pruefen/test_werkzeuge.py`: jede
+  Versionsangabe von Playwright (Image, `pip`) und uv (Image, `pip`) in `*.sh`, `*.py`, `*.yml`, `*.toml` und
+  Dockerfiles muss dazu passen. `gemeinsam/ui/probe.sh` läuft mit 1.66.0 (29 Regeln, 0 Abweichungen).
+- `gemeinsam/DURCHSICHT.md`: Python wie npm – `uv lock --upgrade`, Updates ohne Hauptversionssprung gleich.
+- **Alle Apps:**
+  - Alle Stellen, die die Prüfung nennt, auf `mcr.microsoft.com/playwright/python:v1.66.0-noble` und
+    `playwright==1.66.0` bzw. uv 0.13.17 heben (auch Befehle in `AGENTS.md` und Doku, die die Prüfung nicht liest).
+    `pip install` geht im Image `noble` wie bisher.
+  - **Hostname `web`:** Chromium 1.66 lenkt `http://web:…` auf HTTPS um (`ERR_SSL_PROTOCOL_ERROR`). Ruft eure
+    UI-Prüfung die Entwicklung im Docker-Netz unter `web` auf, den Containernamen nehmen (Verwaltung:
+    `http://fene-admin-web-1:5174`, in Vite `allowedHosts` eintragen).
+  - Danach eure UI-Prüfung und den großen Prüflauf einmal laufen lassen; neue Befunde durch den neuen Browser beheben
+    oder melden. API-Image lokal bauen (neues uv).
+  - In der nächsten Durchsicht `uv lock --upgrade` (Pultnachbar liegt bei fastapi, uvicorn, cryptography,
+    pydantic-settings und httpx2 eine kleine Version zurück).
+- **Gschafft:** zusätzlich die Übergangslösung in `tools/ui-pruefung.py` (`watch`, Fehler auf `about:blank`
+  überspringen) entfernen. Vorschlag vom 17.12. eintragen als
+  `Stand: abgelehnt – Ursache behoben: eine Playwright-Version für alle (Fassung 41)`.
+
 ## Fassung 40 (17.12.2026, Stand- und Vorschlagsdatei kurz halten)
 Anlass: Aufräumen (Betreiber 17.12.); die Stand-Dateien hatten bis zu 200 Zeilen unter „Zuletzt erledigt“, die
 Vorschlagsdateien bis zu 27 entschiedene Einträge. Grundregeln unverändert 3.8.
