@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.6 (15.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.7 (17.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -168,6 +168,12 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   danach `--erledigt`, Stand committen). Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
   Container mit `--ulimit core=0` (`test_browser.py`), Touch-Läufe mit `has_touch=True`. Im Container zuerst
   `gemeinsam/ui/schriften.sh` (breite Schrift statt der schmalen des Playwright-Images).
+  - **Großer Prüflauf in Teilen** (E60): Durchgänge aus `fene_ui.durchgaenge(rollen)` und `fene_ui.teil(name)`
+    (Auswahl über `ROLLEN`, `GROESSEN`, `TEIL`), Seiten über `fene_ui.laden(page, url, ort)` aufrufen – eine hängende
+    Seite ist ein Befund „Laden ging nicht“, nie ein Abbruch. Gleichzeitig mit `gemeinsam/ui/parallel.py` (Ausgabe
+    in der Reihenfolge der Teile, Summe der Befunde). Gleichzeitig höchstens 2 × Kerne des Servers der geprüften
+    Demo (s1: 4) und Speicher / 600 MB – die Demo teilt sich den Server mit Kunden. Parallele Läufe melden sich je Rolle einmal an und nutzen die Sitzung weiter (`storage_state`),
+    statt bei jeder Seite anzutippen – sonst greift die Bremse der Anmeldung je Adresse.
   - Gemeinsame Regeln in `gemeinsam/ui/` (E36): je Seite `fene_ui.regeln(page, optionen)`, Fotos nur mit
     `fene_ui.foto` (Optionen und Einzelheiten in `ui-regeln.js` und `gemeinsam/LIESMICH.md`); eine unpassende Regel
     unter `ohne` mit Grund und melden (Regel 10). Eigene Regeln nur für Besonderheiten der App.
@@ -178,8 +184,11 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   - Als App eine undurchsichtige Statusleiste (nie `black-translucent`), `theme-color` im Ton des Seitenkopfs je
     Farbschema (Regeln `statusleiste`, `statusleiste-stil`). iOS verwischt auch bei „default“ etwa 25 pt darunter:
     die oberste Leiste reicht mit deckendem Hintergrund bis ganz nach oben (`padding-top: calc(<Abstand> +
-    env(safe-area-inset-top))`), ihr Text beginnt etwa 1,5 rem darunter, und als App
-    (`@media (display-mode: standalone)`) bleibt sie stehen (`position: sticky; top: 0`).
+    env(safe-area-inset-top))`), ihr erster Inhalt beginnt 0,5 rem darunter (am iPhone 16e
+    bleiben schon 4 px scharf; 0,25 rem erst nach einer Messung mit Dynamic Island), und als App
+    (`@media (display-mode: standalone)`) bleibt sie stehen (`position: sticky; top: 0`). Eine Leiste am unteren
+    Rand (Reiter) nimmt nur `padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 1.75rem))`: der
+    Home-Balken liegt in den unteren etwa 13 px, der volle Abstand wirkt zu groß (Gschafft, Pultnachbar 16.12.).
   - Die Anleitung „als App“ nennt am iPhone „Safari (Chrome oder Edge gehen auch)“ und wo dort „Teilen“ steckt.
 
 ## Statische Apps (E45)

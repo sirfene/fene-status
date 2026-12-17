@@ -8,8 +8,8 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
 ### Entwicklung
 - **Geändert:** Die Oberflächen-Prüfung läuft mit breiterer Schrift und den gemeinsamen Fenstergrößen (großer
-  Bildschirm jetzt 2560 × 1440).
-- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 37 (Grundregeln 3.6, gekürzt);
+  Bildschirm jetzt 2560 × 1440) und lässt sich in Teilen gleichzeitig ausführen; eine hängende Seite ist ein Befund.
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 38 (Grundregeln 3.7, gekürzt);
   eigene Regeln in `AGENTS.md` gekürzt, wo sie die gemeinsamen nur wiederholten oder eine Prüfung sie durchsetzt.
 
 ## [0.3.6] – 2026-12-14

@@ -8,6 +8,8 @@ als iPhone in WebKit, mit der breiten Schrift aus gemeinsam/ui/schriften.sh, je 
 - „ausfall“: dieselben Daten ohne laufende Wartung, Pultnachbar fällt aus
 Meldet die gemeinsamen Regeln aller Apps (gemeinsam/ui/ui-regeln.js), JS-Fehler, Konsolenfehler (auch CSP) und
 fehlgeschlagene Anfragen. Fotos nach /shots (tools/shots/). Erwartet: „0 Befunde“.
+Auswahl für den Lauf in Teilen (gemeinsam/ui/parallel.py): GROESSEN (handy, laptop, gross, iphone) und TEIL (ruhig,
+lage, ausfall), kommagetrennt; ohne Angabe alles. Rollen gibt es nicht (ein Durchgang „gast“).
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ import fene_ui  # noqa: E402
 BASE = "http://localhost:8000"
 SHOTS = Path("/shots")
 SEITEN = {"start": "/", "impressum": "/impressum.html", "datenschutz": "/datenschutz.html"}
+# Durchgänge: die gemeinsamen Größen und das iPhone in WebKit. Teile (TEIL): die Lagen ruhig, lage, ausfall.
+GROESSEN = {**fene_ui.GROESSEN, "iphone": (390, 664)}  # iphone: Gerät „iPhone 13“ in WebKit, Größe nur zur Auswahl
 
 JETZT = datetime.now(timezone.utc)
 
@@ -115,10 +119,12 @@ def main() -> int:
     befunde: list[str] = []
     with sync_playwright() as p:
         chromium, webkit = p.chromium.launch(), p.webkit.launch()
-        laeufe = [(g, chromium, {"viewport": {"width": w, "height": h}}, g, False) for g, (w, h) in fene_ui.GROESSEN.items()]
-        laeufe.append(("iphone", webkit, dict(p.devices["iPhone 13"]) | {"device_scale_factor": 1}, "handy", True))
+        iphone = dict(p.devices["iPhone 13"]) | {"device_scale_factor": 1}
+        laeufe = [(g, webkit, iphone, "handy", True) if g == "iphone"
+                  else (g, chromium, {"viewport": {"width": w, "height": h}}, g, False)
+                  for _, g, (w, h) in fene_ui.durchgaenge(["gast"], GROESSEN)]
         for groesse, engine, opts, js_groesse, touch in laeufe:
-            for lage in ("ruhig", "lage", "ausfall"):
+            for lage in [x for x in ("ruhig", "lage", "ausfall") if fene_ui.teil(x)]:
                 ctx = engine.new_context(**opts, locale="de-DE", timezone_id="Europe/Berlin")
                 ctx.route("**/*", vorgeben(lage))
                 page = ctx.new_page()
@@ -130,7 +136,11 @@ def main() -> int:
                 for name, pfad in SEITEN.items():
                     if lage != "ruhig" and name != "start":
                         continue  # Impressum und Datenschutz lesen keine Daten
-                    page.goto(BASE + pfad, wait_until="networkidle")
+                    stelle = f"{groesse}/{lage}/{name}"
+                    haengt = fene_ui.laden(page, BASE + pfad, stelle)
+                    if haengt:
+                        befunde.append(f"{stelle}: {haengt['regel']} – {haengt['kind']}: {haengt['text']}")
+                        continue
                     if name == "start":
                         page.wait_for_function("!document.querySelector('#gesamt').classList.contains('laedt')")
                         titel = page.inner_text("#gesamt-titel")
@@ -138,7 +148,6 @@ def main() -> int:
                                     "ausfall": "Störung: Pultnachbar"}[lage]
                         if lage != "ruhig" and titel != erwartet:
                             fehler.append(f"Gesamtzustand „{titel}“ statt „{erwartet}“")
-                    stelle = f"{groesse}/{lage}/{name}"
                     for b in fene_ui.regeln(page, optionen(js_groesse, touch)):
                         befunde.append(f"{stelle}: {b['regel']} – {b['kind']}: {b['text']}")
                     befunde.extend(f"{stelle}: {f}" for f in fehler)

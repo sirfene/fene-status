@@ -273,6 +273,8 @@
     for (const sib of par.children) {
       const ctl = 'input:not([type=hidden]), select, textarea, button, [role=radio], [role=switch], [role=combobox]';
       if (sib === p || !visible(sib) || sib.matches('legend') || !(sib.matches(ctl) || sib.querySelector(ctl))) continue;
+      // offener Dialog oder fixierte Leiste liegt über der Seite, nicht in der Zeile (Vorschlag Pultnachbar 17.12.)
+      if (sib.matches('dialog[open]') || sib.querySelector('dialog[open]') || getComputedStyle(sib).position === 'fixed') continue;
       const q = sib.getBoundingClientRect();
       if (q.width && q.height && q.top < r.bottom - 2 && q.bottom > r.top + 2) { push('text-neben', 'Erklärtext neben Bedienelement', name(p), p); break; }
     }

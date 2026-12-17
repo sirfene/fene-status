@@ -323,6 +323,31 @@ EXTRA += [
     )
     for breite, want in (("100%", set()), ("80%", {"suchfeld"}))
 ]
+EXTRA += [  # Vorschlag Pultnachbar 17.12.: offener modaler Dialog bzw. fixierte Leiste im selben Raster
+    (
+        "Text neben: modaler Dialog im einspaltigen Raster (kein Fehlalarm)",
+        (
+            '<div style="display:grid;gap:8px"><p style="margin:0">Erklärung zur Stimme</p><button>Stimme</button>'
+            '<dialog style="max-height:none;height:90vh"><button>Hinzufügen</button></dialog></div>'
+            "<script>document.querySelector('dialog').showModal()</script>"
+        ),
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+    (
+        "Text neben: fixierte Leiste im Raster (kein Fehlalarm)",
+        (
+            '<div style="display:grid;gap:8px"><p style="margin:0">Erklärung zur Liste</p><button>Weiter</button>'
+            '<div style="position:fixed;inset:0 0 auto 0;height:400px"><button>Speichern</button></div></div>'
+        ),
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+]
 EXTRA += [
     (
         "Text neben: Legende neben Text ist kein Bedienelement (kein Fehlalarm)",
@@ -376,6 +401,28 @@ def main() -> int:
             if any(f["regel"] == "touch-kontext" for f in fene_ui.regeln(page, {"touch": True})):
                 bad.append(f"{engine.name:8} Touch nach fene_ui.foto verloren")
             print(f"  {engine.name}: Foto ohne fene_ui {'verliert' if verloren else 'behält'} die Touch-Nachbildung")
+            page.close()
+            # laden(): eine Seite, deren Netz nie ruhig wird, ist ein Befund, kein Abbruch (Fassung 38, Pultnachbar 17.12.)
+            page = browser.new_page()
+            haengt = []
+            page.route("http://probe.test/haengt", lambda route: haengt.append(route))  # nie beantwortet
+            page.route("http://probe.test/ruhig", lambda r: r.fulfill(content_type="text/html", body="<p>ruhig</p>"))
+            page.route(
+                "http://probe.test/laut",
+                lambda r: r.fulfill(content_type="text/html", body="<script>fetch('/haengt')</script><p>laut</p>"),
+            )
+            if fene_ui.laden(page, "http://probe.test/ruhig", "ruhig", 5000) is not None:
+                bad.append(f"{engine.name:8} laden(): ruhige Seite meldet einen Befund")
+            b = fene_ui.laden(page, "http://probe.test/laut", "laut", 2000)
+            if not b or b["kind"] != "Laden ging nicht" or not b["text"].startswith("laut:"):
+                bad.append(f"{engine.name:8} laden(): hängende Seite ohne Befund „Laden ging nicht“: {b}")
+            if fene_ui.laden(page, "http://probe.test/ruhig", "danach", 5000) is not None:
+                bad.append(f"{engine.name:8} laden(): nach dem Hängen geht die nächste Seite nicht")
+            for r in haengt:  # offene Anfragen beenden, sonst meldet Playwright beim Schließen einen Abbruch
+                try:
+                    r.abort()
+                except Exception:  # noqa: BLE001,S110 – schon beendet
+                    pass
             page.close()
             for view, opts in ((WIDE, {}), (PHONE, {"handy": True, "touch": True})):
                 page = browser.new_page(viewport=view, has_touch=bool(opts.get("touch")))

@@ -8,10 +8,15 @@
 Warum foto(): Chromium verliert bei page.screenshot(full_page=True) die Touch-Nachbildung des Kontexts (danach
 navigator.maxTouchPoints 0 und pointer: fine, bis die Seite geschlossen wird; Playwright 1.46 und 1.49, Vorschlag
 Gschafft 10.12.2026). Jede weitere Seite würde ohne Touch geprüft. foto() schaltet sie danach wieder ein.
+
+Großer Prüflauf in Teilen (Fassung 38, Vorschlag Pultnachbar 17.12.2026): durchgaenge() und teil() lesen ROLLEN,
+GROESSEN und TEIL aus der Umgebung, laden() macht aus einer hängenden Seite einen Befund statt eines Abbruchs;
+gemeinsam/ui/parallel.py startet die Teile gleichzeitig und gibt die Befunde zusammen aus.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 REGELN = (Path(__file__).resolve().parent / "ui-regeln.js").read_text(encoding="utf-8")
@@ -40,3 +45,36 @@ def foto(page, pfad: str, touch: bool, ganz: bool = True) -> None:
     page.screenshot(path=str(pfad), full_page=ganz)
     if touch:
         touch_an(page)
+
+
+def _liste(name: str) -> list:
+    return [x.strip() for x in os.environ.get(name, "").split(",") if x.strip()]
+
+
+def durchgaenge(rollen: list, groessen: dict | None = None) -> list:
+    """Durchgänge (rolle, name, (breite, höhe)) dieses Laufs. ROLLEN und GROESSEN aus der Umgebung (kommagetrennt)
+    wählen aus, ohne Angabe alle; ein unbekannter Name bricht ab, damit ein Tippfehler nicht still Teile auslässt."""
+    groessen = GROESSEN if groessen is None else groessen
+    wahl_r, wahl_g = _liste("ROLLEN") or list(rollen), _liste("GROESSEN") or list(groessen)
+    falsch = [x for x in wahl_r if x not in rollen] + [x for x in wahl_g if x not in groessen]
+    if falsch:
+        raise ValueError(f"Unbekannt in ROLLEN/GROESSEN: {', '.join(falsch)}")
+    return [(r, g, groessen[g]) for r in rollen if r in wahl_r for g in groessen if g in wahl_g]
+
+
+def teil(name: str) -> bool:
+    """Läuft dieser Teil? TEIL aus der Umgebung (kommagetrennt), ohne Angabe alle Teile."""
+    wahl = _liste("TEIL")
+    return not wahl or name in wahl
+
+
+def laden(page, url: str, ort: str = "", zeit_ms: int = 30000) -> dict | None:
+    """Seite aufrufen und warten, bis das Netz ruhig ist. Gelingt das nicht in zeit_ms: ein Befund
+    {regel: "laden", kind: "Laden ging nicht", text} statt einer Ausnahme, damit der Lauf weitergeht."""
+    try:
+        page.goto(url, timeout=zeit_ms)
+        page.wait_for_load_state("networkidle", timeout=zeit_ms)
+    except Exception as e:  # noqa: BLE001 – jede Art von Hängen soll ein Befund sein
+        grund = (str(e).splitlines() or [type(e).__name__])[0][:120]
+        return {"regel": "laden", "kind": "Laden ging nicht", "text": f"{ort or url}: {grund}"}
+    return None

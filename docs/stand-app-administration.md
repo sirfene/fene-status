@@ -1,12 +1,19 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-15
-Fassung: 37
-Grundregeln: 3.6
+Aktualisiert: 2026-12-17
+Fassung: 38
+Grundregeln: 3.7
 
 ## Wartet auf Freigabe des Betreibers
-- nichts
+- Push von „Gemeinsam: Fassung 38“ (kein Release)
 
 ## Zuletzt erledigt
+- Fassung 38 übernommen (Grundregeln 3.7), Prüfungen grün (lokal und im Container). UI-Prüfung umgestellt:
+  `fene_ui.durchgaenge(["gast"], …)` mit den gemeinsamen Größen und `iphone` (WebKit), Teile über `fene_ui.teil()`
+  = Lagen `ruhig`, `lage`, `ausfall`, Seitenaufrufe über `fene_ui.laden()` (hängende Seite = Befund „laden“).
+  `tools/ui-pruefung.sh` gibt `ROLLEN`, `GROESSEN`, `TEIL` an den Container und löscht die Fotos nur beim vollen
+  Lauf. Ergebnis 0 Befunde (voll 36 s). Gegenprobe mit eingebautem Fehler (`.dienst { min-width: 700px }`, danach
+  entfernt): nacheinander 4 Befunde, mit `parallel.py --kerne 2 "TEIL=ruhig" "TEIL=lage,ausfall"` dieselben
+  4 Befunde. `GROESSEN=tablet` bricht ab. Abstände als App betreffen die Statusseite nicht (keine App-Leisten).
 - Fassung 37 gepusht (88d62bd, 15.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 35–37 übernommen (Grundregeln 3.6), Prüfungen grün (lokal und im Container). 35 und 36: nichts (keine
   Anmeldung, keine Personendaten). 37: `tools/ui-pruefung.sh` ruft vor dem Lauf `gemeinsam/ui/schriften.sh` (DejaVu

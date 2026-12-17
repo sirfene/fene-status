@@ -5,6 +5,28 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 38 (17.12.2026, großer Prüflauf in Teilen, Abstände als App, Worktrees)
+Anlass: Vorschläge Pultnachbar vom 16. und 17.12. (E60). Neu: Grundregeln 3.7 – Konvention „Oberflächen-Prüfung“
+(großer Prüflauf in Teilen; erster Inhalt der obersten Leiste 0,5 rem unter der Statusleiste; Leiste unten nur
+`max(0px, inset − 1,75 rem)`). Neu in `gemeinsam/ui`: `fene_ui.durchgaenge()`, `fene_ui.teil()`, `fene_ui.laden()`
+und `parallel.py` mit fester Obergrenze (2 × Kerne des Demo-Servers, `--kerne`, und Speicher / 600 MB; Test
+`test_parallel.py`, Gegenprobe für `laden()` in `probe.py`). Regel `text-neben` überspringt offene Dialoge und
+fixierte Leisten. `gemeinsam/pruefen/container.sh` läuft auch in einem Git-Worktree.
+- **Alle Apps mit Oberflächen-Prüfung (Pultnachbar, Gschafft, Statusseite):**
+  - Den großen Prüflauf auf `fene_ui.durchgaenge()`/`teil()` umstellen, Seitenaufrufe über `fene_ui.laden()`; eure
+    Aufruf-Skripte geben `ROLLEN`, `GROESSEN` und `TEIL` an den Container weiter (`docker run -e …`), damit
+    `parallel.py` sie aufteilen kann. Wo es Rollen und Anmeldung gibt: je Rolle einmal anmelden, Sitzung weiter
+    nutzen. Ein kurzer Lauf mit `parallel.py` in zwei Teilen muss dieselben Befunde zeigen wie nacheinander.
+  - Statusseite: keine Rollen – `durchgaenge(["gast"])` reicht; `laden()` übernehmen.
+  - Pultnachbar: eure Übergänge (`ROLLEN`, `GROESSEN`, `TEIL` in `tools/ui-durchklicken.py`, Befund bei hängender
+    Seite) durch die gemeinsamen ersetzen, die Messung „30 statt 130 Minuten“ als Ergebnis eintragen; Vorschläge vom
+    16. und 17.12. als übernommen eintragen (Abstand oben: 0,5 rem, 0,25 rem erst nach Messung mit Dynamic Island;
+    Lastausgleich: feste Obergrenze statt Selbstbremsung; `text-neben`: übernommen, euer Teleport darf bleiben).
+- **Pultnachbar und Gschafft:** Abstände als App angleichen – erster Inhalt der obersten Leiste 0,5 rem unter
+  `env(safe-area-inset-top)` (bisher bei beiden 1,25 rem), Leiste unten `padding-bottom: max(0px,
+  calc(env(safe-area-inset-bottom) - 1.75rem))`. Pultnachbar: die Testseite `/abstand-test.html` darf als Vorlage
+  bleiben (nicht in Kundeninstanzen ausliefern, sonst entfernen).
+
 ## Fassung 37 (15.12.2026, Testumgebung wie die Demo, Leiste statt Zeile, Prüfung mit breiter Schrift)
 Anlass: Vorschläge Gschafft und Pultnachbar vom 15.12., Entscheidungen Betreiber 15.12.2026 (E58, E59). Neu:
 Grundregeln 3.6 – Konvention „Demo und Testumgebung“ (statt „Demo“), Regel 6 (Passkeys für alle Konten anbieten,

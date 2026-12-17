@@ -7,8 +7,11 @@
 set -eu
 cd "$(dirname "$0")/.."
 PW=mcr.microsoft.com/playwright/python:v1.49.0-jammy
-rm -rf tools/shots && mkdir -p tools/shots
-docker run --rm --ulimit core=0 -v "$PWD:/w:ro" -v "$PWD/tools/shots:/shots" "$PW" sh -c '
+# Für den Lauf in Teilen (gemeinsam/ui/parallel.py) gehen ROLLEN, GROESSEN und TEIL in den Container; Fotos nur
+# beim vollen Lauf vorher löschen, sonst löscht ein Teil die Fotos des anderen.
+[ -z "${ROLLEN:-}${GROESSEN:-}${TEIL:-}" ] && rm -rf tools/shots
+mkdir -p tools/shots
+docker run --rm --ulimit core=0 -e ROLLEN -e GROESSEN -e TEIL -v "$PWD:/w:ro" -v "$PWD/tools/shots:/shots" "$PW" sh -c '
   sh /w/gemeinsam/ui/schriften.sh || exit 1
   pip install -q --root-user-action=ignore playwright==1.49.0 2>/dev/null
   cd /w && python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &
