@@ -4,14 +4,14 @@ Fassung: 40
 Grundregeln: 3.8
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 40“ und dem Stand-Commit davor (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 40 gepusht (0b54629, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 39 und 40 übernommen (Grundregeln 3.8), Prüfungen grün (lokal und im Container). 39: neue Regel
   `versetzt` und `laden()` mit Wiederholung – UI-Prüfung 0 Befunde, nichts unter `ohne`. 40: „Zuletzt erledigt“ auf
   die letzten Fassungen gekürzt (Älteres in git und im Changelog); dauerhaft Gültiges (eigene Alarme bei
   UptimeRobot) steht in `AGENTS.md` unter „Aufbau“. Vorschlagsdatei: 3 entschiedene Einträge, keiner offen.
-- Fassung 38 gepusht (61a68ff, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 38 übernommen (Grundregeln 3.7): UI-Prüfung mit `fene_ui.durchgaenge(["gast"], …)` (gemeinsame Größen und
   `iphone` in WebKit), Teile über `fene_ui.teil()` = Lagen `ruhig`, `lage`, `ausfall`, Seiten über
   `fene_ui.laden()`; `tools/ui-pruefung.sh` gibt `ROLLEN`, `GROESSEN`, `TEIL` an den Container. Gegenprobe mit
