@@ -4,14 +4,14 @@ Fassung: 42
 Grundregeln: 3.8
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 42“ und dem Stand-Commit davor (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 42 gepusht (917ef0d, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 42 übernommen, Prüfungen grün (lokal und im Container): `--shm-size=1g` im `docker run` von
   `tools/ui-pruefung.sh`; kein `--unsafely-treat-insecure-origin-as-secure` (keine Passkeys). Großer Prüflauf mit
   Playwright 1.66.0: voll 0 Befunde, in zwei Teilen (`parallel.py`, Handy/iPhone und Laptop/groß) 0 Befunde, je
   20 Fotos – keine Abweichung.
-- Fassung 41 gepusht (d95bd5c, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 41 übernommen, Prüfungen grün (lokal und im Container): `tools/ui-pruefung.sh` auf
   `playwright/python:v1.66.0-noble` und `playwright==1.66.0`, `docs/lizenzen.md` nachgezogen; kein uv, kein Hostname
   `web` (Seite auf `localhost`). UI-Prüfung 0 Befunde (56 s). Gegenprobe mit eingebautem Fehler: nacheinander und mit
