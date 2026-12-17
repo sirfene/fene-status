@@ -4,14 +4,14 @@ Fassung: 41
 Grundregeln: 3.8
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 41“ und dem Stand-Commit davor (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 41 gepusht (d95bd5c, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 41 übernommen, Prüfungen grün (lokal und im Container): `tools/ui-pruefung.sh` auf
   `playwright/python:v1.66.0-noble` und `playwright==1.66.0`, `docs/lizenzen.md` nachgezogen; kein uv, kein Hostname
   `web` (Seite auf `localhost`). UI-Prüfung 0 Befunde (56 s). Gegenprobe mit eingebautem Fehler: nacheinander und mit
   `parallel.py` in zwei Teilen dieselben 6 Befunde (Handy und iPhone in allen drei Lagen; mit 1.49 waren es 4).
-- Fassung 40 gepusht (0b54629, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 39 und 40 übernommen (Grundregeln 3.8), Prüfungen grün (lokal und im Container). 39: neue Regel
   `versetzt` und `laden()` mit Wiederholung – UI-Prüfung 0 Befunde, nichts unter `ohne`. 40: „Zuletzt erledigt“ auf
   die letzten Fassungen gekürzt (Älteres in git und im Changelog); dauerhaft Gültiges (eigene Alarme bei
