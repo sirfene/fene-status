@@ -4,9 +4,10 @@ Fassung: 38
 Grundregeln: 3.7
 
 ## Wartet auf Freigabe des Betreibers
-- Push von „Gemeinsam: Fassung 38“ (kein Release)
+- nichts
 
 ## Zuletzt erledigt
+- Fassung 38 gepusht (61a68ff, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 38 übernommen (Grundregeln 3.7), Prüfungen grün (lokal und im Container). UI-Prüfung umgestellt:
   `fene_ui.durchgaenge(["gast"], …)` mit den gemeinsamen Größen und `iphone` (WebKit), Teile über `fene_ui.teil()`
   = Lagen `ruhig`, `lage`, `ausfall`, Seitenaufrufe über `fene_ui.laden()` (hängende Seite = Befund „laden“).
