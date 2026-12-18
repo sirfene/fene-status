@@ -83,7 +83,8 @@ def main(argv: list | None = None) -> int:
             ergebnisse = list(pool.map(lambda k: lauf(args.teile[k], befehl, ablagen[k]), range(len(args.teile))))
         summe, rc_max = 0, 0
         for teil, ablage, (rc, sek) in zip(args.teile, ablagen, ergebnisse):
-            text = open(ablage, encoding="utf-8", errors="replace").read()
+            with open(ablage, encoding="utf-8", errors="replace") as f:
+                text = f.read()
             print(f"===== {teil} (Exit {rc}, {sek / 60:.1f} min)")
             print(text, end="" if text.endswith("\n") or not text else "\n")
             zahlen = ZAHL.findall(text)

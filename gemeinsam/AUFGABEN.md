@@ -5,6 +5,14 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 44 (18.12.2026, parallel.py schließt die Ablage)
+Anlass: Vorschlag Pultnachbar vom 18.12. (ResourceWarning „unclosed file“ je Teil in den Prüfungen). Grundregeln
+unverändert 3.8.
+- `gemeinsam/ui/parallel.py` liest die Ausgabe jedes Teils mit `with open(…)`. Gegenprobe: `python3 -X dev -m
+  unittest discover -s gemeinsam/pruefen` vorher 16 ResourceWarnings, jetzt keine.
+- **Alle Apps:** nur übernehmen, nichts weiter zu tun.
+- **Pultnachbar:** Vorschlag vom 18.12. als übernommen eintragen.
+
 ## Fassung 43 (18.12.2026, uv 0.14.0)
 Anlass: Meldung „Werkzeug: uv 0.14.0 ist erschienen“ der Verwaltung (18.12.). Grundregeln unverändert 3.8.
 - `gemeinsam/werkzeuge.json`: uv 0.14.0 (Playwright bleibt 1.66.0). Die Breaking Changes von 0.14 betreffen keine

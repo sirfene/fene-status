@@ -1,12 +1,14 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-18
-Fassung: 43
+Fassung: 44
 Grundregeln: 3.8
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 44 übernommen (`parallel.py` schließt die Ablage), Prüfungen grün (lokal und im Container);
+  `python3 -X dev -m unittest discover -s gemeinsam/pruefen` ohne ResourceWarning. Sonst nichts zu tun.
 - Fassung 43 übernommen (uv 0.14.0), Prüfungen grün (lokal und im Container): die Statusseite nutzt kein uv
   (kein Image, keine `uv.lock`), nichts zu heben; Playwright unverändert, kein Prüflauf nötig.
 - Fassung 43 gepusht (9fe83c5, 18.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
