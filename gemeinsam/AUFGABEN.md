@@ -5,6 +5,18 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 43 (18.12.2026, uv 0.14.0)
+Anlass: Meldung „Werkzeug: uv 0.14.0 ist erschienen“ der Verwaltung (18.12.). Grundregeln unverändert 3.8.
+- `gemeinsam/werkzeuge.json`: uv 0.14.0 (Playwright bleibt 1.66.0). Die Breaking Changes von 0.14 betreffen keine
+  App (geprüft in allen drei Repos: kein `--system`, `--isolated`, `--virtual`, `native-tls`, `exclude-newer`,
+  keine Skripte mit Inline-Metadaten). In der Verwaltung: Image gebaut, `uv lock --check` ohne Änderung, Tests grün.
+- **Alle Apps:**
+  - Alle Stellen, die `test_werkzeuge.py` nennt, auf `ghcr.io/astral-sh/uv:0.14.0` bzw. `uv==0.14.0` heben (auch
+    Befehle in `AGENTS.md` und Doku, die die Prüfung nicht liest).
+  - API-Image lokal bauen, darin `uv lock --check`; ändert uv die `uv.lock` (neue `revision`), die geänderte Datei
+    mit committen – ältere uv-Fassungen schreiben sie danach nicht mehr (darum überall gleich).
+  - Backend-Tests und CI grün. Playwright ist unverändert: kein großer Prüflauf nötig.
+
 ## Fassung 42 (17.12.2026, Playwright 1.66 im Container: --shm-size, channel chromium)
 Anlass: Vorschläge vom 17.12. nach Fassung 41 von Pultnachbar (Chromium stürzt im großen Prüflauf ab) und Gschafft
 (Passkey-Test). Grundregeln unverändert 3.8.

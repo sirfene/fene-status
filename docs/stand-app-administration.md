@@ -1,12 +1,14 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-17
-Fassung: 42
+Aktualisiert: 2026-12-18
+Fassung: 43
 Grundregeln: 3.8
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 43 übernommen (uv 0.14.0), Prüfungen grün (lokal und im Container): die Statusseite nutzt kein uv
+  (kein Image, keine `uv.lock`), nichts zu heben; Playwright unverändert, kein Prüflauf nötig.
 - Fassung 42 gepusht (917ef0d, 17.12.2026): CI und Pages „success“, Seite unverändert 0.3.6.
 - Fassung 42 übernommen, Prüfungen grün (lokal und im Container): `--shm-size=1g` im `docker run` von
   `tools/ui-pruefung.sh`; kein `--unsafely-treat-insecure-origin-as-secure` (keine Passkeys). Großer Prüflauf mit
