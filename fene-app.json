@@ -10,5 +10,6 @@
   ],
   "ci": {"pruefung": ".github/workflows/ci.yml", "release": null},
   "werkzeug": null,
-  "migrationen": null
+  "migrationen": null,
+  "ui_gemeinsam": ["status.css"]
 }

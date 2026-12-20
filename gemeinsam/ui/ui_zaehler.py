@@ -1,12 +1,18 @@
-"""Erinnerung an das große UI-Review (Grundregeln „Oberflächen-Prüfung“, Fassung 31).
+"""Erinnerung an das große UI-Review (Grundregeln „Oberflächen-Prüfung“, Fassung 31, nach Umfang ab Fassung 45).
 
-Rechnet aus den Tags des Release-Ablaufs (E38), statt nach jedem Deploy mitzuzählen: wie viele Releases seit dem
-letzten großen Review die Oberfläche geändert haben. Stand des Reviews: `tools/ui-review-stand` (eingecheckt, ein
-Tag wie `v1.35.6`). Pfade der Oberfläche: `ui_pfade` in fene-app.json (Vorgabe `frontend/`); Versionsdateien
-(`package.json`, `package-lock.json`) zählen nie. Läuft als SessionStart-Hook (gemeinsam/claude-settings.json) und
-schweigt, solange nichts fällig ist oder der Stand fehlt. Ändert nichts außer mit `--erledigt`.
+Rechnet aus den Tags des Release-Ablaufs (E38) seit dem letzten großen Review (`tools/ui-review-stand`, eingecheckt,
+ein Tag wie `v1.35.6`) bis zum neuesten Release. Fällig, sobald eins zutrifft:
+- gemeinsame Teile der Oberfläche (`ui_gemeinsam` in fene-app.json: globale Stile, App-Gerüst, Navigation …) mehr
+  als 50 Zeilen geändert;
+- großer Umbau: mehr als 800 geänderte Zeilen in `ui_pfade` (Vorgabe `frontend/`);
+- neues Playwright (`gemeinsam/werkzeuge.json`);
+- Sicherheitsnetz: 10 Releases mit Oberflächenänderung, oder 60 Tage seit dem Stand und mindestens eins.
+Versionsdateien (`package.json`, `package-lock.json`), Tests und erzeugte Typen (`*.test.ts`, `*.d.ts` …) zählen
+nie. Läuft als SessionStart-Hook
+(gemeinsam/claude-settings.json) und schweigt, solange nichts fällig ist oder der Stand fehlt. Ändert nichts außer
+mit `--erledigt`.
 
-  python3 gemeinsam/ui/ui_zaehler.py             ab 5 Releases mit Oberflächenänderung eine Erinnerung
+  python3 gemeinsam/ui/ui_zaehler.py             Erinnerung mit Grund, wenn fällig
   python3 gemeinsam/ui/ui_zaehler.py --zeigen    Zahl und Releases immer zeigen
   python3 gemeinsam/ui/ui_zaehler.py --erledigt  nach dem Review: Stand auf das neueste Release (danach committen)
 """
@@ -17,9 +23,14 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
-FAELLIG = 5
+FAELLIG = 10  # Releases mit Oberflächenänderung
+TAGE = 60
+GEMEINSAM_ZEILEN = 50
+UMBAU_ZEILEN = 800
+NIE = ("*.test.ts", "*.spec.ts", "*.test.js", "*.d.ts", "*.snap")  # Tests und erzeugte Typen
 ROOT = Path(__file__).resolve().parent.parent.parent
 STAND = ROOT / "tools" / "ui-review-stand"
 
@@ -36,14 +47,18 @@ def tags() -> list[str]:
     return sorted(found, key=key)
 
 
-def pfade() -> list[str]:
+def cfg() -> dict:
     try:
-        cfg = json.loads((ROOT / "fene-app.json").read_text(encoding="utf-8"))
+        return json.loads((ROOT / "fene-app.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        cfg = {}
-    paths = cfg.get("ui_pfade") or ["frontend/"]
+        return {}
+
+
+def pfade(paths: list[str] | None = None) -> list[str]:
+    paths = paths or cfg().get("ui_pfade") or ["frontend/"]
     ohne = [f":!{p}{n}" for p in paths if p.endswith("/") for n in ("package.json", "package-lock.json")]
-    return [*paths, *ohne]
+    nie = [f":(exclude,glob)**/{m}" for m in NIE]
+    return [*paths, *ohne, *nie]
 
 
 def seit(stand: str, alle: list[str]) -> list[str]:
@@ -53,6 +68,43 @@ def seit(stand: str, alle: list[str]) -> list[str]:
     folge = alle[alle.index(stand) :]
     paare = zip(folge, folge[1:])  # noqa: RUF007 – itertools.pairwise erst ab 3.10, macOS hat 3.9
     return [b for a, b in paare if git("diff", "--quiet", a, b, "--", *pfade()).returncode == 1]
+
+
+def zeilen(a: str, b: str, paths: list[str]) -> int:
+    """Geänderte Zeilen (dazu und weg) zwischen zwei Tags in den Pfaden."""
+    out = git("diff", "--numstat", a, b, "--", *pfade(paths)).stdout
+    return sum(int(x) for z in out.splitlines() for x in z.split("\t")[:2] if x.isdigit())
+
+
+def playwright(tag: str) -> str:
+    try:
+        return str(json.loads(git("show", f"{tag}:gemeinsam/werkzeuge.json").stdout).get("playwright", ""))
+    except ValueError:
+        return ""
+
+
+def gruende(stand: str, alle: list[str], heute: float | None = None) -> list[str]:
+    """Warum das große Review fällig ist; leer, wenn nicht."""
+    liste = seit(stand, alle)
+    if not liste:
+        return []
+    neu, out = alle[-1], []
+    gemeinsam = cfg().get("ui_gemeinsam") or []
+    if gemeinsam and (n := zeilen(stand, neu, gemeinsam)) > GEMEINSAM_ZEILEN:
+        out.append(f"gemeinsame Teile der Oberfläche: {n} Zeilen")
+    if (n := zeilen(stand, neu, [])) > UMBAU_ZEILEN:
+        out.append(f"großer Umbau: {n} Zeilen")
+    alt, jetzt = playwright(stand), playwright(neu)
+    if alt and jetzt and alt != jetzt:
+        out.append(f"Playwright {alt} → {jetzt}")
+    if len(liste) >= FAELLIG:
+        out.append(f"{len(liste)} Releases mit Oberflächenänderung")
+    else:
+        datum = git("log", "-1", "--format=%ct", stand).stdout.strip()
+        tage = ((heute or time.time()) - int(datum)) / 86400 if datum.isdigit() else 0
+        if tage >= TAGE:
+            out.append(f"{int(tage)} Tage seit dem letzten")
+    return out
 
 
 def main(argv: list[str]) -> int:
@@ -68,14 +120,13 @@ def main(argv: list[str]) -> int:
         print(f"Stand des großen UI-Reviews: {alle[-1]} – committen")
         return 0
     stand = STAND.read_text(encoding="utf-8").strip()
-    liste = seit(stand, alle)
+    liste, warum = seit(stand, alle), gruende(stand, alle)
     if argv[1:] == ["--zeigen"]:
         print(f"{len(liste)} Releases mit Oberflächenänderung seit dem großen UI-Review ({stand}): "
-              f"{' '.join(liste) or 'keine'}")
-    elif len(liste) >= FAELLIG:
-        print(f"› {len(liste)} Releases mit Oberflächenänderung seit dem letzten großen UI-Review ({stand}): "
-              f"{' '.join(liste)} – jetzt fällig (Grundregeln „Oberflächen-Prüfung“), danach "
-              "python3 gemeinsam/ui/ui_zaehler.py --erledigt.")
+              f"{' '.join(liste) or 'keine'}; fällig: {'; '.join(warum) or 'nein'}")
+    elif warum:
+        print(f"› Großes UI-Review fällig seit {stand} ({'; '.join(warum)}) – Grundregeln „Oberflächen-Prüfung“, "
+              "danach python3 gemeinsam/ui/ui_zaehler.py --erledigt.")
     return 0
 
 

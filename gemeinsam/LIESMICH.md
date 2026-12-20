@@ -33,7 +33,7 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `ui/ui-regeln.js` | gemeinsame Regeln der Oberflächen-Prüfung; Gegenprobe `ui/probe.sh` |
 | `kennzahlen.py` | Vertrag der Kennzahlen: `pruefen(ausgabe)` → Abweichungen (App-Test und Verwaltung, Fassung 33) |
 | `ui/ladezeit.js` | Ladezeit im Browser (LCP, INP, CLS) an die eigene API, Kennzahl `ladezeit` (Fassung 33) |
-| `ui/ui_zaehler.py` | Erinnerung ans große UI-Review: zählt Releases mit Oberflächenänderung seit `tools/ui-review-stand` (SessionStart-Hook, `--zeigen`, `--erledigt`) |
+| `ui/ui_zaehler.py` | Erinnerung ans große UI-Review nach Umfang seit `tools/ui-review-stand`: `ui_gemeinsam` in `fene-app.json` (globale Stile, App-Gerüst, Router, Grundbausteine) über 50 Zeilen, `ui_pfade` über 800 Zeilen (ohne Tests und `*.d.ts`), neues Playwright, 10 Releases mit Oberflächenänderung oder 60 Tage (SessionStart-Hook, `--zeigen`, `--erledigt`; Fassung 45) |
 | `ui/fene_ui.py` | Aufruf aus Playwright: `regeln(page, optionen)`, `foto(page, pfad, touch)` (stellt die Touch-Nachbildung nach ganzseitigen Fotos wieder her), Prüfgrößen `GROESSEN`; großer Prüflauf in Teilen: `durchgaenge(rollen)`, `teil(name)`, `laden(page, url, ort)` (vorher `about:blank`, einmal wiederholt, dann hängende Seite = Befund) |
 | `ui/parallel.py` | großer Prüflauf in Teilen gleichzeitig: `python3 gemeinsam/ui/parallel.py [--hoechstens N] "ROLLEN=…" … -- <Befehl>`, Ausgabe in der Reihenfolge der Teile, Summe der Befunde; gleichzeitig höchstens 2 × `--kerne` (Demo-Server, Vorgabe 2) und Speicher / 600 MB |
 | `ui/schriften.sh`, `ui/schriften.conf` | im Playwright-Container vor dem Lauf: DejaVu Sans für `system-ui` und `sans-serif` (die Schrift des Images ist zu schmal) |

@@ -1,12 +1,16 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-18
-Fassung: 44
-Grundregeln: 3.8
+Aktualisiert: 2026-12-20
+Fassung: 45
+Grundregeln: 3.9
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 45 übernommen (Grundregeln 3.9), Prüfungen grün (lokal und im Container). `--art kunde` entfällt
+  (statische App ohne Werkzeug und Instanzen, nichts auszuliefern). `fene-app.json`: `"ui_gemeinsam": ["status.css"]`;
+  `ui_zaehler.py --zeigen` ohne Ausgabe, weil es ohne Release-Tags kein `tools/ui-review-stand` gibt (E45) – jede
+  UI-Prüfung prüft weiter alle Seiten in allen Lagen.
 - Fassung 44 übernommen (`parallel.py` schließt die Ablage), Prüfungen grün (lokal und im Container);
   `python3 -X dev -m unittest discover -s gemeinsam/pruefen` ohne ResourceWarning. Sonst nichts zu tun.
 - Fassung 43 übernommen (uv 0.14.0), Prüfungen grün (lokal und im Container): die Statusseite nutzt kein uv

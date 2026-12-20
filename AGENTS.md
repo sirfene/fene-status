@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.8 (17.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.9 (20.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -164,8 +164,10 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   `role="status"`), am einfachsten zentral im API-Aufruf außer GET. Hochladen und große Downloads mit Prozent.
 - **Oberflächen-Prüfung:** `tools/ui-pruefung.py` (Playwright) auf Handy, Laptop, großem Bildschirm (Größen aus
   `fene_ui.GROESSEN`, groß 2560 × 1440) und als iPhone in WebKit, vor jedem Release mit Oberflächenänderung; großer
-  Prüflauf aller Seiten spätestens nach jedem fünften (`gemeinsam/ui/ui_zaehler.py` erinnert beim Sitzungsstart;
-  danach `--erledigt`, Stand committen). Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
+  Prüflauf aller Seiten nach Umfang der Änderung: gemeinsame Teile der Oberfläche (`ui_gemeinsam`) über 50 Zeilen,
+  Umbau über 800 Zeilen, neues Playwright, spätestens nach 10 Releases mit Oberflächenänderung oder 60 Tagen
+  (`gemeinsam/ui/ui_zaehler.py` erinnert beim Sitzungsstart und nennt den Grund; danach `--erledigt`, Stand
+  committen). Je Release gezielt: alle Seiten mit `ui-pruefung.py`, dazu Klicks auf geänderte Knöpfe und Dialoge. Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
   Container mit `--ulimit core=0` (`test_browser.py`), Touch-Läufe mit `has_touch=True`. Im Container zuerst
   `gemeinsam/ui/schriften.sh` (breite Schrift statt der schmalen des Playwright-Images).
   - **Großer Prüflauf in Teilen** (E60): Durchgänge aus `fene_ui.durchgaenge(rollen)` und `fene_ui.teil(name)`

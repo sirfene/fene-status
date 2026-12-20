@@ -5,6 +5,29 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 45 (20.12.2026, neutrale Art „kunde“ beim Anlegen; großes UI-Review nach Umfang)
+Anlass: Vorschläge Gschafft vom 20.12. (Anlegen einer Gemeinde aus der Verwaltung scheiterte: „Kunde“ schickte
+`--art kapelle`, den Wert von Pultnachbar) und Pultnachbar vom 19.12. (großer Prüflauf nach Umfang statt nach jedem
+fünften Release). Grundregeln 3.9 („Oberflächen-Prüfung“).
+- Vertrag (`docs/ausfuehrer-schnittstelle.md`, `liste`/`art`): Für Kunden schickt die Verwaltung bei `anlegen` und
+  `uebernehmen` den neutralen Wert `kunde`. Jedes Werkzeug nimmt `--art kunde` an und setzt dafür seine eigene
+  Kunden-Art ein; `liste` meldet weiter die eigene Art (`kapelle`, `gemeinde` …). `test`, `demo`, `betrieb` bleiben.
+- Die Verwaltung schickt `kunde` ab 1.40.0. Bis eine App ihr Werkzeug mit `kunde` ausgeliefert hat, dort keine
+  Instanz der Art „Kunde“ anlegen (Gschafft kann es seit 0.39.2).
+- **Alle Apps:** Werkzeug nimmt bei `anlegen` und `uebernehmen` `--art kunde` an (eigene Kunden-Art), Test dazu;
+  Release und Update aller Instanzen, dann im Stand „Fassung 45 ausgeliefert“ eintragen.
+- `gemeinsam/ui/ui_zaehler.py` erinnert nach Umfang statt nach fünf Releases (Grundregeln 3.9): `ui_gemeinsam` über 50
+  Zeilen, `ui_pfade` über 800 Zeilen (Tests, `*.d.ts`, Versionsdateien zählen nicht), neues Playwright, 10 Releases mit
+  Oberflächenänderung oder 60 Tage; die Ausgabe nennt den Grund. Nachgerechnet je Release (je die letzten 20): über 800
+  Zeilen nur Pultnachbar 2.97.2 (1711), sonst höchstens rund 600 (Umbauten), kleine Korrekturen unter 100.
+- **Alle Apps (UI-Review):** in `fene-app.json` `"ui_gemeinsam": [...]` mit den gemeinsamen Dateien der Oberfläche
+  (globale Stile, App-Gerüst, Router, Navigation, Dialog-/Leisten-Grundbaustein; Statusseite: ihre CSS-Datei);
+  `python3 gemeinsam/ui/ui_zaehler.py --zeigen` einmal laufen lassen. Je Release weiter gezielt prüfen: alle Seiten
+  mit der UI-Prüfung, dazu Klicks auf die geänderten Knöpfe und Dialoge.
+- **Pultnachbar:** `pn`: `kunde` → `kapelle`. Vorschlag vom 19.12. als übernommen eintragen.
+- **Gschafft:** schon erledigt (`art_kunde`, 0.39.2). `kapelle` als Übergang darf weg, sobald die Verwaltung 1.40.0
+  läuft. Vorschlag vom 20.12. als übernommen eintragen.
+
 ## Fassung 44 (18.12.2026, parallel.py schließt die Ablage)
 Anlass: Vorschlag Pultnachbar vom 18.12. (ResourceWarning „unclosed file“ je Teil in den Prüfungen). Grundregeln
 unverändert 3.8.
