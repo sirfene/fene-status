@@ -5,6 +5,43 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 47 (20.12.2026, Werkzeug nimmt an, was die Verwaltung schickt)
+Anlass: Anlegen einer Gemeinde in Gschafft scheiterte an `--art kapelle` (Fassung 45). `test_werkzeug.py` prüfte nur,
+dass das Werkzeug Falsches ablehnt, nicht, dass es die echten Aufrufe der Verwaltung annimmt. Gefährdet ist so alles,
+was für eine App noch nie über die Verwaltung lief (Umzug, erster Admin, Admin-Zugang, Anhalten). Grundregeln
+unverändert 3.9.
+- Neu `gemeinsam/auftraege.json`: jeder Aufruf, wie der Ausführer ihn aus den Angaben der Verwaltung baut (Arten
+  `kunde` und `test`, Name mit Umlauten und Klammern, Mail, `--host`, `deploy --nur` …). Die Verwaltung hält die Liste
+  gleich mit dem Ausführer (`backend/tests/test_ausfuehrer_script.py`).
+- Vertrag „Nur prüfen“ (`docs/ausfuehrer-schnittstelle.md`, Abschnitt Auftragsarten): mit `FENE_NUR_PRUEFEN=1`
+  prüft das Werkzeug Befehl und Angaben wie sonst (ungültig → Exit 2) und endet dann mit Exit 0 – bevor es die
+  `.env` des Kerns liest, die Instanz sucht oder etwas aufruft.
+- `test_werkzeug.py`: neue Prüfung `test_angaben_der_verwaltung` – jeder Aufruf aus `auftraege.json` (die mit
+  `merkmal` nur, wenn `faehigkeiten` es nennt) mit `FENE_NUR_PRUEFEN=1`: Exit 0, nichts aufgerufen. Läuft unter Linux
+  (CI, `sh gemeinsam/pruefen/container.sh`). Bekommt eine App nur bestimmte Aufträge, beschränkt
+  `"werkzeug": {"auftraege": [...]}` in `fene-app.json` die Liste (die Verwaltung selbst: nur `update`).
+- **Alle Apps mit Werkzeug (Pultnachbar, Gschafft):** `FENE_NUR_PRUEFEN=1` im Werkzeug einbauen – je Befehl nach dem
+  Prüfen der Angaben `[ -z "${FENE_NUR_PRUEFEN:-}" ] || exit 0`, vor `.env`, Instanz-Suche und jedem Aufruf. Die neue
+  Prüfung zeigt, wo es fehlt (heute: Abbruch an `PN_DOMAIN`/`GS_DOMAIN`, `FENE_WIEDERHERSTELLUNG` oder „Instanz gibt
+  es nicht“). Lehnt euer Werkzeug einen Aufruf aus `auftraege.json` als ungültig ab (z. B. `--host` einer fremden
+  Domain, Name mit Klammern), nicht die Liste ändern, sondern melden: dann passt der Vertrag nicht. Release und
+  Update der Instanzen (das Werkzeug kommt mit dem Release auf den Server).
+- **Statusseite:** nichts (kein Werkzeug).
+
+## Fassung 46 (20.12.2026, Werkzeug-Versionen setzt holen.sh; Playwright 1.66.1)
+Anlass: Meldung „Werkzeug: Playwright 1.66.1 ist erschienen“ der Verwaltung (20.12.) und Frage des Betreibers, ob es
+ohne Handarbeit in jeder App geht. Grundregeln unverändert 3.9.
+- Neu `gemeinsam/werkzeuge.py`: `--setzen` hebt Playwright und uv (Image und pip) in Skripten, Dockerfiles, CI und
+  `AGENTS.md` auf die Vorgabe aus `werkzeuge.json`; ohne Schalter nennt es Abweichungen. `holen.sh` ruft es nach dem
+  Kopieren selbst auf. Ab jetzt ändert keine App bei einem neuen Werkzeug etwas von Hand; `test_werkzeuge.py` fängt
+  nur noch, was danach von Hand dazukam. Changelog und Doku ändert es nicht (Verlauf).
+- Playwright 1.66.1 (Patch: Node des Treibers 26.15.1, Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2, keine
+  geänderten Schnittstellen). `probe.sh`: 29 Regeln, 0 Abweichungen; UI-Prüfung der Verwaltung: 0 Befunde.
+- **Alle Apps:** `holen.sh` hat die Stellen schon gehoben (Ausgabe „Werkzeuge auf … gehoben: …“). Befehle mit
+  Version in eurer Doku außerhalb von `AGENTS.md` einmalig durch den Hinweis „Version aus
+  `gemeinsam/werkzeuge.json`“ ersetzen, damit dort keine veralten. UI-Prüfung laufen lassen; großer Prüflauf in
+  Teilen vor dem Push (`stack.md` 13, neuer Browser), Abweichungen melden. Committen mit der Fassung.
+
 ## Fassung 45 (20.12.2026, neutrale Art „kunde“ beim Anlegen; großes UI-Review nach Umfang)
 Anlass: Vorschläge Gschafft vom 20.12. (Anlegen einer Gemeinde aus der Verwaltung scheiterte: „Kunde“ schickte
 `--art kapelle`, den Wert von Pultnachbar) und Pultnachbar vom 19.12. (großer Prüflauf nach Umfang statt nach jedem

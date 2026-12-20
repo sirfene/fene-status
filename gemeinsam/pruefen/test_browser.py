@@ -42,7 +42,7 @@ def dateien() -> list[str]:
 
 class Browser(unittest.TestCase):
     def test_gegenprobe(self) -> None:
-        img = "mcr.microsoft.com/playwright/python:v1.66.0-noble"
+        img = "mcr.microsoft.com/playwright/python:v1.66.1-noble"
         self.assertEqual(befunde(f"docker run --rm --ulimit core=0 --shm-size=1g -v x:/w {img} python t.py\n"), [])
         self.assertEqual(befunde(f'PW={img}\ndocker run --rm --ulimit core=0 --shm-size=1g \\\n  -v x:/w "$PW" sh\n'), [])
         self.assertNotEqual(befunde(f"docker run --rm -v x:/w {img} python t.py\n"), [])

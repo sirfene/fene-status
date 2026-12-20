@@ -1,0 +1,30 @@
+{
+  "_hinweis": "Aufrufe des Werkzeugs, wie der Ausführer sie aus den Angaben der Verwaltung baut (Fassung 47). Jedes Werkzeug muss sie mit FENE_NUR_PRUEFEN=1 annehmen: Exit 0, nichts aufgerufen. Die Verwaltung hält die Liste gleich mit argv_for des Ausführers (backend/tests/test_ausfuehrer_script.py).",
+  "auftraege": [
+    {"kind": "anlegen", "params": {"kurzname": "vertragprobe", "name": "Vertrag Probe", "art": "kunde"},
+     "argv": ["anlegen", "vertragprobe", "Vertrag Probe", "--art", "kunde"]},
+    {"kind": "anlegen", "params": {"kurzname": "vertragprobe", "name": "Vertrag Probe", "art": "test"},
+     "argv": ["anlegen", "vertragprobe", "Vertrag Probe", "--art", "test"]},
+    {"kind": "anlegen", "params": {"kurzname": "vertragprobe", "name": "Gemeinde Über-Öd (Probe)", "art": "kunde",
+                                   "host": "probe.example.org"},
+     "argv": ["anlegen", "vertragprobe", "Gemeinde Über-Öd (Probe)", "--art", "kunde", "--host", "probe.example.org"]},
+    {"kind": "uebernehmen", "params": {"kurzname": "vertragprobe", "art": "kunde", "host": "probe.example.org", "von": "s1"},
+     "argv": ["uebernehmen", "vertragprobe", "--art", "kunde", "--host", "probe.example.org"]},
+    {"kind": "uebernehmen", "params": {"kurzname": "vertragprobe", "art": "test", "von": "s1"},
+     "argv": ["uebernehmen", "vertragprobe", "--art", "test"]},
+    {"kind": "erster-admin", "params": {"kurzname": "vertragprobe", "name": "Erika Müller-Lüdenscheidt", "mail": "erika.mueller@example.org"},
+     "argv": ["erster-admin", "vertragprobe", "Erika Müller-Lüdenscheidt", "erika.mueller@example.org"]},
+    {"kind": "admin-zugang", "params": {"kurzname": "vertragprobe", "mail": "erika.mueller@example.org"},
+     "argv": ["admin-zugang", "vertragprobe", "erika.mueller@example.org"]},
+    {"kind": "neustart", "params": {"kurzname": "vertragprobe"}, "argv": ["neustart", "vertragprobe"]},
+    {"kind": "sichern", "params": {"kurzname": "vertragprobe"}, "argv": ["sichern", "vertragprobe"]},
+    {"kind": "stilllegen", "params": {"kurzname": "vertragprobe"}, "argv": ["stilllegen", "vertragprobe"]},
+    {"kind": "abgeben", "params": {"kurzname": "vertragprobe", "nach": "s2"}, "argv": ["abgeben", "vertragprobe"]},
+    {"kind": "ruhen", "merkmal": "ruhen", "params": {"kurzname": "vertragprobe"}, "argv": ["ruhen", "vertragprobe"]},
+    {"kind": "wecken", "merkmal": "ruhen", "params": {"kurzname": "vertragprobe"}, "argv": ["wecken", "vertragprobe"]},
+    {"kind": "anhalten", "merkmal": "anhalten", "params": {"kurzname": "vertragprobe"}, "argv": ["anhalten", "vertragprobe"]},
+    {"kind": "update", "params": {"version": "1.2.3"}, "argv": ["deploy", "1.2.3"]},
+    {"kind": "update", "merkmal": "deploy-nur", "params": {"version": "1.2.3", "kurzname": "vertragprobe"},
+     "argv": ["deploy", "1.2.3", "--nur", "vertragprobe"]}
+  ]
+}

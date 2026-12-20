@@ -1,12 +1,16 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-20
-Fassung: 45
+Fassung: 46
 Grundregeln: 3.9
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 46 übernommen (Playwright 1.66.1), Prüfungen grün (lokal und im Container). `werkzeuge.py --setzen`
+  hob `tools/ui-pruefung.sh` (der Lauf von `holen.sh` selbst lief noch mit dem alten Skript); `docs/lizenzen.md`
+  nennt statt der Version „Version aus `gemeinsam/werkzeuge.json`“. UI-Prüfung 0 Befunde (38 s, 20 Fotos); großer
+  Prüflauf in zwei Teilen (`parallel.py`, Handy/iPhone und Laptop/groß) 0 Befunde – keine Abweichung.
 - Fassung 45 übernommen (Grundregeln 3.9), Prüfungen grün (lokal und im Container). `--art kunde` entfällt
   (statische App ohne Werkzeug und Instanzen, nichts auszuliefern). `fene-app.json`: `"ui_gemeinsam": ["status.css"]`;
   `ui_zaehler.py --zeigen` ohne Ausgabe, weil es ohne Release-Tags kein `tools/ui-review-stand` gibt (E45) – jede

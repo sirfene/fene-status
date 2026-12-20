@@ -8,8 +8,8 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
 ### Entwicklung
 - **Geändert:** Die Oberflächen-Prüfung läuft mit breiterer Schrift und den gemeinsamen Fenstergrößen (großer
-  Bildschirm jetzt 2560 × 1440, Playwright 1.66.0) und lässt sich in Teilen gleichzeitig ausführen; eine hängende Seite ist ein Befund.
-- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 45 (Grundregeln 3.9);
+  Bildschirm jetzt 2560 × 1440, Playwright 1.66.1) und lässt sich in Teilen gleichzeitig ausführen; eine hängende Seite ist ein Befund.
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 46 (Grundregeln 3.9);
   eigene Regeln in `AGENTS.md` gekürzt, wo sie die gemeinsamen nur wiederholten oder eine Prüfung sie durchsetzt.
 
 ## [0.3.6] – 2026-12-14

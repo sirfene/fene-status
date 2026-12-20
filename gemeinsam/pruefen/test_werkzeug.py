@@ -7,10 +7,14 @@ Geprüft wird, was für jede App gleich ist:
 - unbekannter Befehl, ungültiger Kurzname, ungültige Version, unbekanntes Argument hinter deploy: Exit 2
 - bei ungültigen Angaben wird nichts aufgerufen (kein docker, kein restic …) – geprüfte Angaben vor jedem Aufruf
 - unbekannter (gültig geschriebener) Kurzname: Exit 2
+- jeder Aufruf aus gemeinsam/auftraege.json, wie der Ausführer ihn aus den Angaben der Verwaltung baut, wird mit
+  FENE_NUR_PRUEFEN=1 angenommen: Exit 0, nichts aufgerufen (Fassung 47; Anlass: „Kunde“ schickte `--art kapelle`,
+  das Werkzeug von Gschafft kannte nur `gemeinde`)
 Braucht bash und python3, Linux (CI, Container); unter macOS ohne GNU-Werkzeuge übersprungen.
 
 fene-app.json: "werkzeug": {"datei": "deploy/pn", "kern_env": "PN_VERSION=0.0.0", "umgebung": {"PN_EINGANG": "{H}/eingang"}}
-oder "werkzeug": null für eine App ohne Instanzen (die App-Administration selbst).
+oder "werkzeug": null für eine App ohne Instanzen; "auftraege": ["update"] beschränkt die Aufrufe aus
+auftraege.json auf diese Auftragsarten (die App-Administration selbst bekommt nur Updates).
 """
 
 from __future__ import annotations
@@ -78,13 +82,14 @@ class WerkzeugTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     @classmethod
-    def run_tool(cls, *args: str) -> subprocess.CompletedProcess:
+    def run_tool(cls, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
         if cls.log.exists():
             cls.log.unlink()
         return subprocess.run(
             ["bash", str(cls.tool), *args],
             cwd=cls.h,
-            env=cls.env,
+            env={**cls.env, **(env or {})},
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=60,
@@ -147,6 +152,18 @@ class WerkzeugTest(unittest.TestCase):
                     continue  # legen eine neue Instanz an: der Name ist dort gerade unbekannt
                 r = self.run_tool(cmd, "gibtsnicht", *rest)
                 self.assertEqual(r.returncode, 2, f"Exit {r.returncode}: {r.stderr[-300:]}")
+
+    def test_angaben_der_verwaltung(self):
+        """Was die Verwaltung schickt, nimmt das Werkzeug an (nur prüfen, nichts tun)."""
+        data = json.loads((fene.GEMEINSAM / "auftraege.json").read_text(encoding="utf-8"))
+        nur = self.cfg.get("auftraege")  # z. B. die Verwaltung selbst: nur ["update"]
+        for a in data["auftraege"]:
+            if (a.get("merkmal") and a["merkmal"] not in self.feature_list()) or (nur and a["kind"] not in nur):
+                continue
+            with self.subTest(aufruf=" ".join(a["argv"])):
+                r = self.run_tool(*a["argv"], env={"FENE_NUR_PRUEFEN": "1"})
+                self.assertEqual(r.returncode, 0, f"Exit {r.returncode}: {(r.stdout + r.stderr)[-300:]}")
+                self.assertEqual(self.calls(), "", "mit FENE_NUR_PRUEFEN=1 aufgerufen")
 
     def test_deploy_angaben(self):
         for args in (["deploy", "1.2"], ["deploy", "1.2.3;id"], ["deploy", "$(id)"]):

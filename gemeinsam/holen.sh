@@ -6,7 +6,8 @@
 # Neue App ohne gemeinsam/: ~/fene-apps/app-admin/gemeinsam/holen.sh (Ziel ist immer das Git-Repo des aktuellen Ordners)
 # Ersetzt den Ordner gemeinsam/ vollständig durch den veröffentlichten Stand der Quelle (Commit auf origin/main,
 # nie ungespeicherte Änderungen), übernimmt die „Gemeinsamen Regeln“ wörtlich in AGENTS.md (regeln.py, ab Fassung 13),
-# zeigt die Aufgaben der neuen Fassungen (AUFGABEN.md) und führt die gemeinsamen Prüfungen aus. Ändert sonst nichts;
+# hebt Playwright und uv auf die Vorgabe aus werkzeuge.json (werkzeuge.py --setzen, ab Fassung 46), zeigt die Aufgaben
+# der neuen Fassungen (AUFGABEN.md) und führt die gemeinsamen Prüfungen aus. Ändert sonst nichts;
 # committen macht die App selbst („Gemeinsam: Fassung …“). In gemeinsam/ nie von Hand ändern – Vorschläge:
 # gemeinsam/LIESMICH.md.
 set -eu
@@ -55,6 +56,8 @@ if [ -f AGENTS.md ] && git -C "$src" show "origin/main:docs/app-grundregeln.md" 
   python3 gemeinsam/regeln.py "$tmp/regeln.md" AGENTS.md \
     || echo "AGENTS.md: Gemeinsame Regeln bitte von Hand übernehmen (Vermerk oder Block nicht gefunden)" >&2
 fi
+# Werkzeug-Versionen der App auf die Vorgabe (Skripte, Dockerfiles, CI, AGENTS.md)
+python3 gemeinsam/werkzeuge.py --setzen || echo "Werkzeug-Versionen bitte von Hand heben (gemeinsam/werkzeuge.py)" >&2
 if [ "$(nr "$alt")" -lt "$(nr "$neu")" ] && [ -f gemeinsam/AUFGABEN.md ]; then
   echo "Aufgaben der neuen Fassungen (gemeinsam/AUFGABEN.md):"
   aufgaben "$(nr "$alt")" < gemeinsam/AUFGABEN.md
