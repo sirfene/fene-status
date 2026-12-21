@@ -6,12 +6,15 @@
   --bg: #f6f5f0; --flaeche: #fff; --tinte: #17211d; --tinte-2: #3f4a45; --leise: #4a5550;
   --linie: #dad8cf; --linie-2: #eceae3; --gruen: #1e5b45;
   --f-ok: #2f7d5b; --f-langsam: #d08a3e; --f-aus: #9e2a1c; --f-wartung: #5b7fb8; --f-leer: #d9d7cf;
+  --gruen-dunkel: #123b2d; --gruen-text: #d5e6dc;
+  --langsam: #8a4f17; --langsam-hell: #f7e9d9; --langsam-tinte: #7a3e12; --aus-hell: #f6deda; --aus-tinte: #8a2416;
+  --wartung: #234b82; --wartung-text: #dce5f3; --wartung-linie: #c7d3e6; --wartung-hell: #e3eaf5; --auf-farbe: #fff;
   --kopf: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--tinte); font: 16px/1.5 'Inter Variable', system-ui, sans-serif; }
 a { color: var(--gruen); }
-a:hover { color: #123b2d; }
+a:hover { color: var(--gruen-dunkel); }
 h1, h2, h3 { font-family: var(--kopf); font-weight: 600; margin: 0; }
 h2 { font-size: 24px; }
 h3 { font-size: 21px; }
@@ -37,37 +40,37 @@ h3 { font-size: 21px; }
 .haupt > section > .zeile, #meldungen-h { margin-bottom: 16px; }
 .haupt .zeile > p { margin: 0; }
 
-.gesamt { border-radius: 14px; padding: 28px 32px; display: flex; gap: 16px 24px; align-items: center; color: #fff; background: var(--gruen); }
+.gesamt { border-radius: 14px; padding: 28px 32px; display: flex; gap: 16px 24px; align-items: center; color: var(--auf-farbe); background: var(--gruen); }
 .gesamt svg { flex: none; }
 .gesamt h1 { font-size: 28px; line-height: 1.2; }
-.gesamt p { margin: 2px 0 0; font-size: 15px; color: #d5e6dc; }
+.gesamt p { margin: 2px 0 0; font-size: 15px; color: var(--gruen-text); }
 .gesamt.laedt { background: var(--flaeche); color: var(--tinte); border: 1px solid var(--linie); }
 .gesamt.laedt p, .gesamt.unbekannt p { color: var(--leise); }
 .gesamt.unbekannt { background: var(--flaeche); color: var(--tinte); border: 1px solid var(--linie); }
-.gesamt.langsam { background: #8a4f17; }
-.gesamt.langsam p { color: #f7e9d9; }
+.gesamt.langsam { background: var(--langsam); }
+.gesamt.langsam p { color: var(--langsam-hell); }
 .gesamt.stoerung { background: var(--f-aus); }
-.gesamt.stoerung p { color: #f6deda; }
-.gesamt.wartung { background: #234b82; }
-.gesamt.wartung p { color: #dce5f3; }
+.gesamt.stoerung p { color: var(--aus-hell); }
+.gesamt.wartung { background: var(--wartung); }
+.gesamt.wartung p { color: var(--wartung-text); }
 
-article.wartung { background: var(--flaeche); border: 1px solid #c7d3e6; border-radius: 14px; padding: 24px 28px; }
+article.wartung { background: var(--flaeche); border: 1px solid var(--wartung-linie); border-radius: 14px; padding: 24px 28px; }
 article.wartung h3 { font-size: 20px; }
 article.wartung p { margin: 8px 0 0; color: var(--tinte-2); }
 article.wartung .titel { font-weight: 600; color: var(--tinte); }
 .marke-klein { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-.m-wartung { background: #e3eaf5; color: #234b82; }
-.m-langsam { background: #f7e9d9; color: #7a3e12; }
-.m-aus { background: #f6deda; color: #8a2416; }
+.m-wartung { background: var(--wartung-hell); color: var(--wartung); }
+.m-langsam { background: var(--langsam-hell); color: var(--langsam-tinte); }
+.m-aus { background: var(--aus-hell); color: var(--aus-tinte); }
 
 .dienst { padding: 24px 28px; }
 .dienst .name { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; min-width: 0; }
 .zustand { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .zustand i { width: 12px; height: 12px; border-radius: 50%; background: var(--f-leer); }
 .zustand.ok { color: var(--gruen); } .zustand.ok i { background: var(--f-ok); }
-.zustand.langsam { color: #7a3e12; } .zustand.langsam i { background: var(--f-langsam); }
-.zustand.aus { color: #8a2416; } .zustand.aus i { background: var(--f-aus); }
-.zustand.wartung { color: #234b82; } .zustand.wartung i { background: var(--f-wartung); }
+.zustand.langsam { color: var(--langsam-tinte); } .zustand.langsam i { background: var(--f-langsam); }
+.zustand.aus { color: var(--aus-tinte); } .zustand.aus i { background: var(--f-aus); }
+.zustand.wartung { color: var(--wartung); } .zustand.wartung i { background: var(--f-wartung); }
 .balken { display: flex; gap: 2px; height: 36px; margin: 18px 0 8px; }
 .balken span { flex: 1 1 0; min-width: 0; border-radius: 2px; }
 .werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--linie-2); }

@@ -1,12 +1,19 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-20
-Fassung: 47
-Grundregeln: 3.9
+Aktualisiert: 2026-12-21
+Fassung: 50
+Grundregeln: 3.11
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 48–50 übernommen (Grundregeln 3.11), Prüfungen grün (lokal und im Container). 49: eigene CSP-Regel aus
+  `AGENTS.md` gestrichen (steht jetzt in den Grundregeln); `ui-pruefung.py` ruft `fene_ui.hilfen()` auf Laptop und
+  iPhone (kein „?“ nötig, kein grauer Erklärsatz: `erklaerabsatz` ohne Befund); `durchklicken()` nicht eingebaut –
+  die Seite hat keine Knöpfe (Vorschlag vom 21.12.). Grundregeln gegen den Stand: Farben jetzt über Variablen
+  (0.3.7, 12 neue Variablen, Regeln nach Einsetzen der Werte zeichengleich mit vorher), CSP unverändert, Laden mit
+  Zustand „lädt“, Beispieldaten erfunden; „Listen“ siehe Vorschlag. 50: Protokoll, Rückfragen, Köder betreffen die
+  Statusseite nicht (keine Anmeldung, keine Daten). UI-Prüfung 0 Befunde (47 s).
 - Fassung 46 übernommen (Playwright 1.66.1), Prüfungen grün (lokal und im Container). `werkzeuge.py --setzen`
   hob `tools/ui-pruefung.sh` (der Lauf von `holen.sh` selbst lief noch mit dem alten Skript); `docs/lizenzen.md`
   nennt statt der Version „Version aus `gemeinsam/werkzeuge.json`“. UI-Prüfung 0 Befunde (38 s, 20 Fotos); großer
