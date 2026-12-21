@@ -344,7 +344,9 @@ _WAHL_ZUSTAND = """() => {
   return [...m.querySelectorAll('*')]
     .filter(e => !e.closest('[role=dialog], [data-hilfe-text], [data-wahl]') && e.checkVisibility())
     .map(e => e.tagName + '.' + (typeof e.className === 'string' ? e.className : '')
-      + (e.style && e.style.width ? '~' + e.style.width : '') + (e.children.length ? '' : ':' + e.textContent.trim()))
+      + (e.style && e.style.width ? '~' + e.style.width : '') + (e.children.length ? '' : ':' + e.textContent.trim())
+      // Werte von Feldern gehören dazu: eine Wahl darf ein Feld füllen (Fassung 56, Vorschlag Gschafft 21.12.)
+      + (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) ? '=' + (/^(checkbox|radio)$/.test(e.type) ? e.checked : e.value) : ''))
     .join('|');
 }"""
 _WAHL_TITEL = """e => { const l = e.querySelector(':scope > legend') || (e.labels && e.labels[0]);
@@ -355,13 +357,15 @@ _WAHL_TITEL = """e => { const l = e.querySelector(':scope > legend') || (e.label
   return ((t && t.trim()) || e.getAttribute('aria-label') || (b && b.innerText) || '?').trim() }"""
 
 
-def wahlprobe(page, laden, ort: str = "", ohne: str = "[role=dialog]", warte_ms: int = 250) -> list:
+def wahlprobe(page, laden, ort: str = "", ohne: str = "[role=dialog], form", warte_ms: int = 250) -> list:
     """Je Gruppe von Wahlknöpfen (`fieldset` oder `[role=radiogroup]` mit mindestens zwei `aria-pressed`- bzw.
     `role=radio`-Knöpfen) und je Auswahlfeld außerhalb von `ohne` jede Möglichkeit wählen und den sichtbaren Inhalt
     ohne die Gruppe festhalten. Wahlknöpfe: zwei mit gleichem Ergebnis sind ein Befund; Auswahlfelder: nur, wenn alle
     gleich aussehen (ihre Möglichkeiten zeigen in Demo-Daten auch mal zufällig dasselbe), ohne die Möglichkeit mit
-    leerem Wert („Alle“ eines Filters). Ausgenommen: Sortieren
-    (`WAHL_NIE`), Gruppen mit `data-wahl-ziel` (wählen, *was* bearbeitet wird). Ergebnis: Befunde
+    leerem Wert („Alle“ eines Filters) und ohne deaktivierte Möglichkeiten. Werte von Feldern zählen zum Inhalt (eine
+    Wahl darf ein Feld füllen). Ausgenommen: Sortieren (`WAHL_NIE`), Gruppen und Felder mit `data-wahl-ziel` (wählen,
+    *was* bearbeitet wird), alles in `ohne` (Vorgabe Dialoge und Formulare: Eingaben ändern ihren eigenen Wert, keine
+    Ansicht; Fassung 56). Ergebnis: Befunde
     {regel: "wahl", kind: "Wahl ohne Wirkung", text}."""
     befunde: list = []
 
@@ -411,7 +415,7 @@ def wahlprobe(page, laden, ort: str = "", ohne: str = "[role=dialog]", warte_ms:
             continue
         s.evaluate("e => e.setAttribute('data-wahl', '')")
         ergebnisse = []
-        werte = s.locator("option").evaluate_all("l => l.map(o => [o.value, o.textContent.trim()])")[:6]
+        werte = s.locator("option:not(:disabled)").evaluate_all("l => l.map(o => [o.value, o.textContent.trim()])")[:6]
         for wert, text in werte:
             s.select_option(wert)
             warte()

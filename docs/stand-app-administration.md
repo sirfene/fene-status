@@ -1,12 +1,13 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-21
-Fassung: 55
+Fassung: 56
 Grundregeln: 3.16
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 56 übernommen (nur holen), Prüfungen grün (lokal und im Container), UI-Prüfung 0 Befunde.
 - Fassung 55 gepusht (88ee615, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 53–55 übernommen (Grundregeln 3.16), Prüfungen grün (lokal und im Container). 53: Playwright-Container
   hängt das Repo samt `tools/` nur lesend ein, schreibbar nur `tools/shots`; kein Werkzeug, keine Images. 54:

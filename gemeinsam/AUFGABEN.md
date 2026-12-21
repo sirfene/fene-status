@@ -5,6 +5,19 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 56 (21.12.2026, Wahlprobe: Feldwerte, Formulare, deaktivierte Möglichkeiten)
+Anlass: Vorschläge Gschafft und Pultnachbar 21.12. zum ersten Prüflauf mit `wahlprobe()`:
+- Werte von `input`, `textarea` und `select` (bzw. `checked`) zählen zum Zustand: eine Wahl, die ein Feld füllt
+  („Ziel aus der Liste“ setzt die Kilometer), ist keine „Wahl ohne Wirkung“ (Gschafft).
+- Vorgabe `ohne="[role=dialog], form"`: Felder in Formularen ändern ihren eigenen Wert, keine Ansicht (Pultnachbar).
+- Deaktivierte Möglichkeiten werden nicht gewählt (bisher 30 s Wartezeit und Abbruch der Ansicht; Pultnachbar).
+Gegenprobe: Feld füllen, Formular und deaktivierte Möglichkeit ohne Befund; „Bereich“ ohne Wirkung weiter gemeldet.
+- **Gschafft:** Vorschlag als übernommen eintragen, die Übergangslösung `.entry-form select` aus dem Aufruf von
+  `wahlprobe` entfernen, Wahlprobe 0 Befunde.
+- **Pultnachbar:** Vorschlag als übernommen eintragen, im Aufruf von `wahlprobe` nur noch eigene Ausnahmen über die
+  Vorgabe hinaus angeben (`.page-edit`, falls weiter nötig), Wahlprobe 0 Befunde.
+- **Alle anderen:** nur holen.
+
 ## Fassung 55 (21.12.2026, Wahlprobe: bewirkt jede Wahl etwas?)
 Anlass: Vorschlag Gschafft 21.12. („Balken“ und „Liste“ zeigten bei zwei Kacheln dasselbe; `durchklicken()` sah es
 nicht). Grundregeln 3.16 („Oberflächen-Prüfung“).

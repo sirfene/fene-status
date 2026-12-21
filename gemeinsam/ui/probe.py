@@ -535,9 +535,9 @@ KLICK_ERWARTET = {
 }
 
 
-# fene_ui.wahlprobe() (Fassung 55): je Fall eine Gruppe; erwartet genau diese Befunde
+# fene_ui.wahlprobe() (Fassung 55, 56): je Fall eine Gruppe; erwartet genau diese Befunde
 WAHL_SEITE = """<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body><main>
-<p id="o">-</p><p id="p">-</p>
+<p id="o">-</p><p id="p">-</p><p id="q">-</p>
 <fieldset><legend>Darstellung</legend><button aria-pressed="true" onclick="o.textContent='balken'">Balken</button>
 <button aria-pressed="false" onclick="o.textContent='liste'">Liste</button></fieldset>
 <fieldset><legend>Kaputt</legend><button aria-pressed="true" onclick="p.textContent='x'">A</button>
@@ -548,6 +548,10 @@ WAHL_SEITE = """<!doctype html><html lang="de"><head><meta charset="utf-8"></hea
 <div role="radiogroup" aria-label="Zeitraum"><button role="radio" aria-checked="true">Monat</button><button role="radio" aria-checked="false">Jahr</button></div>
 <label>Bereich <select><option>A</option><option>B</option></select></label>
 <label>Jahr <select><option value="">Alle Jahre</option><option>2026</option></select></label>
+<label>Ziel <select onchange="km.value=this.value.length"><option>Rathaus</option><option>Bauhof Nord</option></select></label>
+<label>km <input id="km" value="0"></label>
+<label>Seite <select onchange="q.textContent=this.value"><option>Neu</option><option disabled>Fortsetzung</option><option>Anhang</option></select></label>
+<form><label>Stimme <select><option>Sopran</option><option>Alt</option></select></label></form>
 <label>Ansicht <select onchange="o.textContent=this.value"><option>eins</option><option>zwei</option></select></label>
 <div role="dialog" aria-label="Leiste"><label>In der Leiste <select><option>1</option><option>2</option></select></label></div>
 </main></body></html>"""
