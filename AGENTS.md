@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.12 (21.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.13 (21.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -184,7 +184,10 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   eine eigene Seite. Die eigene UI-Prüfung klickt je Liste „Ändern“ bzw. „Mehr …“ und erwartet die Leiste.
 - **Listen:** jede Liste durchsuchbar und sortierbar – Tabellen über die Spaltenüberschrift (`aria-sort`),
   Karten-Listen über ein Auswahlfeld. Reihenfolge: Titel mit Hauptknopf, Suche, Bedienelemente, Liste; mehr als drei
-  Bedienelemente stehen in beschrifteten Gruppen (z. B. „Filtern“, „Sortieren“).
+  Bedienelemente stehen in beschrifteten Gruppen (z. B. „Filtern“, „Sortieren“). Ausnahmen (Vorschlag Pultnachbar
+  21.12.2026): Ist die Reihenfolge selbst der Inhalt (Ablauf, Programm, Verlauf, Partitur), wird nicht sortiert. Bleibt
+  eine Liste von Natur aus kurz (etwa 20 Einträge) und wächst nicht mit der Nutzung, braucht sie weder Suche noch
+  Sortieren; was mit der Nutzung wächst (Archiv, Personen, Belege), braucht beides, auch wenn es heute kurz ist.
 - **Erklärungen hinter „?“** (Vorschlag Gschafft 20.12.2026): Was ein Feld, Knopf oder Begriff bedeutet, steht nicht
   als grauer Satz auf der Seite, sondern hinter einem „?“ daneben. Es öffnet per Klick oder Tippen, schließt mit Esc
   (nur die Erklärung, nicht die Leiste darum) und mit einem Tippen daneben, nie beim Darüberfahren (kein `title` als
@@ -245,7 +248,7 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
   schreiben.
 - Entfällt: Backend, Datenbank, Alembic, Images und Signaturen, Ausführer und Werkzeug, Anmeldung, Sicherung.
 - „Listen“ gilt erst für Listen, die Besucher bedienen, oder die über eine Bildschirmseite wachsen; kurze, nach Zeit
-  geordnete Listen brauchen weder Suche noch Sortieren. `durchklicken()` entfällt, solange die Seite keine Knöpfe hat
+  geordnete Listen brauchen weder Suche noch Sortieren (wie die Ausnahmen unter „Listen“). `durchklicken()` entfällt, solange die Seite keine Knöpfe hat
   (`button`, `a.btn`, `[role=button]`, auch keine vom Skript erzeugten); die UI-Prüfung bleibt Pflicht.
 - Kein Hinweis auf GitHub oder das Konto in der Seite; Schriften selbst ausgeliefert; im Repo keine Kunden- oder
   Instanznamen (Adressen nur als Repo-Geheimnis).

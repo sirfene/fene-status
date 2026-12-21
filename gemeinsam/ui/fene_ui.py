@@ -150,7 +150,8 @@ def hilfen(page, ort: str = "", touch: bool = False, hoechstens: int = 12) -> li
     for n, k in enumerate(knoepfe):
         name = k.get_attribute("aria-label") or (k.inner_text() or "?").strip()
         try:
-            k.scroll_into_view_if_needed(timeout=2000)
+            # zur Mitte: am Rand liegt sonst eine feste Leiste (Reiter am Handy) darüber (Vorschlag Pultnachbar 21.12.)
+            k.evaluate("e => e.scrollIntoView({block: 'center'})")
             warte(100)  # wer beim Rollen schließt, soll nicht das Öffnen danach treffen
             if touch:
                 klein = k.evaluate(_TREFFER)
@@ -205,6 +206,10 @@ def hilfen(page, ort: str = "", touch: bool = False, hoechstens: int = 12) -> li
             zeilen = str(e).splitlines() or ["?"]
             grund = next((z.strip() for z in zeilen if "intercepts pointer events" in z), zeilen[0])
             melde(f"Lässt sich nicht bedienen ({grund[:120]})", name)
+    # neues Layout erzwingen: WebKit zählt die geschlossene Erklärung sonst noch zum Überlauf ihres Absatzes, und
+    # spätere regeln() melden „wort“ (Vorschlag Gschafft 21.12.)
+    page.evaluate("() => { const s = document.documentElement.style, d = s.display; s.display = 'none'; "
+                  "void document.documentElement.offsetHeight; s.display = d }")
     return befunde
 
 
@@ -227,11 +232,11 @@ _ZUSTAND = """leisten => {
   return {oben: txt(vis.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < h })),
           unten: txt(vis.filter(e => e.getBoundingClientRect().top >= h)),
           leisten: [...document.querySelectorAll(leisten)].filter(e => e.checkVisibility()).length, url: location.href,
-          an: [...document.querySelectorAll('[aria-sort], [aria-expanded], [aria-pressed], [aria-selected]')]
+          an: [...document.querySelectorAll('[aria-sort], [aria-expanded], [aria-pressed], [aria-selected], [aria-checked]')]
                 .map(e => e.getAttribute('aria-sort') + e.getAttribute('aria-expanded') + e.getAttribute('aria-pressed')
-                          + e.getAttribute('aria-selected')).join()}
+                          + e.getAttribute('aria-selected') + e.getAttribute('aria-checked')).join()}
 }"""
-_GEWAEHLT = """e => ['aria-pressed', 'aria-selected'].some(a => e.getAttribute(a) === 'true') || !!e.getAttribute('aria-current')
+_GEWAEHLT = """e => ['aria-pressed', 'aria-selected', 'aria-checked'].some(a => e.getAttribute(a) === 'true') || !!e.getAttribute('aria-current')
   || /(^|\\s)(on|sel|active)(\\s|$)/.test(e.className)"""
 
 

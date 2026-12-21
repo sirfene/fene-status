@@ -25,7 +25,8 @@ WIDE = {"width": 1366, "height": 850}
 CASES = {
     "breite": ('<div style="width:2000px">breit</div>', {}, WIDE, ""),
     "erklaerabsatz": (
-        '<div class="card" style="width:300px"><p style="font-size:13px">' + "Erklärung in kleiner Schrift. " * 8 + "</p></div>",
+        '<div class="card" style="width:300px"><p style="font-size:13px">' + "Erklärung in kleiner Schrift. " * 8
+        + "</p><button>OK</button></div>",
         {},
         WIDE,
         "",
@@ -312,6 +313,17 @@ EXTRA += [
 ]
 EXTRA += [
     (
+        "Erklärabsatz: Merkmalskarte ohne Bedienelement (Vorschlag Gschafft 21.12.)",
+        '<div class="card" style="width:300px"><p style="font-size:13px">' + "Funktion in kleiner Schrift. " * 8
+        + '</p><a href="#x">Mehr</a></div>',
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+]
+EXTRA += [
+    (
         "Wort: Achsenbeschriftung im SVG (kein Fehlalarm)",
         (
             '<svg viewBox="0 0 400 50" style="display:block;width:100%"><style>text{font-size:11px}</style>'
@@ -455,6 +467,12 @@ document.querySelectorAll('[data-hilfe]').forEach((b, i) => {
     if (!b.contains(e.target) && !(F === 'mehrere' && e.target.closest('[data-hilfe]'))) zu(); }, true);
 });""" % fehler
     knopf = '<p>Begriff <button data-hilfe aria-expanded="false" aria-label="Was heißt {n}?" style="{k}">?</button></p>'
+    if fehler == "verdeckt":  # ein Nachbar liegt wirklich über dem rechten Rand der Trefferfläche
+        knopf = (
+            '<p>Begriff <span style="position:relative;display:inline-block"><button data-hilfe aria-expanded="false" '
+            'aria-label="Was heißt {n}?" style="{k}">?</button><i style="position:absolute;left:34px;top:0;'
+            'width:20px;height:44px;z-index:2"></i></span></p>'
+        )
     text = '<div id="t{i}" data-hilfe-text hidden style="position:fixed;top:{top}px;left:{l};width:200px">Erklärung</div>'
     inhalt = "".join(
         knopf.format(n=n, k=klein) + text.format(i=i, top=200 + 60 * i, l=links) for i, n in enumerate(("A", "B"))
@@ -465,6 +483,10 @@ document.querySelectorAll('[data-hilfe]').forEach((b, i) => {
         if fehler == "leiste"
         else ""
     )
+    if fehler in ("fussleiste", "verdeckt"):  # „?“ im Fluss weit unten, feste Reiterleiste am unteren Rand
+        # das erste „?“ liegt schon sichtbar am unteren Rand unter der Leiste: nur so weit rollen wie nötig rollt nicht
+        reiter = '<nav style="position:fixed;bottom:0;left:0;right:0;height:80px;background:#eee">Reiter</nav>'
+        return f'<div style="height:770px"></div>{inhalt}<div style="height:1500px"></div>{reiter}<script>{js}</script>'
     return (
         f'<div id="l" role="dialog" aria-label="Leiste" style="position:fixed;top:0;right:0;width:300px">{inhalt}</div>'
         f"<script>{js};{leiste}</script>"
@@ -483,6 +505,8 @@ HILFEN = {  # fehler: (erwartete Befunde, touch)
     "leiste": ({"Esc schließt auch die Leiste"}, False),
     "klein": ({"Trefferfläche zu klein (22×22)"}, True),
     " touch": (set(), True),
+    "fussleiste": (set(), True),  # Vorschlag Pultnachbar 21.12.: zur Mitte rollen, nicht unter die Reiterleiste
+    "verdeckt": ({"Trefferfläche zu klein (44×44)"}, True),
 }
 
 
@@ -496,6 +520,7 @@ KLICK_SEITE = """<!doctype html><html lang="de"><head><meta charset="utf-8"></he
 <button onclick="d1.hidden=false">Still</button>
 <button onclick="d2.hidden=false">Gut</button>
 <button onclick="o.remove()">Löschen</button>
+<span role="radiogroup"><button role="radio" aria-checked="true">Gewählt</button><button role="radio" aria-checked="false">Ohne</button></span>
 <p id="o">oben</p><div style="height:2000px"></div><p id="u">unten</p>
 <div id="d1" role="dialog" hidden style="position:fixed;top:40px;left:300px"><form onsubmit="event.preventDefault()"><input name="a"><button>OK</button></form></div>
 <div id="d2" role="dialog" hidden style="position:fixed;top:40px;left:300px"><form onsubmit="event.preventDefault();m.hidden=false"><input name="a"><button>OK</button>
@@ -506,6 +531,7 @@ KLICK_ERWARTET = {
     ("Wirkung nur unterhalb des Blickfelds", "Unten"),
     ("Leer abgeschickt: keine Meldung, keine Anfrage", "Still"),
     ("HTTP 500 GET", "Laden"),
+    ("Keine sichtbare Wirkung", "Ohne"),  # gewählter Radio-Knopf (aria-checked) wird ausgelassen, Pultnachbar 21.12.
 }
 
 

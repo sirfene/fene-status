@@ -286,10 +286,13 @@
 
   // erklaerabsatz – Erklärung in kleiner Schrift mit mehr als zwei Zeilen (am Handy drei) in einer Karte oder Leiste:
   // gehört hinter „?“ (Grundregeln 3.10, Fassung 49; Regel der Verwaltung seit 10.12.). Nicht: Statusmeldungen,
-  // Fehler, die Erklärung hinter „?“ selbst
+  // Fehler, die Erklärung hinter „?“ selbst; nur in Karten und Leisten mit Bedienelementen (Feld, Knopf; Verweise
+  // zählen nicht), sonst meldet sie Merkmalskarten einer Startseite (Vorschlag Gschafft 21.12.)
+  const bedien = 'input:not([type=hidden]), select, textarea, button, [role=button]';
   const basis = parseFloat(getComputedStyle(document.body).fontSize) || 16;
   for (const p of document.querySelectorAll('p')) {
-    if (!visible(p) || ignored(p) || !p.closest(o.karte || '.card, dialog, [role=dialog]')) continue;
+    const k = p.closest(o.karte || '.card, dialog, [role=dialog]');
+    if (!visible(p) || ignored(p) || !k || ![...k.querySelectorAll(bedien)].some(visible)) continue;
     if (p.closest('[role=status], [role=alert], [data-hilfe-text]')) continue;
     const pc = getComputedStyle(p), fs = parseFloat(pc.fontSize), lh = parseFloat(pc.lineHeight) || fs * 1.45;
     if (fs >= basis - 0.5) continue;

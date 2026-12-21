@@ -1,12 +1,15 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-21
-Fassung: 51
-Grundregeln: 3.12
+Fassung: 52
+Grundregeln: 3.13
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 52 übernommen (Grundregeln 3.13), Prüfungen grün (lokal und im Container). Listen gegen die Ausnahmen
+  geprüft: Dienste, Wartungen, Meldungen bleiben kurz und nach Zeit geordnet – keine Suche, kein Sortieren.
+  UI-Prüfung mit den geänderten `hilfen()` und `erklaerabsatz` 0 Befunde.
 - Fassung 51 gepusht (fe8f603, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 51 übernommen (Grundregeln 3.12), Prüfungen grün (lokal und im Container). Vorschlag vom 21.12. als
   übernommen eingetragen; Gegenprobe: keine Knöpfe in `index.html`, `status.js` erzeugt keine, UI-Prüfung 0 Befunde.

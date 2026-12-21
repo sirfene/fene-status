@@ -5,6 +5,20 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 52 (21.12.2026, Fehlalarme in `hilfen()`, `durchklicken()`, `erklaerabsatz`; Ausnahmen bei „Listen“)
+Anlass: Vorschläge Pultnachbar und Gschafft vom 21.12. (Entscheidung des Betreibers 21.12.). Grundregeln 3.13.
+- `fene_ui.hilfen()` rollt jedes „?“ zur Mitte (eine feste Reiterleiste unten verdeckte es sonst) und erzwingt am
+  Ende ein neues Layout (WebKit meldete danach „wort“ am Absatz des „?“). `durchklicken()` erkennt `aria-checked`
+  als gewählt. `erklaerabsatz` meldet nur in Karten und Leisten mit Bedienelementen (Feld, Knopf; Verweise zählen
+  nicht), also nicht mehr Merkmalskarten einer Startseite. Gegenprobe: je ein Fall, der alte Code schlug an.
+- „Listen“: keine Sortierung, wo die Reihenfolge der Inhalt ist; keine Suche und kein Sortieren bei Listen, die von
+  Natur aus kurz bleiben; was mit der Nutzung wächst, braucht beides.
+- **Pultnachbar:** Vorschläge als `Stand: übernommen in Fassung 52` eintragen; `scroll-padding-bottom` darf bleiben
+  (hilft auch beim Springen per Tab); Programm, Stimmen, Mappe, Neuigkeiten bleiben wie sie sind.
+- **Gschafft:** Vorschläge als übernommen eintragen; die Übergänge in `tools/ui-pruefung.py` entfernen (Layout nach
+  jedem `hilfen()`, `ohne: {erklaerabsatz: …}` auf der Startseite) und prüfen, dass es bei 0 Befunden bleibt.
+- **Alle:** eigene Listen gegen die Ausnahmen prüfen; nichts weiter umzubauen.
+
 ## Fassung 51 (21.12.2026, Statische Apps: „Listen“ und `durchklicken()`)
 Anlass: Vorschlag der Statusseite vom 21.12. (Entscheidung des Betreibers 21.12.). Grundregeln 3.12, Abschnitt
 „Statische Apps (E45)“: „Listen“ erst für bedienbare oder über eine Bildschirmseite wachsende Listen;
