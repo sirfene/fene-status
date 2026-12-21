@@ -7,8 +7,11 @@ Grundregeln: 3.12
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 51 gepusht (fe8f603, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 51 übernommen (Grundregeln 3.12), Prüfungen grün (lokal und im Container). Vorschlag vom 21.12. als
   übernommen eingetragen; Gegenprobe: keine Knöpfe in `index.html`, `status.js` erzeugt keine, UI-Prüfung 0 Befunde.
+- Fassung 50 und 0.3.7 gepusht (d807e03, 21.12.2026): CI und Pages „success“, live 0.3.7 (`status.css` mit
+  Variablen ausgeliefert).
 - Fassung 48–50 übernommen (Grundregeln 3.11), Prüfungen grün (lokal und im Container). 49: eigene CSP-Regel aus
   `AGENTS.md` gestrichen (steht jetzt in den Grundregeln); `ui-pruefung.py` ruft `fene_ui.hilfen()` auf Laptop und
   iPhone (kein „?“ nötig, kein grauer Erklärsatz: `erklaerabsatz` ohne Befund); `durchklicken()` nicht eingebaut –
@@ -28,25 +31,6 @@ Grundregeln: 3.12
   `python3 -X dev -m unittest discover -s gemeinsam/pruefen` ohne ResourceWarning. Sonst nichts zu tun.
 - Fassung 43 übernommen (uv 0.14.0), Prüfungen grün (lokal und im Container): die Statusseite nutzt kein uv
   (kein Image, keine `uv.lock`), nichts zu heben; Playwright unverändert, kein Prüflauf nötig.
-- Fassung 50 und 0.3.7 gepusht (d807e03, 21.12.2026): CI und Pages „success“, live 0.3.7 (`status.css` mit
-  Variablen ausgeliefert).
-- Fassung 42 übernommen, Prüfungen grün (lokal und im Container): `--shm-size=1g` im `docker run` von
-  `tools/ui-pruefung.sh`; kein `--unsafely-treat-insecure-origin-as-secure` (keine Passkeys). Großer Prüflauf mit
-  Playwright 1.66.0: voll 0 Befunde, in zwei Teilen (`parallel.py`, Handy/iPhone und Laptop/groß) 0 Befunde, je
-  20 Fotos – keine Abweichung.
-- Fassung 41 übernommen, Prüfungen grün (lokal und im Container): `tools/ui-pruefung.sh` auf
-  `playwright/python:v1.66.0-noble` und `playwright==1.66.0`, `docs/lizenzen.md` nachgezogen; kein uv, kein Hostname
-  `web` (Seite auf `localhost`). UI-Prüfung 0 Befunde (56 s). Gegenprobe mit eingebautem Fehler: nacheinander und mit
-  `parallel.py` in zwei Teilen dieselben 6 Befunde (Handy und iPhone in allen drei Lagen; mit 1.49 waren es 4).
-- Fassung 39 und 40 übernommen (Grundregeln 3.8), Prüfungen grün (lokal und im Container). 39: neue Regel
-  `versetzt` und `laden()` mit Wiederholung – UI-Prüfung 0 Befunde, nichts unter `ohne`. 40: „Zuletzt erledigt“ auf
-  die letzten Fassungen gekürzt (Älteres in git und im Changelog); dauerhaft Gültiges (eigene Alarme bei
-  UptimeRobot) steht in `AGENTS.md` unter „Aufbau“. Vorschlagsdatei: 3 entschiedene Einträge, keiner offen.
-- Fassung 38 übernommen (Grundregeln 3.7): UI-Prüfung mit `fene_ui.durchgaenge(["gast"], …)` (gemeinsame Größen und
-  `iphone` in WebKit), Teile über `fene_ui.teil()` = Lagen `ruhig`, `lage`, `ausfall`, Seiten über
-  `fene_ui.laden()`; `tools/ui-pruefung.sh` gibt `ROLLEN`, `GROESSEN`, `TEIL` an den Container. Gegenprobe mit
-  eingebautem Fehler: nacheinander und mit `parallel.py` in zwei Teilen dieselben 4 Befunde.
-- 0.3.6 live (14.12.2026): Neu laden nur bei sichtbarer Seite (Regel „Leerlauf“).
 
 ## Letzte Durchsicht
 2026-12-13: 1 Befund behoben (reine Doku-Commits starteten die CI; jetzt `docs/**` in `paths-ignore`), 2 kleine
