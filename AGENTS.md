@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.11 (21.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.12 (21.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -244,6 +244,9 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
 - Die Prüfung braucht kein `workflow_call` und keine Release-Bedingung; `paths-ignore` für Daten, die Abläufe selbst
   schreiben.
 - Entfällt: Backend, Datenbank, Alembic, Images und Signaturen, Ausführer und Werkzeug, Anmeldung, Sicherung.
+- „Listen“ gilt erst für Listen, die Besucher bedienen, oder die über eine Bildschirmseite wachsen; kurze, nach Zeit
+  geordnete Listen brauchen weder Suche noch Sortieren. `durchklicken()` entfällt, solange die Seite keine Knöpfe hat
+  (`button`, `a.btn`, `[role=button]`, auch keine vom Skript erzeugten); die UI-Prüfung bleibt Pflicht.
 - Kein Hinweis auf GitHub oder das Konto in der Seite; Schriften selbst ausgeliefert; im Repo keine Kunden- oder
   Instanznamen (Adressen nur als Repo-Geheimnis).
 - Erscheinungsbild „Feneberg IT“ (Zeichen „fe“, Inter und Space Grotesk, gebrochenes Weiß, Grünschwarz, dunkles Grün).

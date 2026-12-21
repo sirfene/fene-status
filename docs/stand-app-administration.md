@@ -1,12 +1,14 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-21
-Fassung: 50
-Grundregeln: 3.11
+Fassung: 51
+Grundregeln: 3.12
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 51 übernommen (Grundregeln 3.12), Prüfungen grün (lokal und im Container). Vorschlag vom 21.12. als
+  übernommen eingetragen; Gegenprobe: keine Knöpfe in `index.html`, `status.js` erzeugt keine, UI-Prüfung 0 Befunde.
 - Fassung 48–50 übernommen (Grundregeln 3.11), Prüfungen grün (lokal und im Container). 49: eigene CSP-Regel aus
   `AGENTS.md` gestrichen (steht jetzt in den Grundregeln); `ui-pruefung.py` ruft `fene_ui.hilfen()` auf Laptop und
   iPhone (kein „?“ nötig, kein grauer Erklärsatz: `erklaerabsatz` ohne Befund); `durchklicken()` nicht eingebaut –

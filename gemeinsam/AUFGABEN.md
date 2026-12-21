@@ -5,6 +5,14 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 51 (21.12.2026, Statische Apps: „Listen“ und `durchklicken()`)
+Anlass: Vorschlag der Statusseite vom 21.12. (Entscheidung des Betreibers 21.12.). Grundregeln 3.12, Abschnitt
+„Statische Apps (E45)“: „Listen“ erst für bedienbare oder über eine Bildschirmseite wachsende Listen;
+`durchklicken()` entfällt, solange die Seite keine Knöpfe hat.
+- **Statusseite:** Vorschlag als `Stand: übernommen in Fassung 51` eintragen; Gegenprobe: keine Knöpfe in
+  `index.html`, `status.js` erzeugt keine; UI-Prüfung 0 Befunde.
+- **Alle anderen:** nichts zu tun außer holen (der Vermerk der Grundregeln wird 3.12).
+
 ## Fassung 50 (21.12.2026, Köder global ausblenden; Protokoll; Rückfragen)
 Anlass: die drei zurückgestellten Punkte des Regelabgleichs, geprüft im Code der Apps (Entscheidung des Betreibers
 21.12.). Grundregeln 3.11 („Köder“, neu „Protokoll“ und „Rückfragen nur vor nicht Umkehrbarem“), `DURCHSICHT.md`

@@ -63,7 +63,8 @@ Commit oder Version). Gegenprobe: in diesem Repo `--zeigen` mit Stand `0.3.3` �
 änderten `index.html` oder `status.js`).
 
 ## 2026-12-21 – „Listen“ und `durchklicken()` für Seiten ohne Bedienung
-Stand: offen
+Stand: übernommen in Fassung 51 (Grundregeln 3.12); Gegenprobe ok: keine Knöpfe in `index.html`, `status.js`
+erzeugt keine, UI-Prüfung 0 Befunde
 Betrifft: Grundregeln 3.11 „Listen“ und „Oberflächen-Prüfung“ (`fene_ui.durchklicken`), Abschnitt „Statische Apps (E45)“
 Anlass: Fassung 49/50 in der Statusseite. Die Seite hat keine Knöpfe (nur Verweise), `durchklicken()` hätte nichts zu
 klicken. Ihre Listen (zwei Dienste, Wartungen, Meldungen der letzten 90 Tage) sind kurz und nach Zeit geordnet; Suche
