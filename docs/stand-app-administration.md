@@ -9,6 +9,7 @@ Grundregeln: 3.16
 ## Zuletzt erledigt
 - Version 0.3.8: vergangene Meldungen ab der sechsten eingeklappt („Ältere Meldungen (n)“, `details`, kein Knopf –
   `durchklicken()` entfällt weiter); UI-Prüfung prüft es (Gegenprobe 2 Befunde), 0 Befunde, Prüfungen grün.
+  Gepusht (6cadb6d, 21.12.2026): CI und Pages „success“, live 0.3.8.
 - Fassung 56 übernommen (nur holen) und gepusht (6c8f454): CI und Pages „success“, UI-Prüfung 0 Befunde.
 - Fassung 53–55 übernommen (Grundregeln 3.16), Prüfungen grün (lokal und im Container). 53: Playwright-Container
   hängt das Repo samt `tools/` nur lesend ein, schreibbar nur `tools/shots`; kein Werkzeug, keine Images. 54:
