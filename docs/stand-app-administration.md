@@ -26,9 +26,8 @@ Grundregeln: 3.11
   `python3 -X dev -m unittest discover -s gemeinsam/pruefen` ohne ResourceWarning. Sonst nichts zu tun.
 - Fassung 43 übernommen (uv 0.14.0), Prüfungen grün (lokal und im Container): die Statusseite nutzt kein uv
   (kein Image, keine `uv.lock`), nichts zu heben; Playwright unverändert, kein Prüflauf nötig.
-- Fassung 46 und 47 gepusht (1211010, 20.12.2026): CI und Pages „success“, Seite unverändert 0.3.6. `holen.sh`
-  hatte schon 47 geholt; Commit und Stand nannten nur 46. 47 (`FENE_NUR_PRUEFEN`, `auftraege.json`): nichts zu tun,
-  kein Werkzeug.
+- Fassung 50 und 0.3.7 gepusht (d807e03, 21.12.2026): CI und Pages „success“, live 0.3.7 (`status.css` mit
+  Variablen ausgeliefert).
 - Fassung 42 übernommen, Prüfungen grün (lokal und im Container): `--shm-size=1g` im `docker run` von
   `tools/ui-pruefung.sh`; kein `--unsafely-treat-insecure-origin-as-secure` (keine Passkeys). Großer Prüflauf mit
   Playwright 1.66.0: voll 0 Befunde, in zwei Teilen (`parallel.py`, Handy/iPhone und Laptop/groß) 0 Befunde, je
