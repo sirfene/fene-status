@@ -8,7 +8,7 @@ Grundregeln: 3.16
 
 ## Zuletzt erledigt
 - Fassung 56 übernommen (nur holen), Prüfungen grün (lokal und im Container), UI-Prüfung 0 Befunde.
-- Fassung 55 gepusht (88ee615, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
+- Fassung 56 gepusht (6c8f454, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 53–55 übernommen (Grundregeln 3.16), Prüfungen grün (lokal und im Container). 53: Playwright-Container
   hängt das Repo samt `tools/` nur lesend ein, schreibbar nur `tools/shots`; kein Werkzeug, keine Images. 54:
   `AGENTS.md` ohne Doppeltes (eigene Regeln: Anrede, lokal ansehen, UI-Prüfung). 55: `wahlprobe()` hat nichts zu
