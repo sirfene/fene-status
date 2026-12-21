@@ -7,10 +7,10 @@ Grundregeln: 3.13
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 52 gepusht (c9e59a8, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 52 übernommen (Grundregeln 3.13), Prüfungen grün (lokal und im Container). Listen gegen die Ausnahmen
   geprüft: Dienste, Wartungen, Meldungen bleiben kurz und nach Zeit geordnet – keine Suche, kein Sortieren.
   UI-Prüfung mit den geänderten `hilfen()` und `erklaerabsatz` 0 Befunde.
-- Fassung 51 gepusht (fe8f603, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 51 übernommen (Grundregeln 3.12), Prüfungen grün (lokal und im Container). Vorschlag vom 21.12. als
   übernommen eingetragen; Gegenprobe: keine Knöpfe in `index.html`, `status.js` erzeugt keine, UI-Prüfung 0 Befunde.
 - Fassung 50 und 0.3.7 gepusht (d807e03, 21.12.2026): CI und Pages „success“, live 0.3.7 (`status.css` mit
