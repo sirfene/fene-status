@@ -7,7 +7,7 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 ## [Unveröffentlicht]
 
 ### Entwicklung
-- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 52 (Grundregeln 3.13).
+- **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 55 (Grundregeln 3.16).
 
 ## [0.3.7] – 2026-12-21
 

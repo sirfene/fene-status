@@ -331,3 +331,93 @@ def _leer_abschicken(page, leisten, ereignisse, anfragen, melde, kurz, warte_ms)
     for e in ereignisse:
         if e.startswith(("HTTP 5", "JS")):
             melde(f"Leer abgeschickt: {e[:140]}", kurz)
+
+
+# Wahlprobe: bewirkt jede Wahl etwas? (Fassung 55, Vorschlag Gschafft 21.12.2026: „Balken“ zeigte bei zwei Kacheln
+# dasselbe wie „Liste“; durchklicken() sah es nicht, weil der Knopf selbst ja wirkt.) Ändert nichts Gespeichertes,
+# solange die Wahl nur die Ansicht betrifft; Wahlen in Leisten („Übernehmen“) prüft jede App selbst.
+WAHL_KNOEPFE = "button[aria-pressed]:visible, [role=radio]:visible"
+WAHL_NIE = re.compile(r"sortier", re.I)  # bei wenigen Daten kann die Reihenfolge zufällig gleich sein
+_WAHL_ANZAHL = re.compile(r"\((\d+)\)\s*$")  # Filter mit gleicher Anzahl: gleiches Ergebnis ist richtig
+_WAHL_ZUSTAND = """() => {
+  const m = document.querySelector('main') || document.body;
+  return [...m.querySelectorAll('*')]
+    .filter(e => !e.closest('[role=dialog], [data-hilfe-text], [data-wahl]') && e.checkVisibility())
+    .map(e => e.tagName + '.' + (typeof e.className === 'string' ? e.className : '')
+      + (e.style && e.style.width ? '~' + e.style.width : '') + (e.children.length ? '' : ':' + e.textContent.trim()))
+    .join('|');
+}"""
+_WAHL_TITEL = """e => { const l = e.querySelector(':scope > legend') || (e.labels && e.labels[0]);
+  const by = e.getAttribute('aria-labelledby'), b = by && document.getElementById(by);
+  // umschließendes label: nur sein eigener Text, nicht die Möglichkeiten des Felds darin
+  const t = l && (l.contains(e) ? [...l.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ')
+                                : l.innerText);
+  return ((t && t.trim()) || e.getAttribute('aria-label') || (b && b.innerText) || '?').trim() }"""
+
+
+def wahlprobe(page, laden, ort: str = "", ohne: str = "[role=dialog]", warte_ms: int = 250) -> list:
+    """Je Gruppe von Wahlknöpfen (`fieldset` oder `[role=radiogroup]` mit mindestens zwei `aria-pressed`- bzw.
+    `role=radio`-Knöpfen) und je Auswahlfeld außerhalb von `ohne` jede Möglichkeit wählen und den sichtbaren Inhalt
+    ohne die Gruppe festhalten. Wahlknöpfe: zwei mit gleichem Ergebnis sind ein Befund; Auswahlfelder: nur, wenn alle
+    gleich aussehen (ihre Möglichkeiten zeigen in Demo-Daten auch mal zufällig dasselbe), ohne die Möglichkeit mit
+    leerem Wert („Alle“ eines Filters). Ausgenommen: Sortieren
+    (`WAHL_NIE`), Gruppen mit `data-wahl-ziel` (wählen, *was* bearbeitet wird). Ergebnis: Befunde
+    {regel: "wahl", kind: "Wahl ohne Wirkung", text}."""
+    befunde: list = []
+
+    def melde(text: str) -> None:
+        befunde.append({"regel": "wahl", "kind": "Wahl ohne Wirkung", "text": f"{ort}: {text}" if ort else text})
+
+    def warte() -> None:
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(warte_ms)
+
+    def gruppen() -> list:
+        out = []
+        for g in page.locator("fieldset:visible, [role=radiogroup]:visible").all():
+            if g.evaluate(f"(e, o) => !!e.closest(o)", ohne) or g.get_attribute("data-wahl-ziel") is not None:
+                continue
+            if g.locator(WAHL_KNOEPFE).count() >= 2 and not WAHL_NIE.search(titel := g.evaluate(_WAHL_TITEL)):
+                out.append((g, " ".join(titel.split())[:40]))
+        return out
+
+    laden()
+    for n in range(len(gruppen())):
+        laden()
+        alle = gruppen()
+        if n >= len(alle):
+            break
+        g, titel = alle[n]
+        g.evaluate("e => e.setAttribute('data-wahl', '')")
+        ergebnisse = []
+        for k in g.locator(WAHL_KNOEPFE).all()[:8]:
+            name = _name(k)
+            k.click()
+            warte()
+            ergebnisse.append((name, page.evaluate(_WAHL_ZUSTAND)))
+        for i, (a, za) in enumerate(ergebnisse):
+            for b, zb in ergebnisse[i + 1 :]:
+                ca, cb = _WAHL_ANZAHL.search(a), _WAHL_ANZAHL.search(b)
+                if za == zb and not (ca and cb and ca.group(1) == cb.group(1)):
+                    melde(f"„{titel}“: „{a}“ und „{b}“ zeigen dasselbe")
+    laden()
+    for n in range(page.locator("select:visible").count()):
+        laden()
+        s = page.locator("select:visible").nth(n)
+        if not s.count() or s.evaluate("(e, o) => !!e.closest(o)", ohne) or s.get_attribute("data-wahl-ziel") is not None:
+            continue
+        titel = " ".join(s.evaluate(_WAHL_TITEL).split())[:40]
+        if WAHL_NIE.search(titel):
+            continue
+        s.evaluate("e => e.setAttribute('data-wahl', '')")
+        ergebnisse = []
+        werte = s.locator("option").evaluate_all("l => l.map(o => [o.value, o.textContent.trim()])")[:6]
+        for wert, text in werte:
+            s.select_option(wert)
+            warte()
+            ergebnisse.append((text, page.evaluate(_WAHL_ZUSTAND)))
+        # „Alle“ (leerer Wert) eines Filters zählt nicht: liegen alle Daten im einzigen Wert, ist gleich richtig
+        ergebnisse = [e for e, (wert, _) in zip(ergebnisse, werte) if wert != ""] if len(werte) > 1 else ergebnisse
+        if len(ergebnisse) > 1 and len({z for _, z in ergebnisse}) == 1:
+            melde(f"„{titel}“: alle {len(ergebnisse)} Möglichkeiten zeigen dasselbe")
+    return befunde

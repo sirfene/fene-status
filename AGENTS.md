@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.13 (21.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.16 (21.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -146,7 +146,8 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   E52, E54) – wer ein Release gebaut hat, sagt ihm das.
 - **Deploy** nur über „Update“ in der App-Administration (`<werkzeug> deploy <version>`), nie auf dem Server bauen.
   `deploy` sichert vorher mindestens lokal (`stack.md` 8) und prüft die Signaturen der Images
-  (`gemeinsam/release/signatur-pruefen.sh`, E39; Exit 1 bricht ohne Änderung ab, Exit 3 warnt). Notweg ohne Actions:
+  (`gemeinsam/release/signatur-pruefen.sh`, E39; Exit 1 bricht ohne Änderung ab, Exit 3 warnt) und vergleicht nach
+  dem Pull, ob genau der geprüfte Digest lokal liegt (sonst Abbruch ohne Änderung). Notweg ohne Actions:
   `tools/images-notweg.sh`.
 - **Sicherung** nach `sicherung.md`: nachts vollständig und verschlüsselt außer Haus, stündlich in der
   Hauptnutzungszeit, Zugang ohne Löschrecht, jeder Lauf in den Kennzahlen.
@@ -182,21 +183,18 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   eine Leiste (von rechts, am Handy ganze Breite oder Blatt von unten, `role="dialog"`), nie ein Formular über, in
   oder unter der Zeile. Neues über den Hauptknopf rechts im Titel. Viele Felder oder mehrere Schritte dürfen auf
   eine eigene Seite. Die eigene UI-Prüfung klickt je Liste „Ändern“ bzw. „Mehr …“ und erwartet die Leiste.
-- **Listen:** jede Liste durchsuchbar und sortierbar – Tabellen über die Spaltenüberschrift (`aria-sort`),
-  Karten-Listen über ein Auswahlfeld. Reihenfolge: Titel mit Hauptknopf, Suche, Bedienelemente, Liste; mehr als drei
-  Bedienelemente stehen in beschrifteten Gruppen (z. B. „Filtern“, „Sortieren“). Ausnahmen (Vorschlag Pultnachbar
-  21.12.2026): Ist die Reihenfolge selbst der Inhalt (Ablauf, Programm, Verlauf, Partitur), wird nicht sortiert. Bleibt
-  eine Liste von Natur aus kurz (etwa 20 Einträge) und wächst nicht mit der Nutzung, braucht sie weder Suche noch
-  Sortieren; was mit der Nutzung wächst (Archiv, Personen, Belege), braucht beides, auch wenn es heute kurz ist.
-- **Erklärungen hinter „?“** (Vorschlag Gschafft 20.12.2026): Was ein Feld, Knopf oder Begriff bedeutet, steht nicht
-  als grauer Satz auf der Seite, sondern hinter einem „?“ daneben. Es öffnet per Klick oder Tippen, schließt mit Esc
-  (nur die Erklärung, nicht die Leiste darum) und mit einem Tippen daneben, nie beim Darüberfahren (kein `title` als
-  Erklärung); Trefferfläche 44 px, immer nur eine offen. Text: höchstens drei kurze Sätze plus Beispiel, Begriffe wie
-  in der Oberfläche; eine Einrichtungsanleitung darf als nummerierte Schritte folgen. Alle Texte zentral an einer
-  Stelle, ein Test prüft: jedes „?“ hat einen Text, jeder Text wird benutzt. Sichtbar bleibt, was gerade gilt:
-  Zustände, Werte, Warnungen, Kurzregeln am Feld; Karten zeigen nur Zustand, Werte und was jetzt zu tun ist, höchstens
-  eine kurze Hinweiszeile. Vertrag für die Prüfung: Knopf mit `data-hilfe`, `aria-expanded` und Namen, die offene
-  Erklärung mit `data-hilfe-text`.
+- **Listen:** durchsuchbar und sortierbar – Tabellen über die Spaltenüberschrift (`aria-sort`), Karten-Listen über
+  ein Auswahlfeld. Reihenfolge: Titel mit Hauptknopf, Suche, Bedienelemente, Liste; mehr als drei Bedienelemente in
+  beschrifteten Gruppen („Filtern“, „Sortieren“). Ausnahmen: Ist die Reihenfolge der Inhalt (Ablauf, Programm,
+  Verlauf), wird nicht sortiert; was von Natur aus kurz bleibt (etwa 20 Einträge), braucht weder Suche noch
+  Sortieren. Was mit der Nutzung wächst (Archiv, Personen, Belege), braucht beides, auch wenn es heute kurz ist.
+- **Erklärungen hinter „?“:** Was ein Feld, Knopf oder Begriff bedeutet, steht hinter einem „?“ daneben, nicht als
+  grauer Satz auf der Seite. Öffnet per Klick oder Tippen, schließt mit Esc (nur die Erklärung, nicht die Leiste
+  darum) und beim Tippen daneben, nie beim Darüberfahren (kein `title`); Trefferfläche 44 px, nur eine offen. Text:
+  höchstens drei kurze Sätze plus Beispiel, danach dürfen nummerierte Einrichtungsschritte folgen; alle Texte an
+  einer Stelle, ein Test prüft, dass jedes „?“ einen Text hat und jeder Text benutzt wird. Sichtbar bleibt, was
+  gerade gilt: Karten zeigen nur Zustand, Werte und was jetzt zu tun ist, höchstens eine kurze Hinweiszeile.
+  Vertrag für die Prüfung: Knopf mit `data-hilfe`, `aria-expanded` und Namen, offene Erklärung mit `data-hilfe-text`.
 - **Nur Menschenlesbares** (in den Apps, nicht in der App-Administration): keine Datenbank-Ids, Dateinamen,
   Importkennungen oder Felder, die nur die Technik braucht; Namen statt Nummern, auch im Protokoll. Erlaubt sind
   Nummern, die Menschen benutzen (Rechnungs-, Startnummer).
@@ -209,12 +207,12 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
   Prüflauf aller Seiten nach Umfang der Änderung: gemeinsame Teile der Oberfläche (`ui_gemeinsam`) über 50 Zeilen,
   Umbau über 800 Zeilen, neues Playwright, spätestens nach 10 Releases mit Oberflächenänderung oder 60 Tagen
   (`gemeinsam/ui/ui_zaehler.py` erinnert beim Sitzungsstart und nennt den Grund; danach `--erledigt`, Stand
-  committen). Je Release gezielt: alle Seiten mit `ui-pruefung.py`, dazu Klicks auf geänderte Knöpfe und Dialoge.
-  Je Seite auch `fene_ui.hilfen(page, ort, touch)` (jedes „?“; nur Laptop und iPhone, die anderen Größen bringen
-  nichts Neues) und vor dem Release `fene_ui.durchklicken(page,
-  laden, ort)`: wirkt jeder Knopf sichtbar, ohne JS-Fehler und 4xx/5xx, meldet ein leer abgeschicktes Formular
-  etwas? Größere Umgestaltungen erst als optischen Vorschlag zeigen und freigeben lassen. Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-
-  Container mit `--ulimit core=0` (`test_browser.py`), Touch-Läufe mit `has_touch=True`. Im Container zuerst
+  committen). Je Release gezielt: alle Seiten mit `ui-pruefung.py`, dazu Klicks auf geänderte Knöpfe und Dialoge;
+  je Seite `fene_ui.hilfen(page, ort, touch)` (jedes „?“, nur Laptop und iPhone) und vor dem Release
+  `fene_ui.durchklicken(page, laden, ort)` (wirkt jeder Knopf sichtbar, ohne JS-Fehler und 4xx/5xx, meldet ein leer
+  abgeschicktes Formular etwas?) und `fene_ui.wahlprobe(page, laden, ort)` (zeigt jede Möglichkeit einer Wahl etwas
+  anderes? Wahlen in Leisten mit „Übernehmen“ prüft die App selbst ebenso). Größere Umgestaltungen erst als optischen Vorschlag zeigen und freigeben lassen.
+  Nichts darf abgeschnitten sein, überstehen oder verschoben wirken. Browser-Container mit `--ulimit core=0` (`test_browser.py`), Touch-Läufe mit `has_touch=True`. Im Container zuerst
   `gemeinsam/ui/schriften.sh` (breite Schrift statt der schmalen des Playwright-Images).
   - **Großer Prüflauf in Teilen** (E60): Durchgänge aus `fene_ui.durchgaenge(rollen)` und `fene_ui.teil(name)`
     (Auswahl über `ROLLEN`, `GROESSEN`, `TEIL`), Seiten über `fene_ui.laden(page, url, ort)` aufrufen – eine hängende
@@ -247,9 +245,9 @@ mit gemeinsam gepinnten Aktionen, UI-Prüfung mit `gemeinsam/ui`. Ausgeliefert �
 - Die Prüfung braucht kein `workflow_call` und keine Release-Bedingung; `paths-ignore` für Daten, die Abläufe selbst
   schreiben.
 - Entfällt: Backend, Datenbank, Alembic, Images und Signaturen, Ausführer und Werkzeug, Anmeldung, Sicherung.
-- „Listen“ gilt erst für Listen, die Besucher bedienen, oder die über eine Bildschirmseite wachsen; kurze, nach Zeit
-  geordnete Listen brauchen weder Suche noch Sortieren (wie die Ausnahmen unter „Listen“). `durchklicken()` entfällt, solange die Seite keine Knöpfe hat
-  (`button`, `a.btn`, `[role=button]`, auch keine vom Skript erzeugten); die UI-Prüfung bleibt Pflicht.
+- „Listen“ gilt erst für Listen, die Besucher bedienen oder die über eine Bildschirmseite wachsen. `durchklicken()`
+  entfällt, solange die Seite keine Knöpfe hat (`button`, `a.btn`, `[role=button]`, auch keine vom Skript erzeugten);
+  die UI-Prüfung bleibt Pflicht.
 - Kein Hinweis auf GitHub oder das Konto in der Seite; Schriften selbst ausgeliefert; im Repo keine Kunden- oder
   Instanznamen (Adressen nur als Repo-Geheimnis).
 - Erscheinungsbild „Feneberg IT“ (Zeichen „fe“, Inter und Space Grotesk, gebrochenes Weiß, Grünschwarz, dunkles Grün).

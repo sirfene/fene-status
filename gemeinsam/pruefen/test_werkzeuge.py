@@ -16,6 +16,21 @@ import werkzeuge
 
 
 class Werkzeuge(unittest.TestCase):
+    def test_vorgabe_nur_versionen(self) -> None:
+        """Fassung 53: der Wert landet in Shell-Befehlen aller Apps – nur x.y.z (Gegenprobe mit Injection)."""
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        self.assertEqual(set(werkzeuge.soll()), set(werkzeuge.MUSTER))
+        for falsch in ({"playwright": "1.66.1; rm -rf ~", "uv": "0.14.0"}, {"playwright": "1.66.1"},
+                       {"playwright": "1.66.1", "uv": "0.14.0", "x": "1.0.0"}):  # fmt: skip
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "werkzeuge.json").write_text(json.dumps(falsch))
+                with mock.patch.object(werkzeuge, "GEMEINSAM", Path(d)), self.assertRaises(SystemExit):
+                    werkzeuge.soll()
+
     def test_gegenprobe(self) -> None:
         v = {"playwright": "1.66.0", "uv": "0.13.17"}
         gut = "mcr.microsoft.com/playwright/python:v1.66.0-noble pip install playwright==1.66.0\n" \

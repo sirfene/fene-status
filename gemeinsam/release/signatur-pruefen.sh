@@ -9,6 +9,10 @@
 # Braucht Netz zu ghcr.io und zu Sigstore (rekor.sigstore.dev, tuf-repo-cdn.sigstore.dev).
 # Fassung 33: Steht FENE_RELEASE_IMAGES (vom Ausführer ab 2.3.0, aus der Release-Signatur des Betreibers, E52), muss
 # jedes Image genau mit dem dort genannten Digest kommen – eine neu gebaute gleiche Version wird abgelehnt (Exit 1).
+# Fassung 53 (Sicherheits-Review 21.12.2026): Steht FENE_RELEASE_IMAGES, ist ein fehlendes cosign Exit 1, nicht 3 –
+# sonst entfiel der Vergleich mit dem Digest des Betreibers still. Je Image eine Zeile „Geprüft: <name>@<digest>“:
+# Das Werkzeug holt danach genau diesen Digest bzw. vergleicht nach dem Pull (`docker image inspect` → RepoDigests),
+# sonst könnte jemand den Tag zwischen Prüfung und Pull umsetzen.
 set -eu
 repo="${1:?Aufruf: signatur-pruefen.sh <repo> <image:tag> …}"; shift
 echo "$repo" | grep -Eq '^[a-z0-9][a-z0-9-]{0,60}$' || { echo "Ungültiges Repo" >&2; exit 2; }
@@ -23,24 +27,29 @@ if [ -z "$cosign" ]; then
   if [ -f "$holen" ] && mkdir -p "$(dirname "$eigen")" && sh "$holen" "$eigen" >&2; then
     cosign=$eigen
   else
-    echo "cosign fehlt auf dem Server und ließ sich nicht holen (sudo sh $holen /usr/local/bin/cosign)" >&2; exit 3
+    echo "cosign fehlt auf dem Server und ließ sich nicht holen (sudo sh $holen /usr/local/bin/cosign)" >&2
+    [ -z "${FENE_RELEASE_IMAGES:-}" ] || { echo "Release-Signatur des Betreibers verlangt: ohne cosign kein Update" >&2; exit 1; }
+    exit 3
   fi
 fi
 export TUF_ROOT="${TUF_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/sigstore}"
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
 for img in "$@"; do
   if ! aus=$("$cosign" verify --certificate-oidc-issuer "$FENE_OIDC_ISSUER" \
       --certificate-identity-regexp "^https://github\.com/sirfene/$repo/\.github/workflows/[A-Za-z0-9_.-]+@refs/heads/main$" \
-      "$img" 2>"${TMPDIR:-/tmp}/fene-cosign.$$"); then
-    echo "Signatur ungültig oder fehlt: $img" >&2; tail -3 "${TMPDIR:-/tmp}/fene-cosign.$$" >&2; rm -f "${TMPDIR:-/tmp}/fene-cosign.$$"
+      "$img" 2>"$log"); then
+    echo "Signatur ungültig oder fehlt: $img" >&2; tail -3 "$log" >&2
     exit 1
   fi
-  rm -f "${TMPDIR:-/tmp}/fene-cosign.$$"
+  digest=$(printf '%s' "$aus" | grep -Eo '"docker-manifest-digest":"sha256:[0-9a-f]{64}"' | head -1 | cut -d'"' -f4)
+  [ -n "$digest" ] || { echo "Signatur ohne Digest: $img" >&2; exit 1; }
   if [ -n "${FENE_RELEASE_IMAGES:-}" ]; then
-    digest=$(printf '%s' "$aus" | grep -Eo '"docker-manifest-digest":"sha256:[0-9a-f]{64}"' | head -1 | cut -d'"' -f4)
     case " $FENE_RELEASE_IMAGES " in
       *" ${img%:*}@$digest "*) echo "Digest wie vom Betreiber signiert: ${img%:*}@$digest" ;;
-      *) echo "Image ${img%:*} hat Digest ${digest:-?}, der Betreiber hat einen anderen signiert (E52)" >&2; exit 1 ;;
+      *) echo "Image ${img%:*} hat Digest $digest, der Betreiber hat einen anderen signiert (E52)" >&2; exit 1 ;;
     esac
   fi
   echo "Signatur gültig: $img"
+  echo "Geprüft: ${img%:*}@$digest"
 done

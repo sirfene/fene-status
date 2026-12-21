@@ -34,7 +34,7 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `kennzahlen.py` | Vertrag der Kennzahlen: `pruefen(ausgabe)` → Abweichungen (App-Test und Verwaltung, Fassung 33) |
 | `ui/ladezeit.js` | Ladezeit im Browser (LCP, INP, CLS) an die eigene API, Kennzahl `ladezeit` (Fassung 33) |
 | `ui/ui_zaehler.py` | Erinnerung ans große UI-Review nach Umfang seit `tools/ui-review-stand`: `ui_gemeinsam` in `fene-app.json` (globale Stile, App-Gerüst, Router, Grundbausteine) über 50 Zeilen, `ui_pfade` über 800 Zeilen (ohne Tests und `*.d.ts`), neues Playwright, 10 Releases mit Oberflächenänderung oder 60 Tage (SessionStart-Hook, `--zeigen`, `--erledigt`; Fassung 45) |
-| `ui/fene_ui.py` | Aufruf aus Playwright: `regeln(page, optionen)`, `foto(page, pfad, touch)` (stellt die Touch-Nachbildung nach ganzseitigen Fotos wieder her), Prüfgrößen `GROESSEN`; großer Prüflauf in Teilen: `durchgaenge(rollen)`, `teil(name)`, `laden(page, url, ort)` (vorher `about:blank`, einmal wiederholt, dann hängende Seite = Befund); `hilfen(page, ort, touch)` öffnet jedes „?“ (`data-hilfe`/`data-hilfe-text`, Grundregeln 3.10); `durchklicken(page, laden, ort)` klickt jeden Knopf und meldet fehlende Wirkung, Wirkung unter dem Blickfeld, JS-Fehler, 4xx/5xx und still abgeschickte leere Formulare (eigene Nie-Wörter über `nie=`, eigene Leisten über `leisten=`) |
+| `ui/fene_ui.py` | Aufruf aus Playwright: `regeln(page, optionen)`, `foto(page, pfad, touch)` (stellt die Touch-Nachbildung nach ganzseitigen Fotos wieder her), Prüfgrößen `GROESSEN`; großer Prüflauf in Teilen: `durchgaenge(rollen)`, `teil(name)`, `laden(page, url, ort)` (vorher `about:blank`, einmal wiederholt, dann hängende Seite = Befund); `hilfen(page, ort, touch)` öffnet jedes „?“ (`data-hilfe`/`data-hilfe-text`, Grundregeln 3.10); `durchklicken(page, laden, ort)` klickt jeden Knopf und meldet fehlende Wirkung, Wirkung unter dem Blickfeld, JS-Fehler, 4xx/5xx und still abgeschickte leere Formulare (eigene Nie-Wörter über `nie=`, eigene Leisten über `leisten=`); `wahlprobe(page, laden, ort)` wählt je Gruppe von Wahlknöpfen und je Auswahlfeld jede Möglichkeit und meldet „Wahl ohne Wirkung“ (Fassung 55) |
 | `ui/parallel.py` | großer Prüflauf in Teilen gleichzeitig: `python3 gemeinsam/ui/parallel.py [--hoechstens N] "ROLLEN=…" … -- <Befehl>`, Ausgabe in der Reihenfolge der Teile, Summe der Befunde; gleichzeitig höchstens 2 × `--kerne` (Demo-Server, Vorgabe 2) und Speicher / 600 MB |
 | `ui/schriften.sh`, `ui/schriften.conf` | im Playwright-Container vor dem Lauf: DejaVu Sans für `system-ui` und `sans-serif` (die Schrift des Images ist zu schmal) |
 
@@ -115,8 +115,11 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
   Version-Commit überspringt, beginnt mit `github.workflow != '<Name>' ||` (sonst überspringt sie sich auch im
   Release-Ablauf, der die Prüfung aufruft).
 - Den Release-Ablauf nach `release/vorlage-release.yml`; im Werkzeug vor dem Umstellen
-  `gemeinsam/release/signatur-pruefen.sh <repo> <images …>` (Exit 1 abbrechen, Exit 3 warnen) und dann die
-  Fähigkeit `signatur`.
+  `gemeinsam/release/signatur-pruefen.sh <repo> <images …>` (Exit 1 abbrechen, Exit 3 warnen; mit
+  `FENE_RELEASE_IMAGES` ist ein fehlendes cosign Exit 1) und dann die Fähigkeit `signatur`. Nach dem Pull vergleichen,
+  ob lokal genau der geprüfte Digest liegt (Zeilen „Geprüft: <name>@<digest>“ gegen `docker image inspect -f
+  '{{range .RepoDigests}}{{println .}}{{end}}'`), sonst abbrechen und nichts umstellen (Fassung 53; Vorbild
+  `wie_geprueft` in `deploy/fa` der Verwaltung).
 - Ihre eigenen Prüfungen und Regeln für alles, was nur sie betrifft.
 
 ## Übernehmen (Grundregel 12, E46)

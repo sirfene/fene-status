@@ -535,6 +535,39 @@ KLICK_ERWARTET = {
 }
 
 
+# fene_ui.wahlprobe() (Fassung 55): je Fall eine Gruppe; erwartet genau diese Befunde
+WAHL_SEITE = """<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body><main>
+<p id="o">-</p><p id="p">-</p>
+<fieldset><legend>Darstellung</legend><button aria-pressed="true" onclick="o.textContent='balken'">Balken</button>
+<button aria-pressed="false" onclick="o.textContent='liste'">Liste</button></fieldset>
+<fieldset><legend>Kaputt</legend><button aria-pressed="true" onclick="p.textContent='x'">A</button>
+<button aria-pressed="false" onclick="p.textContent='x'">B</button></fieldset>
+<fieldset><legend>Sortieren</legend><button aria-pressed="true">Name</button><button aria-pressed="false">Datum</button></fieldset>
+<fieldset data-wahl-ziel><legend>Vorlage</legend><button aria-pressed="true">Büro</button><button aria-pressed="false">Bauhof</button></fieldset>
+<fieldset><legend>Filter</legend><button aria-pressed="true">Offen (2)</button><button aria-pressed="false">Erledigt (2)</button></fieldset>
+<div role="radiogroup" aria-label="Zeitraum"><button role="radio" aria-checked="true">Monat</button><button role="radio" aria-checked="false">Jahr</button></div>
+<label>Bereich <select><option>A</option><option>B</option></select></label>
+<label>Jahr <select><option value="">Alle Jahre</option><option>2026</option></select></label>
+<label>Ansicht <select onchange="o.textContent=this.value"><option>eins</option><option>zwei</option></select></label>
+<div role="dialog" aria-label="Leiste"><label>In der Leiste <select><option>1</option><option>2</option></select></label></div>
+</main></body></html>"""
+WAHL_ERWARTET = {"„Kaputt“: „A“ und „B“ zeigen dasselbe", "„Zeitraum“: „Monat“ und „Jahr“ zeigen dasselbe",
+                 "„Bereich“: alle 2 Möglichkeiten zeigen dasselbe"}  # fmt: skip
+
+
+def wahl_probe(browser) -> list:
+    page = browser.new_page(viewport=WIDE)
+    page.route("http://probe.test/wahl", lambda r: r.fulfill(content_type="text/html", body=WAHL_SEITE))
+
+    def laden() -> None:
+        page.goto("about:blank")
+        page.goto("http://probe.test/wahl")
+
+    got = {b["text"] for b in fene_ui.wahlprobe(page, laden, warte_ms=50)}
+    page.close()
+    return [] if got == WAHL_ERWARTET else [f"wahlprobe: erwartet {sorted(WAHL_ERWARTET)}, gemeldet {sorted(got)}"]
+
+
 def klick_probe(browser) -> list:
     page = browser.new_page(viewport=WIDE)
     page.route("http://probe.test/seite", lambda r: r.fulfill(content_type="text/html", body=KLICK_SEITE))
@@ -590,6 +623,7 @@ def main() -> int:
                     bad.append(f"{engine.name:8} hilfen „{fehler or 'sauber'}“: erwartet {sorted(want)}, gemeldet {sorted(got)}")
                 page.close()
             bad += [f"{engine.name:8} {b}" for b in klick_probe(browser)]
+            bad += [f"{engine.name:8} {b}" for b in wahl_probe(browser)]
             # Touch bleibt nach ganzseitigem Foto über fene_ui.foto (Vorschlag Gschafft 10.12.: Chromium verliert sie)
             page = browser.new_page(viewport=PHONE, has_touch=True)
             page.set_content(BASE.format(head="", body="<p>Touch</p>" * 200))

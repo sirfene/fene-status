@@ -1,12 +1,16 @@
 # Stand für die App-Administration
 Aktualisiert: 2026-12-21
-Fassung: 52
-Grundregeln: 3.13
+Fassung: 55
+Grundregeln: 3.16
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 53–55 übernommen (Grundregeln 3.16), Prüfungen grün (lokal und im Container). 53: Playwright-Container
+  hängt das Repo samt `tools/` nur lesend ein, schreibbar nur `tools/shots`; kein Werkzeug, keine Images. 54:
+  `AGENTS.md` ohne Doppeltes (eigene Regeln: Anrede, lokal ansehen, UI-Prüfung). 55: `wahlprobe()` hat nichts zu
+  prüfen – keine Wahlknöpfe, Auswahlfelder oder `fieldset` in `index.html`/`status.js`. UI-Prüfung 0 Befunde.
 - Fassung 52 gepusht (c9e59a8, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
 - Fassung 52 übernommen (Grundregeln 3.13), Prüfungen grün (lokal und im Container). Listen gegen die Ausnahmen
   geprüft: Dienste, Wartungen, Meldungen bleiben kurz und nach Zeit geordnet – keine Suche, kein Sortieren.

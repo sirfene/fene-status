@@ -25,8 +25,19 @@ MUSTER = {
 }
 
 
+VERSION = re.compile(r"\d+\.\d+\.\d+")
+
+
 def soll() -> dict[str, str]:
-    return json.loads((GEMEINSAM / "werkzeuge.json").read_text(encoding="utf-8"))
+    """Vorgabe; nur Werkzeuge aus MUSTER und nur x.y.z (Fassung 53, Sicherheits-Review 21.12.2026: der Wert landet
+    in Dockerfiles, CI und Shell-Befehlen aller Apps – ein Tippfehler wäre dort eine Shell-Injection)."""
+    v = json.loads((GEMEINSAM / "werkzeuge.json").read_text(encoding="utf-8"))
+    if not isinstance(v, dict) or set(v) != set(MUSTER):
+        raise SystemExit(f"werkzeuge.json: genau {sorted(MUSTER)} erwartet")
+    for name, version in v.items():
+        if not isinstance(version, str) or not VERSION.fullmatch(version):
+            raise SystemExit(f"werkzeuge.json: {name} {version!r} ist keine Version x.y.z")
+    return v
 
 
 def abweichungen(text: str, vorgabe: dict[str, str]) -> list[str]:
