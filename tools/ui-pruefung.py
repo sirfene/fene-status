@@ -70,6 +70,11 @@ LAGE_ISSUES = [
     stoerung("🟨 Gschafft has degraded performance", "gschafft", 0.05, None),
     stoerung("🟥 Pultnachbar is down", "pultnachbar", 40, 35),
     stoerung("🟥 Gschafft is down", "gschafft", 75, 1500),
+    # genug für mehr als SICHTBAR (5) vergangene Meldungen, damit „Ältere Meldungen“ erscheint
+    stoerung("🟨 Pultnachbar has degraded performance", "pultnachbar", 20, 10),
+    stoerung("🟥 Gschafft is down", "gschafft", 30, 5),
+    stoerung("🟨 Gschafft has degraded performance", "gschafft", 55, 20),
+    stoerung("🟥 Pultnachbar is down", "pultnachbar", 120, 30),  # älter als 90 Tage: ausgeblendet
 ]
 LAGE_YML = {
     "pultnachbar": {"status": "down", "responseTime": 0},
@@ -115,6 +120,26 @@ def optionen(js_groesse: str, touch: bool) -> dict:
             "oben": ".kopf"}
 
 
+def meldungen_pruefen(page, lage: str) -> list[str]:
+    """Vergangene Meldungen: die neuesten 5 offen, ältere eingeklappt (zum Prüfen aufgeklappt), nichts über 90 Tage."""
+    if lage == "ruhig":
+        return []
+    offen = page.locator("#meldungen-liste > .eintrag").count()
+    zu = page.locator("#meldungen-liste > details.mehr .eintrag").count()
+    gesamt = 8  # 7 Störungen und 1 Wartung in 90 Tagen
+    f = []
+    if (offen, zu) != (5, gesamt - 5):
+        f.append(f"Meldungen: {offen} offen und {zu} eingeklappt statt 5 und {gesamt - 5}")
+    if page.locator("#meldungen-liste summary").count() != 1:
+        return f + ["Meldungen: kein Aufklapper „Ältere Meldungen“"]
+    if page.inner_text("#meldungen-liste summary") != f"Ältere Meldungen ({gesamt - 5})":
+        f.append("Meldungen: Aufklapper falsch beschriftet")
+    page.click("#meldungen-liste summary")
+    if not page.locator("#meldungen-liste > details.mehr .eintrag").last.is_visible():
+        f.append("Meldungen: Aufklappen zeigt die älteren nicht")
+    return f
+
+
 def main() -> int:
     befunde: list[str] = []
     with sync_playwright() as p:
@@ -148,6 +173,7 @@ def main() -> int:
                                     "ausfall": "Störung: Pultnachbar"}[lage]
                         if lage != "ruhig" and titel != erwartet:
                             fehler.append(f"Gesamtzustand „{titel}“ statt „{erwartet}“")
+                        fehler.extend(meldungen_pruefen(page, lage))
                     pruefen = fene_ui.regeln(page, optionen(js_groesse, touch))
                     if groesse in ("laptop", "iphone"):  # jedes „?“ (heute keins); andere Größen bringen nichts Neues
                         pruefen += fene_ui.hilfen(page, stelle, touch)

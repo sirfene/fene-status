@@ -6,7 +6,11 @@ jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
 ## [Unveröffentlicht]
 
+### Oberfläche
+- **Geändert:** Von den vergangenen Meldungen sind die neuesten fünf zu sehen, ältere lassen sich aufklappen.
+
 ### Entwicklung
+- **Neu:** Die Oberflächen-Prüfung prüft das Einklappen älterer Meldungen.
 - **Geändert:** Gemeinsame Teile der Fene-Apps auf Fassung 56 (Grundregeln 3.16).
 
 ## [0.3.7] – 2026-12-21

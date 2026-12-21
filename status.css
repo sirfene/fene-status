@@ -88,6 +88,8 @@ article.wartung .titel { font-weight: 600; color: var(--tinte); }
 .eintrag p { margin: 0; }
 .eintrag .titel { font-weight: 600; }
 .eintrag .zeit { margin-top: 2px; font-size: 15px; color: var(--tinte-2); }
+.mehr summary { min-height: 44px; padding: 12px 28px; cursor: pointer; font-weight: 600; color: var(--gruen); }
+.mehr[open] summary { border-bottom: 1px solid var(--linie-2); }
 
 .fuss { border-top: 1px solid var(--linie); }
 .fuss-in { padding-top: 24px; padding-bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 14px; color: var(--leise); }
@@ -108,5 +110,6 @@ article.wartung .titel { font-weight: 600; color: var(--tinte); }
   .text h1 { font-size: 28px; hyphens: auto; }
   .dienst, article.wartung { padding: 20px; }
   .liste .eintrag { padding: 16px 20px; }
+  .mehr summary { padding: 12px 20px; }
   .balken { gap: 1px; }
 }

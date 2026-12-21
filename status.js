@@ -7,6 +7,7 @@ const LOKAL = location.hostname === 'localhost';
 const ROH = LOKAL ? '' : `https://raw.githubusercontent.com/${REPO}/main/`;
 const API = LOKAL ? 'probe/issues.json' : `https://api.github.com/repos/${REPO}/issues?state=all&per_page=100`;
 const TAGE = 90;
+const SICHTBAR = 5; // vergangene Meldungen, die ohne Aufklappen zu sehen sind
 const TAG_MS = 86400000;
 
 // Anzeige je App; slug wie Upptime ihn aus dem Namen bildet. Geprüft wird je App eine Instanz (Secret).
@@ -164,13 +165,20 @@ function zeigeMeldungen(m) {
   if (!liste.length) return;
   const ziel = $('#meldungen-liste');
   ziel.replaceChildren();
-  for (const e of liste) {
+  // Die neuesten SICHTBAR offen, ältere eingeklappt
+  let mehr = null;
+  liste.forEach((e, n) => {
     const z = el('div', 'eintrag');
     const links = el('div');
     links.append(el('p', 'titel', e.t), el('p', 'zeit', zeitraum(e.start, e.ende)));
     z.append(links, el('span', `marke-klein ${e.c}`, e.k));
-    ziel.append(z);
-  }
+    if (n === SICHTBAR) {
+      mehr = el('details', 'mehr');
+      mehr.append(el('summary', '', `Ältere Meldungen (${liste.length - SICHTBAR})`));
+      ziel.append(mehr);
+    }
+    (mehr || ziel).append(z);
+  });
 }
 
 function zeigeDienst(d, live, zusammen, m, jetzt) {
