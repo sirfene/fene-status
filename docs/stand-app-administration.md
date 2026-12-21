@@ -7,8 +7,9 @@ Grundregeln: 3.16
 - nichts
 
 ## Zuletzt erledigt
-- Fassung 56 übernommen (nur holen), Prüfungen grün (lokal und im Container), UI-Prüfung 0 Befunde.
-- Fassung 56 gepusht (6c8f454, 21.12.2026): CI und Pages „success“, Seite unverändert 0.3.7.
+- Version 0.3.8: vergangene Meldungen ab der sechsten eingeklappt („Ältere Meldungen (n)“, `details`, kein Knopf –
+  `durchklicken()` entfällt weiter); UI-Prüfung prüft es (Gegenprobe 2 Befunde), 0 Befunde, Prüfungen grün.
+- Fassung 56 übernommen (nur holen) und gepusht (6c8f454): CI und Pages „success“, UI-Prüfung 0 Befunde.
 - Fassung 53–55 übernommen (Grundregeln 3.16), Prüfungen grün (lokal und im Container). 53: Playwright-Container
   hängt das Repo samt `tools/` nur lesend ein, schreibbar nur `tools/shots`; kein Werkzeug, keine Images. 54:
   `AGENTS.md` ohne Doppeltes (eigene Regeln: Anrede, lokal ansehen, UI-Prüfung). 55: `wahlprobe()` hat nichts zu

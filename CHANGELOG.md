@@ -4,7 +4,7 @@ Was sich an der Statusseite `status.feneberg-it.de` getan hat – das Neueste zu
 [Semantic Versioning](https://semver.org/lang/de/). Bereiche: Oberfläche, Betrieb, Entwicklung, Dokumentation;
 jeder Punkt beginnt mit **Neu**, **Geändert** oder **Behoben**.
 
-## [Unveröffentlicht]
+## [0.3.8] – 2026-12-21
 
 ### Oberfläche
 - **Geändert:** Von den vergangenen Meldungen sind die neuesten fünf zu sehen, ältere lassen sich aufklappen.
