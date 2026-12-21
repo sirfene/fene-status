@@ -26,6 +26,10 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
 - `gemeinsam/db/leerlauf.py` gegen die lokal laufende Demo, mit `--werkzeug`, bis „0 Befunde“ (Grundregel
   „Leerlauf“, ab Fassung 28): Worker, Zeitgeber, Healthcheck und Werkzeug kosten ohne Benutzer fast nichts.
 - Listen ohne Abfrage je Zeile (N+1), teure Abrufe der Oberfläche in Abständen nur, wenn sich etwas ändern kann.
+- **Protokoll** (ab Fassung 50): jeder schreibende Endpunkt (POST, PUT, PATCH, DELETE) schreibt über seinen Service
+  einen Protokolleintrag, außer Vorstufen der Anmeldung, Messwerten und eigenen Ansichten; Lücken schließen.
+- **Rückfragen** (ab Fassung 50): jede Bestätigungsfrage ansehen – steht sie vor etwas Umkehrbarem ohne Folgen für
+  Dritte, entfällt sie zugunsten einer Meldung (mit „Rückgängig“, wo es geht). Was entfällt, im Changelog nennen.
 
 ## 4. Sicherheit
 - **ruff S und B fest eingeschaltet** (Python, ab Fassung 24): in `[tool.ruff.lint] select` der App stehen `S` und
@@ -49,6 +53,7 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
   maskierte Texte hineinkommen.
 - **Köder** (ab Fassung 29): Steht jede Instanz mit Köder-Konto da (`KOEDER_KONTEN`), zählt ein Anmeldeversuch damit
   (lokal ausprobieren, `kennzahlen` zeigt `koeder.treffer`)? Netze nach `stack.md` 12: Datenbank ohne Internet.
+  Ist der Köder-Datensatz global ausgeblendet (ab Fassung 50) und sieht ihn nur die Köder-Stelle?
 
 ## 5. Kosten
 - **GitHub Actions:** Minuten des Monats aus den Läufen des Repos schätzen (ohne Abrechnungs-Rechte; `gh` nie um

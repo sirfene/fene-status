@@ -24,6 +24,12 @@ WIDE = {"width": 1366, "height": 850}
 # Regel: (Inhalt von <main>, Optionen, Fenster, zusätzliches <head>)
 CASES = {
     "breite": ('<div style="width:2000px">breit</div>', {}, WIDE, ""),
+    "erklaerabsatz": (
+        '<div class="card" style="width:300px"><p style="font-size:13px">' + "Erklärung in kleiner Schrift. " * 8 + "</p></div>",
+        {},
+        WIDE,
+        "",
+    ),
     "platzhalter": ('<input style="width:80px" placeholder="Ein sehr langer Platzhaltertext">', {}, WIDE, ""),
     "auswahl": ('<select style="width:80px"><option>Eine sehr lange Auswahl</option></select>', {}, WIDE, ""),
     "auswahl-leer": ('<select style="width:200px"><option></option><option>a</option></select>', {}, WIDE, ""),
@@ -384,6 +390,14 @@ EXTRA += [  # Vorschlag Pultnachbar 17.12.: offener modaler Dialog bzw. fixierte
 ]
 EXTRA += [
     (
+        "Text neben: Statusmeldung neben Bedienelement ist kein Erklärtext (kein Fehlalarm)",
+        '<div style="display:grid;grid-template-columns:auto auto;gap:8px"><p role="status" style="margin:0">Lade Noten … 60 %</p><button>Weiter</button></div>',
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+    (
         "Text neben: Legende neben Text ist kein Bedienelement (kein Fehlalarm)",
         '<div style="display:flex;gap:8px"><p style="margin:0">Mittel · Spitze</p><span>Legende</span></div>',
         {},
@@ -392,12 +406,128 @@ EXTRA += [
         set(),
     ),
 ]
+EXTRA += [  # Fassung 49: Trefferfläche eines „?“ ragt über die Überschrift (kein Befund), ein langes Wort daneben schon
+    (
+        "wort: ? mit 44-px-Fläche",
+        '<h3 style="width:120px;margin:0">Titel <button data-hilfe aria-label="Hilfe" '
+        'style="width:44px;height:44px;margin:-11px;padding:0">?</button></h3>',
+        {},
+        WIDE,
+        "",
+        set(),
+    ),
+    (
+        "wort: ? und langes Wort",
+        '<h3 style="width:120px;margin:0">Donaudampfschifffahrtsgesellschaft <button data-hilfe aria-label="Hilfe" '
+        'style="width:44px;height:44px;margin:-11px;padding:0">?</button></h3>',
+        {},
+        WIDE,
+        "",
+        {"wort"},
+    ),
+]
 TOUCH = {"tippziel"}  # Fälle, die einen Touch-Kontext brauchen
 CLEAN = """<div class="card"><h2>Ordentlich</h2>
 <label>Name <input placeholder="Name" style="width:100%"></label>
 <label>Art <select><option>Gerät</option></select></label>
 <p>1 Tag, 2 Tage, 1 Eintrag.</p><button>Speichern</button>
 <input type="search" aria-label="Suchen" style="width:100%"></div>"""
+
+
+# fene_ui.hilfen() (Fassung 49, Vorschlag Gschafft 20.12.): ein „?“-Baustein mit je einem Fehler, sauber gar nichts
+def hilfe_seite(fehler: str = "") -> str:
+    """Zwei „?“ mit Erklärung; fehler schaltet je eine Eigenschaft ab bzw. falsch."""
+    klein = "width:22px;height:22px;min-width:0;min-height:0" if fehler == "klein" else "width:44px;height:44px"
+    links = "calc(100vw - 60px)" if fehler == "rand" else "16px"
+    js = """
+const F = %r;
+document.querySelectorAll('[data-hilfe]').forEach((b, i) => {
+  const t = document.getElementById('t' + i);
+  const auf = () => { if (F !== 'mehrere') document.dispatchEvent(new Event('hilfe-zu'));
+    if (F !== 'zu') { t.hidden = false; if (F !== 'aria') b.setAttribute('aria-expanded', 'true'); } };
+  const zu = () => { t.hidden = true; if (F !== 'aria') b.setAttribute('aria-expanded', 'false'); };
+  b.addEventListener('click', () => (t.hidden ? auf() : zu()));
+  if (F === 'hover') b.addEventListener('mouseenter', auf);
+  document.addEventListener('hilfe-zu', zu);
+  if (F !== 'esc') document.addEventListener('keydown', e => { if (e.key === 'Escape' && !t.hidden) {
+    if (F !== 'leiste') e.stopImmediatePropagation(); zu(); } }, true);
+  if (F !== 'daneben') document.addEventListener('pointerdown', e => {
+    if (!b.contains(e.target) && !(F === 'mehrere' && e.target.closest('[data-hilfe]'))) zu(); }, true);
+});""" % fehler
+    knopf = '<p>Begriff <button data-hilfe aria-expanded="false" aria-label="Was heißt {n}?" style="{k}">?</button></p>'
+    text = '<div id="t{i}" data-hilfe-text hidden style="position:fixed;top:{top}px;left:{l};width:200px">Erklärung</div>'
+    inhalt = "".join(
+        knopf.format(n=n, k=klein) + text.format(i=i, top=200 + 60 * i, l=links) for i, n in enumerate(("A", "B"))
+    )
+    # Leiste von rechts; bei „leiste“ schließt sie mit Esc (wie in den Apps) und die Erklärung lässt Esc durch
+    leiste = (
+        "document.addEventListener('keydown', e => e.key === 'Escape' && document.getElementById('l').remove())"
+        if fehler == "leiste"
+        else ""
+    )
+    return (
+        f'<div id="l" role="dialog" aria-label="Leiste" style="position:fixed;top:0;right:0;width:300px">{inhalt}</div>'
+        f"<script>{js};{leiste}</script>"
+    )
+
+
+HILFEN = {  # fehler: (erwartete Befunde, touch)
+    "": (set(), False),
+    "esc": ({"Schließt nicht mit Esc"}, False),
+    "daneben": ({"Schließt nicht beim Tippen daneben"}, False),
+    "rand": ({"Erklärung ragt aus dem Bildschirm"}, False),
+    "hover": ({"Geht schon beim Darüberfahren auf"}, False),
+    "mehrere": ({"Mehrere Erklärungen offen"}, False),
+    "zu": ({"Geht nicht auf"}, False),
+    "aria": ({"aria-expanded nicht true, solange offen"}, False),
+    "leiste": ({"Esc schließt auch die Leiste"}, False),
+    "klein": ({"Trefferfläche zu klein (22×22)"}, True),
+    " touch": (set(), True),
+}
+
+
+# fene_ui.durchklicken() (Fassung 49): je Knopf ein Fall, erwartet genau diese Befunde und ein übersprungenes „Löschen“
+KLICK_SEITE = """<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body style="margin:0;font:16px sans-serif">
+<button onclick="o.textContent='geändert'">Zeigen</button>
+<button>Nichts</button>
+<button onclick="u.textContent='weit unten'">Unten</button>
+<button onclick="null.x()">Kaputt</button>
+<button onclick="fetch('/api/x')">Laden</button>
+<button onclick="d1.hidden=false">Still</button>
+<button onclick="d2.hidden=false">Gut</button>
+<button onclick="o.remove()">Löschen</button>
+<p id="o">oben</p><div style="height:2000px"></div><p id="u">unten</p>
+<div id="d1" role="dialog" hidden style="position:fixed;top:40px;left:300px"><form onsubmit="event.preventDefault()"><input name="a"><button>OK</button></form></div>
+<div id="d2" role="dialog" hidden style="position:fixed;top:40px;left:300px"><form onsubmit="event.preventDefault();m.hidden=false"><input name="a"><button>OK</button>
+<p id="m" role="alert" hidden>Bitte ausfüllen</p></form></div>
+</body></html>"""
+KLICK_ERWARTET = {
+    ("Keine sichtbare Wirkung", "Nichts"),
+    ("Wirkung nur unterhalb des Blickfelds", "Unten"),
+    ("Leer abgeschickt: keine Meldung, keine Anfrage", "Still"),
+    ("HTTP 500 GET", "Laden"),
+}
+
+
+def klick_probe(browser) -> list:
+    page = browser.new_page(viewport=WIDE)
+    page.route("http://probe.test/seite", lambda r: r.fulfill(content_type="text/html", body=KLICK_SEITE))
+    page.route("http://probe.test/api/x", lambda r: r.fulfill(status=500, body="kaputt"))
+
+    def laden() -> None:
+        page.goto("about:blank")
+        page.goto("http://probe.test/seite")
+
+    befunde, geklickt, uebersprungen = fene_ui.durchklicken(page, laden, "", warte_ms=300)
+    page.close()
+    got = {(b["kind"], b["text"].strip("„“ ")) for b in befunde}
+    js = {g for g in got if g[0].startswith("JS-Fehler") and g[1] == "Kaputt"}
+    bad = []
+    if got - js != KLICK_ERWARTET or len(js) != 1:
+        bad.append(f"durchklicken: erwartet {sorted(KLICK_ERWARTET)} + JS-Fehler „Kaputt“, gemeldet {sorted(got)}")
+    if uebersprungen != 1:
+        bad.append(f"durchklicken: „Löschen“ nicht übersprungen ({uebersprungen})")
+    return bad
 
 
 def main() -> int:
@@ -426,6 +556,14 @@ def main() -> int:
                         f"{engine.name:8} {label}: erwartet {sorted(want) or 'nichts'}, gemeldet {sorted(got) or 'nichts'}"
                     )
                 page.close()
+            for fehler, (want, touch) in HILFEN.items():
+                page = browser.new_page(viewport=PHONE if touch else WIDE, has_touch=touch)
+                page.set_content(BASE.format(head="", body=hilfe_seite(fehler.strip())))
+                got = {f["kind"] for f in fene_ui.hilfen(page, "probe", touch)}
+                if got != want:
+                    bad.append(f"{engine.name:8} hilfen „{fehler or 'sauber'}“: erwartet {sorted(want)}, gemeldet {sorted(got)}")
+                page.close()
+            bad += [f"{engine.name:8} {b}" for b in klick_probe(browser)]
             # Touch bleibt nach ganzseitigem Foto über fene_ui.foto (Vorschlag Gschafft 10.12.: Chromium verliert sie)
             page = browser.new_page(viewport=PHONE, has_touch=True)
             page.set_content(BASE.format(head="", body="<p>Touch</p>" * 200))

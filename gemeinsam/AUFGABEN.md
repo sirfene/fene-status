@@ -5,6 +5,65 @@ Abschnitte, die neuer sind als die bisherige Fassung der App, und übernimmt die
 selbst. Danach: Prüfungen grün, committen „Gemeinsam: Fassung …“, Stand in `docs/stand-app-administration.md`
 eintragen. Push und Release nach Grundregel 11. Das Neueste oben.
 
+## Fassung 50 (21.12.2026, Köder global ausblenden; Protokoll; Rückfragen)
+Anlass: die drei zurückgestellten Punkte des Regelabgleichs, geprüft im Code der Apps (Entscheidung des Betreibers
+21.12.). Grundregeln 3.11 („Köder“, neu „Protokoll“ und „Rückfragen nur vor nicht Umkehrbarem“), `DURCHSICHT.md`
+um Protokoll, Rückfragen und Köder-Ausblendung ergänzt.
+- **Gschafft – erst ab 22.12.** (der Betreiber stellt Gschafft am 21.12. einer Gemeinde vor; bis dahin nur
+  Fassung 49): Köder-Datensatz und -Beschäftigte global ausblenden wie Pultnachbar (`models/users.py`:
+  `do_orm_execute` mit `with_loader_criteria` für `Employee` und `AppUser`, Option `include_decoy` nur in
+  `services/decoy.py` und dort, wo die Anmeldung das Köder-Konto als Treffer erkennen muss, z. B.
+  `auth/service.py`). Danach `decoy.REAL`/`REAL_EMP` an den Abfragen entfernen. Stellen, an denen heute nur der
+  Zufall der Daten schützt (Zählungen je Bereich, `personnel_count`, Namen je Maschine, Versand über
+  `MonthClose`, Einladungen per Adresse), in `tests/test_koeder.py` mit einem Köder prüfen, der Bereich, Maschine
+  und Monatsabschluss hat. Antwort der Anmeldung für das Köder-Konto unverändert (Test).
+- **Pultnachbar:** nichts umzubauen (Vorbild); Durchsicht-Punkte ab der nächsten Durchsicht.
+- **Alle:** Protokoll und Rückfragen in der nächsten Durchsicht (Januar) nach `DURCHSICHT.md`; neue Funktionen
+  fragen ab jetzt nur vor nicht Umkehrbarem.
+
+## Fassung 49 (21.12.2026, Erklärungen hinter „?“; Regelabgleich aller Apps)
+Anlass: Vorschlag Gschafft vom 20.12. („?“ als Grundregel) und Abgleich der eigenen Regeln von Verwaltung,
+Pultnachbar, Gschafft und Statusseite (Entscheidung des Betreibers 21.12.). Grundregeln 3.10, `holen.sh` übernimmt den
+Wortlaut der „Gemeinsamen Regeln“ selbst.
+- Neu in den Grundregeln: harte Regel 13 (keine echten Daten in Repo, Tests, Fotos); bei Stack: Tests rufen nie echte
+  fremde Dienste, Farben nur über Variablen; Regressionsfall für jeden behobenen Fehler; keine fremden Dienste im
+  Browser, CSP nie aufweichen; kleine Änderungen, CI ist ein Job; E59 mit Hauptknopf und Ausnahme „viele Felder →
+  eigene Seite“; „Listen“ (Suche, Sortieren über Spaltenüberschrift bzw. Auswahlfeld, Gruppen ab vier
+  Bedienelementen); „Erklärungen hinter ?“; „Nur Menschenlesbares“ (Apps); „Rückmeldung beim Speichern und Warten“;
+  Oberflächen-Prüfung mit `hilfen()`, `durchklicken()` und optischem Vorschlag; Checkliste: mehrinstanzfähig.
+- `gemeinsam/ui/fene_ui.py`: `hilfen(page, ort, touch)` (Vertrag: Knopf `data-hilfe` mit `aria-expanded` und Namen,
+  offene Erklärung `data-hilfe-text`) und `durchklicken(page, laden, ort)` (Kern der Funktionsprobe der Verwaltung).
+  `ui-regeln.js`: neue Regel `erklaerabsatz` (kleine Schrift, mehr als zwei Zeilen, am Handy drei, in einer Karte
+  oder Leiste); `wort` lässt die Trefferfläche eines „?“ bis 12 px überstehen. Gegenprobe: 30 Regeln, 0 Abweichungen,
+  dazu je Fehlerart des „?“ und des Durchklickens ein Fall.
+- **Alle Apps mit Oberfläche:**
+  1. „?“-Baustein auf den Vertrag umstellen (`data-hilfe`, `data-hilfe-text`, `aria-expanded`), Esc nur für die
+     Erklärung (in der Erfassungsphase abfangen), 44 px Trefferfläche als echte Größe (ein `::after` außerhalb eines
+     Knopfs treffen weder Chromium noch WebKit), kein `title` als Erklärung. In `ui-pruefung.py` je Seite
+     `fene_ui.hilfen(page, ort, touch)` aufrufen, nur in Laptop und iPhone (halbiert die Laufzeit). Test: jedes „?“ hat einen Text, jeder Text wird benutzt.
+  2. Graue Erklärsätze an Feldern hinter „?“ verlegen; die neue Regel `erklaerabsatz` zeigt, wo.
+  3. `fene_ui.durchklicken()` in den großen Prüflauf (eigenen Nachbau ersetzen), Befunde beheben.
+  4. Die übrigen neuen Grundregeln gegen den eigenen Stand prüfen (Listen, E59-Hauptknopf, Farben über Variablen,
+     Fortschritt beim Warten, CSP, keine echten Daten); was dauert, unter „Wartet auf Freigabe“ mit Plan.
+  5. Eigene Regeln in `AGENTS.md`, die jetzt in den Grundregeln stehen, streichen (nicht doppelt führen).
+- **Gschafft:** Vorschlag vom 20.12. als übernommen eintragen; `Erkl.vue` auf den Vertrag umstellen und die eigene
+  Prüfung `help_bubbles` durch `fene_ui.hilfen()` ersetzen. „Listen einheitlich“ und „Mehrinstanzfähig“ stehen jetzt
+  in den Grundregeln.
+- **Pultnachbar:** „?“-Baustein neu (bisher keiner), Erklärsätze dahinter; `tools/ui-durchklicken.py` auf
+  `fene_ui.durchklicken()` umstellen. „Bedienleisten gruppieren“, Fortschritt, Adapter und Regressionsfälle stehen
+  jetzt in den Grundregeln; „Symbole statt Textzeichen“ bleibt eigene Regel.
+- **Statusseite:** übernehmen; die CSP-Regel steht jetzt in den Grundregeln, „?“ nur, falls ein Begriff Erklärung braucht.
+
+## Fassung 48 (20.12.2026, text-neben: Statusmeldungen ausgenommen)
+Anlass: Vorschlag Pultnachbar vom 20.12. (großer Prüflauf mit Playwright 1.66.1: Ladeanzeige des Notenpults
+`<p role="status">` als „Erklärtext neben Bedienelement“ gemeldet). Grundregeln unverändert 3.9.
+- `gemeinsam/ui/ui-regeln.js`, Regel `text-neben`: Absätze in oder mit `role="status"`/`role="alert"` sind
+  Rückmeldung, kein Erklärtext. Gegenprobe `probe.sh` mit Statusmeldung neben einem Knopf (kein Befund; ohne die
+  Ausnahme gemeldet), der Fall aus dem Einrichtungsassistenten wird weiter gefunden: 29 Regeln, 0 Abweichungen.
+- **Pultnachbar:** Übergang in `tools/ui-pruefung.py` (`.pult-loading` unter `ignorieren` für `text-neben`)
+  entfernen; Vorschlag vom 20.12. als übernommen eintragen.
+- **Alle anderen:** nur übernehmen.
+
 ## Fassung 47 (20.12.2026, Werkzeug nimmt an, was die Verwaltung schickt)
 Anlass: Anlegen einer Gemeinde in Gschafft scheiterte an `--art kapelle` (Fassung 45). `test_werkzeug.py` prüfte nur,
 dass das Werkzeug Falsches ablehnt, nicht, dass es die echten Aufrufe der Verwaltung annimmt. Gefährdet ist so alles,

@@ -61,3 +61,14 @@ Vorschlag: Entweder im Abschnitt „Statische Apps“ festhalten, dass `tools/ui
 UI-Prüfung alle Seiten prüft; oder `ui_zaehler.py` zählt ohne Tags die Commits „Version x.y.z: …“ (Stand dann als
 Commit oder Version). Gegenprobe: in diesem Repo `--zeigen` mit Stand `0.3.3` → 0.3.4, 0.3.5, 0.3.6 (alle drei
 änderten `index.html` oder `status.js`).
+
+## 2026-12-21 – „Listen“ und `durchklicken()` für Seiten ohne Bedienung
+Stand: offen
+Betrifft: Grundregeln 3.11 „Listen“ und „Oberflächen-Prüfung“ (`fene_ui.durchklicken`), Abschnitt „Statische Apps (E45)“
+Anlass: Fassung 49/50 in der Statusseite. Die Seite hat keine Knöpfe (nur Verweise), `durchklicken()` hätte nichts zu
+klicken. Ihre Listen (zwei Dienste, Wartungen, Meldungen der letzten 90 Tage) sind kurz und nach Zeit geordnet; Suche
+und Sortieren nach „Listen“ wären dort Ballast für Besucher.
+Vorschlag: Unter „Statische Apps (E45)“ ergänzen: „Listen“ gilt erst ab Listen, die Besucher bedienen oder die über
+eine Bildschirmseite wachsen; `durchklicken()` entfällt, solange die Seite keine Knöpfe hat (`button`, `a.btn`,
+`[role=button]`). Gegenprobe: `grep -c "<button" index.html` und `status.js` erzeugt keine Knöpfe → 0; die
+UI-Prüfung bleibt bei 0 Befunden.

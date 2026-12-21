@@ -17,6 +17,7 @@ gemeinsam/ui/parallel.py startet die Teile gleichzeitig und gibt die Befunde zus
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 REGELN = (Path(__file__).resolve().parent / "ui-regeln.js").read_text(encoding="utf-8")
@@ -83,3 +84,245 @@ def laden(page, url: str, ort: str = "", zeit_ms: int = 30000, versuche: int = 2
         except Exception as e:  # noqa: BLE001 – jede Art von Hängen soll ein Befund sein
             grund = (str(e).splitlines() or [type(e).__name__])[0][:120]
     return {"regel": "laden", "kind": "Laden ging nicht", "text": f"{ort or url}: {grund}"}
+
+
+# Erklärung hinter „?“ (Grundregeln 3.10, Fassung 49, Vorschlag Gschafft 20.12.2026). Vertrag für jede App:
+# der Knopf trägt data-hilfe, aria-expanded und einen Namen; die offene Erklärung trägt data-hilfe-text.
+HILFE_TEXT = "[data-hilfe-text]:visible"
+_DANEBEN = """() => { for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+  document.body.dispatchEvent(new (t.startsWith('pointer') ? PointerEvent : MouseEvent)(t, {bubbles: true})) }"""
+
+# Trefferfläche: trifft ein Tippen 21 px links, rechts, über und unter der Mitte noch den Knopf? So zählt auch eine
+# unsichtbare Vergrößerung (::after) und eine, die ein Nachbar verdeckt, nicht. Ergebnis: "" oder die Größe des Knopfs.
+_TREFFER = """k => { const r = k.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const ok = [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([dx, dy]) => {
+    const e = document.elementFromPoint(x + dx, y + dy); return e && (e === k || k.contains(e)); });
+  return ok ? '' : Math.round(r.width) + '×' + Math.round(r.height) }"""
+
+
+def _frei(k) -> bool:
+    """Lässt sich k gerade antippen? Verdeckt die offene Erklärung das nächste „?“, entfällt die Probe „nur eins offen“."""
+    try:
+        k.click(timeout=1000, trial=True)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _offen(page) -> int:
+    return page.locator(HILFE_TEXT).count()
+
+
+def hilfen(page, ort: str = "", touch: bool = False, hoechstens: int = 12) -> list:
+    """Jedes sichtbare „?“ (data-hilfe) öffnen: geht auf, liegt ganz im Bildschirm (waagrecht), schließt mit Esc (nur
+    die Erklärung, nicht die Leiste darum) und beim Tippen daneben, nicht beim Darüberfahren, nur eins offen, auf
+    Touch-Geräten 44 px Trefferfläche. Ist eine Leiste (role=dialog) offen, nur deren „?“.
+    Ergebnis wie regeln(): Liste von {regel: "hilfe", kind, text}."""
+    befunde: list = []
+
+    def melde(kind: str, name: str) -> None:
+        befunde.append({"regel": "hilfe", "kind": kind, "text": f"{ort}: {name}" if ort else name})
+
+    def warte(ms: int = 150) -> None:  # manche rücken die Erklärung nach dem Öffnen erst in den Bildschirm
+        page.wait_for_timeout(ms)
+
+    def daneben() -> None:
+        page.evaluate(_DANEBEN)
+        warte(100)
+
+    leisten = page.locator("[role=dialog]:not([data-hilfe-text]):visible")
+    if _offen(page):  # schon offen (die App-Prüfung hat eines für ihr Foto geöffnet): erst schließen
+        daneben()
+    leiste = leisten.count()
+    bereich = leisten.last if leiste else page
+    knoepfe = bereich.locator("[data-hilfe]:visible").element_handles()[:hoechstens]
+    breite = page.evaluate("Math.min(innerWidth, document.documentElement.clientWidth)")
+
+    def esc(name: str) -> bool:
+        """Esc drücken; False, wenn dabei die Leiste darum zugeht (dann ist der Rest dieser Seite nicht prüfbar)."""
+        page.keyboard.press("Escape")
+        warte(100)
+        if leiste and leisten.count() < leiste:
+            melde("Esc schließt auch die Leiste", name)
+            return False
+        return True
+
+    for n, k in enumerate(knoepfe):
+        name = k.get_attribute("aria-label") or (k.inner_text() or "?").strip()
+        try:
+            k.scroll_into_view_if_needed(timeout=2000)
+            warte(100)  # wer beim Rollen schließt, soll nicht das Öffnen danach treffen
+            if touch:
+                klein = k.evaluate(_TREFFER)
+                if klein:
+                    melde(f"Trefferfläche zu klein ({klein})", name)
+            if n == 0 and not touch:
+                k.hover()
+                warte(300)
+                if _offen(page):  # weitere Proben wären vom Darüberfahren verfälscht (der Baustein ist bei allen gleich)
+                    melde("Geht schon beim Darüberfahren auf", name)
+                    page.mouse.move(0, 0)
+                    daneben()
+                    break
+            k.click(timeout=2000)
+            warte()
+            offen = _offen(page)
+            if offen != 1:
+                melde("Geht nicht auf" if not offen else "Mehrere Erklärungen offen", name)
+                if offen:
+                    daneben()
+                continue
+            r = page.locator(HILFE_TEXT).first.bounding_box()
+            if r and (r["x"] < -0.5 or r["x"] + r["width"] > breite + 0.5):
+                melde("Erklärung ragt aus dem Bildschirm", name)
+            if k.get_attribute("aria-expanded") != "true":
+                melde("aria-expanded nicht true, solange offen", name)
+            if n + 1 < len(knoepfe) and _frei(knoepfe[n + 1]):  # nur eins offen: das nächste „?“ schließt dieses
+                knoepfe[n + 1].click(timeout=2000)
+                warte()
+                if _offen(page) > 1:
+                    melde("Mehrere Erklärungen offen", name)
+                daneben()
+                if _offen(page) and not esc(name):
+                    break
+                k.click(timeout=2000)
+                warte()
+            if not esc(name):
+                break
+            if _offen(page):
+                melde("Schließt nicht mit Esc", name)
+                daneben()
+            if not _offen(page):
+                k.click(timeout=2000)
+                warte()
+                daneben()
+                if _offen(page):
+                    melde("Schließt nicht beim Tippen daneben", name)
+                    if not esc(name):
+                        break
+            k.evaluate("e => e.blur()")  # kein Fokusrahmen im Foto
+        except Exception as e:  # noqa: BLE001 – ein „?“, das sich nicht bedienen lässt, ist ein Befund
+            zeilen = str(e).splitlines() or ["?"]
+            grund = next((z.strip() for z in zeilen if "intercepts pointer events" in z), zeilen[0])
+            melde(f"Lässt sich nicht bedienen ({grund[:120]})", name)
+    return befunde
+
+
+# Durchklicken: wirkt jeder Knopf? (Grundregeln 3.10, Fassung 49; aus der Funktionsprobe der Verwaltung 20.12.2026)
+# Nie geklickt wird, was löscht, verschickt, umschaltet oder auf Servern etwas auslöst. Eigene Wörter: nie=re.compile(…)
+NIE = re.compile(
+    r"löschen|entfernen|stornier|archivier|abmelden|stilllegen|senden|schicken|umschalten|sperren|zurücksetzen|"
+    r"wiederherstell|neustart|neu starten|sichern|update|hotfix|anhalten|ruhen|wecken|übernehm|umzug|abgeben|"
+    r"aktualisieren|abrufen|abgleichen|probe|testmail|einspielen|freigeben|bezahlt|versendet|erledigt|gesehen|"
+    r"zurückstellen|zurückholen|anlegen$|erzeugen$|hochladen$|erstellen$|speichern|einfügen$|ausführen|starten|"
+    r"abschließen|bestätigen|unterschreiben|buchen|bezahlen|kaufen|kündigen",
+    re.I,
+)
+KNOEPFE = "button:visible, a.btn:visible, [role=button]:visible"
+LEISTEN = "[role=dialog], dialog[open], .drawer, [data-hilfe-text]"
+_ZUSTAND = """leisten => {
+  const h = innerHeight
+  const vis = [...document.querySelectorAll('body *')].filter(e => e.children.length === 0 && e.checkVisibility())
+  const txt = l => l.map(e => (e.textContent || '') + (e.value || '') + (e.className || '')).join('|')
+  return {oben: txt(vis.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < h })),
+          unten: txt(vis.filter(e => e.getBoundingClientRect().top >= h)),
+          leisten: [...document.querySelectorAll(leisten)].filter(e => e.checkVisibility()).length, url: location.href,
+          an: [...document.querySelectorAll('[aria-sort], [aria-expanded], [aria-pressed], [aria-selected]')]
+                .map(e => e.getAttribute('aria-sort') + e.getAttribute('aria-expanded') + e.getAttribute('aria-pressed')
+                          + e.getAttribute('aria-selected')).join()}
+}"""
+_GEWAEHLT = """e => ['aria-pressed', 'aria-selected'].some(a => e.getAttribute(a) === 'true') || !!e.getAttribute('aria-current')
+  || /(^|\\s)(on|sel|active)(\\s|$)/.test(e.className)"""
+
+
+def _name(k) -> str:
+    return " ".join((k.inner_text().strip() or k.get_attribute("aria-label") or k.get_attribute("title") or "?").split())[:50]
+
+
+def durchklicken(page, laden, ort: str = "", nie: re.Pattern = NIE, api: str = "/api/", leisten: str = LEISTEN,
+                 warte_ms: int = 700) -> tuple[list, int, int]:  # fmt: skip
+    """Jeden sichtbaren Knopf der Seite einzeln klicken, vor jedem Klick laden() (lädt die Seite frisch). Befunde
+    {regel: "wirkung", kind, text}: keine sichtbare Wirkung, Wirkung nur unterhalb des Blickfelds, JS-Fehler, Antwort
+    der API mit 4xx/5xx; öffnet ein Knopf eine Leiste mit Formular, wird es leer abgeschickt und muss eine Meldung
+    zeigen ([role=alert]) oder eine Anfrage schicken. Übersprungen: Wörter aus nie, Verweise auf andere Seiten, schon
+    gewählte Reiter, deaktivierte Knöpfe, ungültige Formulare (der Browser meldet am Feld). Bestätigungen (confirm)
+    werden abgelehnt und zählen als Wirkung. Ergebnis: (befunde, geklickt, übersprungen)."""
+    befunde: list = []
+    ereignisse: list = []
+    anfragen: list = []
+    geklickt = uebersprungen = 0
+
+    def melde(kind: str, knopf: str) -> None:
+        befunde.append({"regel": "wirkung", "kind": kind, "text": f"{ort} „{knopf}“" if ort else f"„{knopf}“"})
+
+    hoerer = {
+        "pageerror": lambda e: ereignisse.append(f"JS-Fehler: {e}"),
+        "response": lambda r: api in r.url and r.status >= 400 and ereignisse.append(f"HTTP {r.status} {r.request.method}"),
+        "request": lambda r: api in r.url and anfragen.append(r.method),
+        "dialog": lambda d: (ereignisse.append("Dialog"), d.dismiss()),
+    }
+    for art, f in hoerer.items():
+        page.on(art, f)
+    try:
+        laden()
+        namen = [_name(k) for k in page.locator(KNOEPFE).all()]
+        for i, kurz in enumerate(namen):
+            if nie.search(kurz):
+                uebersprungen += 1
+                continue
+            laden()
+            k = page.locator(KNOEPFE).nth(i)
+            if i >= page.locator(KNOEPFE).count() or _name(k) != kurz:
+                continue  # Seite hat sich verschoben (Daten neu geladen)
+            href = k.get_attribute("href")
+            if (href and not href.startswith("#")) or k.evaluate(_GEWAEHLT) or k.is_disabled():
+                continue
+            if k.evaluate("e => e.type === 'submit' && !!e.form && !e.form.checkValidity()"):
+                continue
+            vor = page.evaluate(_ZUSTAND, leisten)
+            ereignisse.clear()
+            anfragen.clear()
+            try:
+                k.click(timeout=3000)
+            except Exception:  # noqa: BLE001 – einmal frisch versuchen (Seite lädt gerade nach)
+                laden()
+                k = page.locator(KNOEPFE).nth(i)
+                vor = page.evaluate(_ZUSTAND, leisten)
+                try:
+                    k.click(timeout=5000)
+                except Exception as e:  # noqa: BLE001
+                    melde(f"Lässt sich nicht klicken ({(str(e).splitlines() or ['?'])[0][:80]})", kurz)
+                    continue
+            geklickt += 1
+            page.wait_for_timeout(warte_ms)
+            nach = page.evaluate(_ZUSTAND, leisten)
+            for e in ereignisse:
+                if e != "Dialog":
+                    melde(e[:160], kurz)
+            if not (anfragen or ereignisse or any(nach[x] != vor[x] for x in ("leisten", "url", "oben", "an"))):
+                melde("Wirkung nur unterhalb des Blickfelds" if nach["unten"] != vor["unten"] else "Keine sichtbare Wirkung",
+                      kurz)  # fmt: skip
+            if nach["leisten"] > vor["leisten"]:
+                _leer_abschicken(page, leisten, ereignisse, anfragen, melde, kurz, warte_ms)
+    finally:
+        for art, f in hoerer.items():
+            page.remove_listener(art, f)
+    return befunde, geklickt, uebersprungen
+
+
+def _leer_abschicken(page, leisten, ereignisse, anfragen, melde, kurz, warte_ms) -> None:
+    form = page.locator(f":is({leisten}) form:visible").first
+    if not form.count() or not form.evaluate("f => f.checkValidity()"):
+        return
+    ziel = form.locator("button[type=submit], button:not([type])")
+    if not ziel.count():
+        return
+    ereignisse.clear()
+    anfragen.clear()
+    ziel.first.click()
+    page.wait_for_timeout(warte_ms)
+    if not anfragen and not page.locator(f":is({leisten}) :is([role=alert], .error):visible").count():
+        melde("Leer abgeschickt: keine Meldung, keine Anfrage", kurz)
+    for e in ereignisse:
+        if e.startswith(("HTTP 5", "JS")):
+            melde(f"Leer abgeschickt: {e[:140]}", kurz)

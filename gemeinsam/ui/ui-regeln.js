@@ -91,7 +91,9 @@
     // wort – langes Wort ragt aus seiner Spalte, ohne abgeschnitten zu sein (Pultnachbar 09.12.)
     // (Beschriftungen prüft „beschriftung“ genauer; nicht in SVG: dort sind scrollWidth/clientWidth keine Spalte –
     // Fehlalarm an Achsenbeschriftungen, Verwaltung 10.12.)
-    if (!clips && own && !(el instanceof SVGElement) && cs.display !== 'inline' && !el.matches('input,select,textarea,button,[role=radio],[role=tab],label,legend') && el.scrollWidth > el.clientWidth + 2 && !scrolls(el))
+    // Ausnahme (Fassung 49): die 44-px-Trefferfläche eines „?“ (data-hilfe) mit negativem Rand ragt bis 12 px über
+    const hilfe = el.querySelector(':scope > [data-hilfe]') ? 12 : 0;
+    if (!clips && own && !(el instanceof SVGElement) && cs.display !== 'inline' && !el.matches('input,select,textarea,button,[role=radio],[role=tab],label,legend') && el.scrollWidth > el.clientWidth + 2 + hilfe && !scrolls(el))
       push('wort', 'Wort ragt aus der Spalte', name(el), el);
     // karte – Eingabe, Knopf oder Bild steht über den Rand seiner Karte (Bilder und Rahmen mit Rand: Pultnachbar)
     if (el.matches(controls + ',img') && !scrolls(el)) {
@@ -269,6 +271,8 @@
   for (const p of document.querySelectorAll('p')) {
     const par = p.parentElement, ps = par && getComputedStyle(par);
     if (!visible(p) || ignored(p) || !ps || !/flex|grid/.test(ps.display) || ps.flexDirection.startsWith('column')) continue;
+    // Statusmeldung (Ladeanzeige, Fehler) ist Rückmeldung, kein Erklärtext (Vorschlag Pultnachbar 20.12.)
+    if (p.closest('[role=status], [role=alert]')) continue;
     const r = p.getBoundingClientRect();
     for (const sib of par.children) {
       const ctl = 'input:not([type=hidden]), select, textarea, button, [role=radio], [role=switch], [role=combobox]';
@@ -278,6 +282,18 @@
       const q = sib.getBoundingClientRect();
       if (q.width && q.height && q.top < r.bottom - 2 && q.bottom > r.top + 2) { push('text-neben', 'Erklärtext neben Bedienelement', name(p), p); break; }
     }
+  }
+
+  // erklaerabsatz – Erklärung in kleiner Schrift mit mehr als zwei Zeilen (am Handy drei) in einer Karte oder Leiste:
+  // gehört hinter „?“ (Grundregeln 3.10, Fassung 49; Regel der Verwaltung seit 10.12.). Nicht: Statusmeldungen,
+  // Fehler, die Erklärung hinter „?“ selbst
+  const basis = parseFloat(getComputedStyle(document.body).fontSize) || 16;
+  for (const p of document.querySelectorAll('p')) {
+    if (!visible(p) || ignored(p) || !p.closest(o.karte || '.card, dialog, [role=dialog]')) continue;
+    if (p.closest('[role=status], [role=alert], [data-hilfe-text]')) continue;
+    const pc = getComputedStyle(p), fs = parseFloat(pc.fontSize), lh = parseFloat(pc.lineHeight) || fs * 1.45;
+    if (fs >= basis - 0.5) continue;
+    if (p.getBoundingClientRect().height > lh * (o.handy ? 3.5 : 2.5)) push('erklaerabsatz', 'Erklärabsatz zu lang (gehört hinter „?“)', name(p), p);
   }
 
   // reiter-aktiv – in einer Reiterleiste höchstens ein Reiter aktiv (Vorschlag Gschafft 15.12.: gleicher Pfad mit

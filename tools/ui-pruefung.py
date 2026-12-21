@@ -148,7 +148,10 @@ def main() -> int:
                                     "ausfall": "Störung: Pultnachbar"}[lage]
                         if lage != "ruhig" and titel != erwartet:
                             fehler.append(f"Gesamtzustand „{titel}“ statt „{erwartet}“")
-                    for b in fene_ui.regeln(page, optionen(js_groesse, touch)):
+                    pruefen = fene_ui.regeln(page, optionen(js_groesse, touch))
+                    if groesse in ("laptop", "iphone"):  # jedes „?“ (heute keins); andere Größen bringen nichts Neues
+                        pruefen += fene_ui.hilfen(page, stelle, touch)
+                    for b in pruefen:
                         befunde.append(f"{stelle}: {b['regel']} – {b['kind']}: {b['text']}")
                     befunde.extend(f"{stelle}: {f}" for f in fehler)
                     # erst danach fotografieren: Playwright setzt in WebKit fürs Foto ein Stylesheet ein, das die
