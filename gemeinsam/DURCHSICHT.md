@@ -1,4 +1,4 @@
-# Durchsicht (Grundregel „Durchsicht“, Fassung 22)
+# Durchsicht (Grundregel „Durchsicht“)
 
 Feste Liste für jede App: **einmal im Monat** (erste Sitzung im Monat) und **vor größeren Releases** selbst
 abarbeiten, ohne Auftrag. Gefahrloses gleich erledigen (eigene Commits, thematisch getrennt). Umbauten, Löschen von
@@ -24,15 +24,15 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
 ## 3. Last und Abfragen
 - `gemeinsam/db/last.sh` lokal bis „0 Befunde“ (Konvention „Datenbank-Last“).
 - `gemeinsam/db/leerlauf.py` gegen die lokal laufende Demo, mit `--werkzeug`, bis „0 Befunde“ (Grundregel
-  „Leerlauf“, ab Fassung 28): Worker, Zeitgeber, Healthcheck und Werkzeug kosten ohne Benutzer fast nichts.
+  „Leerlauf“): Worker, Zeitgeber, Healthcheck und Werkzeug kosten ohne Benutzer fast nichts.
 - Listen ohne Abfrage je Zeile (N+1), teure Abrufe der Oberfläche in Abständen nur, wenn sich etwas ändern kann.
-- **Protokoll** (ab Fassung 50): jeder schreibende Endpunkt (POST, PUT, PATCH, DELETE) schreibt über seinen Service
+- **Protokoll**: jeder schreibende Endpunkt (POST, PUT, PATCH, DELETE) schreibt über seinen Service
   einen Protokolleintrag, außer Vorstufen der Anmeldung, Messwerten und eigenen Ansichten; Lücken schließen.
-- **Rückfragen** (ab Fassung 50): jede Bestätigungsfrage ansehen – steht sie vor etwas Umkehrbarem ohne Folgen für
+- **Rückfragen**: jede Bestätigungsfrage ansehen – steht sie vor etwas Umkehrbarem ohne Folgen für
   Dritte, entfällt sie zugunsten einer Meldung (mit „Rückgängig“, wo es geht). Was entfällt, im Changelog nennen.
 
 ## 4. Sicherheit
-- **ruff S und B fest eingeschaltet** (Python, ab Fassung 24): in `[tool.ruff.lint] select` der App stehen `S` und
+- **ruff S und B fest eingeschaltet** (Python): in `[tool.ruff.lint] select` der App stehen `S` und
   `B`, für Tests `S101`, `S105`, `S106`, `S107`, `S108` in `per-file-ignores` ausgenommen. Befunde beheben oder
   begründet einzeln ausnehmen (`# noqa: S… – Grund`); nur so bleibt die Ausnahme stehen, ohne dass ruff sie als
   unbenutzt meldet (RUF100). Die Durchsicht sieht die Ausnahmen noch einmal an.
@@ -51,9 +51,9 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
   Neue Stellen zum Hochladen oder neue Exporte gleich unter `hochladen` bzw. `formel` eintragen.
 - **v-html** nur mit Begründung (`pruefen/test_vhtml.py`); bei jeder Stelle nachsehen, ob wirklich nur feste oder
   maskierte Texte hineinkommen.
-- **Köder** (ab Fassung 29): Steht jede Instanz mit Köder-Konto da (`KOEDER_KONTEN`), zählt ein Anmeldeversuch damit
+- **Köder**: Steht jede Instanz mit Köder-Konto da (`KOEDER_KONTEN`), zählt ein Anmeldeversuch damit
   (lokal ausprobieren, `kennzahlen` zeigt `koeder.treffer`)? Netze nach `stack.md` 12: Datenbank ohne Internet.
-  Ist der Köder-Datensatz global ausgeblendet (ab Fassung 50) und sieht ihn nur die Köder-Stelle?
+  Ist der Köder-Datensatz global ausgeblendet und sieht ihn nur die Köder-Stelle?
 
 ## 5. Kosten
 - **GitHub Actions:** Minuten des Monats aus den Läufen des Repos schätzen (ohne Abrechnungs-Rechte; `gh` nie um
@@ -64,7 +64,7 @@ Was messbar ist, prüft `gemeinsam/pruefen` ohnehin bei jedem Lauf; die Liste de
 - Externe Dienste der App (Mail, Speicher, Registry): nichts Ungenutztes, Fristen in der App-Administration.
 
 ## 6. Regeln (vierteljährlich: Januar, April, Juli, Oktober)
-- **Regel-Diät** (ab Fassung 29): Jede Regel kostet jede Agenten-Sitzung Kontext, zu viele werden schlechter
+- **Regel-Diät**: Jede Regel kostet jede Agenten-Sitzung Kontext, zu viele werden schlechter
   befolgt. Je Regel in `AGENTS.md` (eigene und „Gemeinsame Regeln“) fragen: Hat sie im Quartal etwas verhindert?
   Prüft ein Test oder eine Sperre sie ohnehin (dann reicht ein Satz mit Verweis)? Doppelt sie eine andere? Steht
   Herkunft oder Datum darin (gehört nach `docs/konzept.md`, E33)? Vorschläge zum Kürzen der gemeinsamen Regeln an die

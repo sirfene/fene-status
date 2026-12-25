@@ -1,12 +1,14 @@
 # Stand für die App-Administration
-Aktualisiert: 2026-12-21
-Fassung: 56
-Grundregeln: 3.16
+Aktualisiert: 2026-12-25
+Fassung: 57
+Grundregeln: 3.17
 
 ## Wartet auf Freigabe des Betreibers
 - nichts
 
 ## Zuletzt erledigt
+- Fassung 57 übernommen (Grundregeln 3.17), Prüfungen grün (lokal und im Container). Schutz vor JSON-Bomben
+  entfällt: statische Seite ohne API, nimmt keine Körper an (`test_schutz` überspringt die Kopie, kein `schutz`).
 - Version 0.3.8: vergangene Meldungen ab der sechsten eingeklappt („Ältere Meldungen (n)“, `details`, kein Knopf –
   `durchklicken()` entfällt weiter); UI-Prüfung prüft es (Gegenprobe 2 Befunde), 0 Befunde, Prüfungen grün.
   Gepusht (6cadb6d, 21.12.2026): CI und Pages „success“, live 0.3.8.

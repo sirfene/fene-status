@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Angriffsproben gegen die eigene App, nur lokal (Fassungen 25 bis 27, docs/angriffe.md der App-Administration).
+"""Angriffsproben gegen die eigene App, nur lokal (Fassungen 25 bis 27 und 57, docs/angriffe.md der App-Administration).
 
 Aufruf im Repo der App, während sie lokal läuft:   python3 gemeinsam/proben/proben.py [probe …]
 Proben: offen, csrf, raten, last (gegen die API), gross, koepfe (gegen das Web-Image wie in Produktion, `caddy`),
+jsonbombe (ohne Anmeldung: JSON-Bombe und unlesbare Zeichen an die Anmeldung, Fassung 57),
 bomben, formel, fuellen (mit einer Sitzung, meist der Demo: Bild-, XLSX- und PDF-Bomben, Formel im Export, Ablage
 füllen). Was die App nicht angibt, wird übersprungen.
 Angaben in fene-app.json unter „proben“ (Beispiel: gemeinsam/LIESMICH.md). Erwartet „0 Befunde“; Exit 1 sonst.
@@ -42,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bomben as bombs  # noqa: E402
 
 # raten und last zuletzt: sie können die eigene Adresse 15 Minuten sperren; fuellen davor, es füllt die Ablage
-PROBES = ("offen", "csrf", "koepfe", "gross", "bomben", "formel", "fuellen", "raten", "last")
+PROBES = ("offen", "csrf", "koepfe", "gross", "jsonbombe", "bomben", "formel", "fuellen", "raten", "last")
 EXTRA: dict[str, str] = {}  # „kopf“ aus den Angaben, an jeder Anfrage (z. B. Host der Demo)
 FAKE_ID = "00000000-0000-0000-0000-000000000000"
 EVIL = "https://angreifer.example"
@@ -276,6 +277,49 @@ def gross(cfg: dict) -> list[str]:
     if status == 0 and sent < size:
         return [f"✓ Verbindung nach {mb} MB getrennt"]
     return [f"{size // (1024 * 1024)} MB angenommen bis zur API (Antwort {status}) – Grenze im Caddyfile fehlt"]
+
+
+def _senden(url: str, body: bytes, headers: dict) -> int:
+    """POST, auch wenn der Server früh antwortet und schließt (413 vor dem Ende des Körpers); 0 ohne Antwort."""
+    u = urllib.parse.urlsplit(url)
+    conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=60)
+    try:
+        conn.putrequest("POST", u.path, skip_host=any(k.lower() == "host" for k in EXTRA))
+        for k, v in {**EXTRA, **headers, "Content-Length": str(len(body))}.items():
+            conn.putheader(k, v)
+        conn.endheaders()
+        try:
+            conn.send(body)
+        except OSError:
+            pass  # früh geschlossen – die Antwort steht trotzdem an
+        return conn.getresponse().status
+    except (OSError, http.client.HTTPException):
+        return 0
+    finally:
+        conn.close()
+
+
+def jsonbombe(cfg: dict) -> list[str]:
+    """JSON-Bombe (5 MB `{}`-Liste) und unlesbare Zeichen an die Anmeldung ohne Konto (Fassung 57, gemeinsam/schutz.py):
+    413 bzw. 400, nie 5xx, die API ohne Neustart. Vorher brachte eine einzige solche Anfrage jede App zum Absturz."""
+    base = _caddy(cfg)[0] or cfg["api"].rsplit("/api/", 1)[0]
+    url = base.rstrip("/") + urllib.parse.urlsplit(cfg["api"]).path.rstrip("/") + cfg["anmeldung"]["pfad"]
+    feld = next(iter(cfg["anmeldung"]["body"]))
+    box = cfg.get("container")
+    before = _container(box)
+    gut = json.loads(login_body(cfg, _rand_user(), 1))
+    falle = [("Bombe 5 MB", b'{"' + feld.encode() + b'":[' + b",".join([b"{}"] * 1_600_000) + b"]}", 413)]
+    for zeichen in ("\ud800", "\x00"):
+        falle.append((ascii(zeichen), json.dumps({**gut, feld: "a" + zeichen}).encode(), 400))
+    out = []
+    for name, body, soll in falle:
+        status = _senden(url, body, json_headers(cfg, **{"X-Forwarded-For": rand_ip()}))
+        if status != soll:
+            out.append(f"{name}: Antwort {status} statt {soll} (gemeinsam/schutz.py eingebunden?)")
+    after = _container(box)
+    if before and after and after != before:
+        out.append(f"Container {box}: vorher {before}, nachher {after} (Neustart oder Speichergrenze)")
+    return out or ["✓ Bombe 413, \\ud800 und \\x00 400" + (f", {box} ohne Neustart" if before else "")]
 
 
 def koepfe(cfg: dict) -> list[str]:

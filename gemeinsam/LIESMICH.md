@@ -22,7 +22,7 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `pruefen/test_laengen.py` | höchstens 800 Zeilen je Programmdatei, 80 je Python-Funktion; Bestehendes in `laengen` der `fene-app.json` (darf nicht wachsen, Fassung 22) |
 | `pruefen/test_npm_audit.py` | keine Lücken HIGH/CRITICAL in ausgelieferten npm-Paketen (`npm audit --omit=dev`; ohne npm oder Netz übersprungen, Fassung 22) |
 | `pruefen/test_vhtml.py` | jedes `v-html` mit Begründung `vue/no-v-html -- <Grund>` höchstens fünf Zeilen davor (Fassung 25) |
-| `proben/proben.py`, `proben/bomben.py` | Angriffsproben gegen die lokal laufende App (Angaben `proben` in `fene-app.json`, nur Loopback und private Netze; in der Durchsicht und vor größeren Releases, Fassungen 25 und 26): Zugang, Bremse, Last, Größe, Köpfe; mit Sitzung Bild-, XLSX- und PDF-Bomben, Formel im Export, Ablage füllen |
+| `proben/proben.py`, `proben/bomben.py` | Angriffsproben gegen die lokal laufende App (Angaben `proben` in `fene-app.json`, nur Loopback und private Netze; in der Durchsicht und vor größeren Releases, Fassungen 25 und 26): Zugang, Bremse, Last, Größe, JSON-Bombe (Fassung 57), Köpfe; mit Sitzung Bild-, XLSX- und PDF-Bomben, Formel im Export, Ablage füllen |
 | `DURCHSICHT.md` | feste Liste für die monatliche Durchsicht (Grundregel „Durchsicht“, Fassung 22) |
 | `pruefen/test_claude.py` | `.claude/settings.json` mit den Rückfragen und dem SessionStart-Hook aus `claude-settings.json` |
 | `db/last.sh`, `db/last.sql` | Datenbank-Last (Grundregeln „Datenbank-Last“): Fremdschlüssel ohne Index, oft ganz gelesene Tabellen; nur lesend, Exit 1 bei Befund; Gegenprobe `pruefen/test_last.py` |
@@ -31,6 +31,7 @@ und ändert darin nie etwas. Fassung: `gemeinsam/FASSUNG`. Warum so: `docs/konze
 | `claude-settings.json` | Pflichtteil von `.claude/settings.json`: Push, Tag, Release nur nach Rückfrage beim Betreiber; SessionStart-Hook `holen.sh --pruefen` |
 | `release/` | Schritte des Release-Ablaufs (E38, E39): `release.py version` (auch: veröffentlichte Migrationen unverändert), `luecken.sh` (grype, vorher `zwischenspeicher.sh`: kein Zwischenspeicher der Paketverwaltung im Image, und `lizenzen.py`: keine GPL/AGPL-Python-Pakete im Image), `signieren.sh` und `signatur-pruefen.sh` (cosign keyless), `tag-setzen.sh`, `cosign-holen.sh`; feste Fassungen in `werkzeuge.env`; Vorlage `vorlage-release.yml` |
 | `ui/ui-regeln.js` | gemeinsame Regeln der Oberflächen-Prüfung; Gegenprobe `ui/probe.sh` |
+| `schutz.py` | Schutz vor JSON-Bomben (Fassung 57): `JsonSchutz` (JSON-Körper höchstens 1 MB, ohne Nullzeichen und einzelne Surrogate) und `fehler_422()` (422 ohne die Eingabe); wörtliche Kopie im Backend (`schutz` in `fene-app.json`), Gegenprobe `pruefen/test_schutz.py` |
 | `kennzahlen.py` | Vertrag der Kennzahlen: `pruefen(ausgabe)` → Abweichungen (App-Test und Verwaltung, Fassung 33) |
 | `ui/ladezeit.js` | Ladezeit im Browser (LCP, INP, CLS) an die eigene API, Kennzahl `ladezeit` (Fassung 33) |
 | `ui/ui_zaehler.py` | Erinnerung ans große UI-Review nach Umfang seit `tools/ui-review-stand`: `ui_gemeinsam` in `fene-app.json` (globale Stile, App-Gerüst, Router, Grundbausteine) über 50 Zeilen, `ui_pfade` über 800 Zeilen (ohne Tests und `*.d.ts`), neues Playwright, 10 Releases mit Oberflächenänderung oder 60 Tage (SessionStart-Hook, `--zeigen`, `--erledigt`; Fassung 45) |
@@ -129,7 +130,7 @@ grün, committen („Gemeinsam: Fassung …“), Stand eintragen. Ohne Auftrag d
 Grundregel 11. Schlägt danach eine Prüfung fehl, behebt die App die Ursache in ihren eigenen Dateien – nicht in
 `gemeinsam/`. Passt eine Regel nicht zur App: als Vorschlag melden.
 
-## Stand für die App-Administration (Pflicht, ab Fassung 13)
+## Stand für die App-Administration (Pflicht)
 `docs/stand-app-administration.md` im Repo der App, aktuell nach jeder Übernahme, jedem Auftrag und jeder offenen
 Freigabe. `tools/abgleich.py` der App-Administration liest sie; Rückmeldungen an den Betreiber nur noch, wenn er etwas
 entscheiden muss. Feste Überschriften, Punkte als Liste:

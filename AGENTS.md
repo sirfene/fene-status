@@ -13,7 +13,7 @@ vergangene Meldungen. Statische App nach E45 (GitHub Pages, kein Server, kein Re
 - Prüfung: `python3 -m unittest discover -s gemeinsam/pruefen` oder `sh gemeinsam/pruefen/container.sh`.
 
 ## Gemeinsame Regeln
-Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.16 (21.12.2026). Wörtlich übernommen; Änderungen nur
+Quelle: fene-app-admin `docs/app-grundregeln.md`, Fassung 3.17 (25.12.2026). Wörtlich übernommen; Änderungen nur
 dort und per Auftrag hierher. Für diese App gilt besonders der Abschnitt „Statische Apps (E45)“.
 
 <!-- gemeinsame-regeln:anfang -->
@@ -95,6 +95,10 @@ App-Administration (E-Nummern); was ein Test oder eine Sperre prüft, steht hier
     entpackte Größe vor dem Öffnen prüfen. Exporte: Text, der mit `=`, `+`, `-`, `@`, Tab oder Zeilenumbruch beginnt,
     nie als Formel. Hochladen hat eine Obergrenze je Instanz (Demo klein), gemeldet als `uploads`. Caddy begrenzt
     Anfragen (`test_caddy.py`). Konten in Demo und Testumgebung lassen sich dort nicht sperren oder ändern.
+  - **JSON-Körper:** höchstens 1 MB, ohne Nullzeichen und einzelne Surrogate, Antwort 422 ohne die Eingabe – sonst
+    bringt eine Liste aus Millionen `{}` an die Anmeldung die API ohne Konto über ihre Speichergrenze. Dafür
+    `gemeinsam/schutz.py` als Kopie im Backend (`schutz` in `fene-app.json`); größere Körper nur als Ausnahme mit
+    eigener Grenze (Webhook mit Token).
   - **Anmeldung unter Last:** Argon2 braucht 64 MB je Vergleich, auch für unbekannte Konten: gleichzeitige Vergleiche
     begrenzen (sonst 429), Bremse auch je IP-Adresse, geprüft vor dem Vergleich.
   - **Keine fremden Dienste im Browser:** kein Tracking, keine Schriften, Skripte oder Bilder von fremden Servern;
