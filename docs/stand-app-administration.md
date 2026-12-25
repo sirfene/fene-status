@@ -9,6 +9,7 @@ Grundregeln: 3.17
 ## Zuletzt erledigt
 - Fassung 57 übernommen (Grundregeln 3.17), Prüfungen grün (lokal und im Container). Schutz vor JSON-Bomben
   entfällt: statische Seite ohne API, nimmt keine Körper an (`test_schutz` überspringt die Kopie, kein `schutz`).
+  Gepusht (1df1f39, 25.12.2026): CI und Pages „success“, Seite unverändert 0.3.8.
 - Version 0.3.8: vergangene Meldungen ab der sechsten eingeklappt („Ältere Meldungen (n)“, `details`, kein Knopf –
   `durchklicken()` entfällt weiter); UI-Prüfung prüft es (Gegenprobe 2 Befunde), 0 Befunde, Prüfungen grün.
   Gepusht (6cadb6d, 21.12.2026): CI und Pages „success“, live 0.3.8.
